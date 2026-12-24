@@ -41,7 +41,7 @@
     .install-banner { background: linear-gradient(90deg, var(--orange-light), #fff); border: 1.5px solid var(--orange); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .install-banner.show { display: flex; }
     nav { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-btn { background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+    .nav-btn { background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 13px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .nav-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 2px 8px rgba(255, 94, 0, 0.4); }
     main { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
@@ -51,19 +51,23 @@
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; border: 1px solid var(--border); }
     .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--bg); }
     .card-title { font-size: 1.15rem; font-weight: 700; color: var(--blue-dark); display: flex; align-items: center; gap: 8px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi { background: var(--card); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); border-left: 5px solid var(--blue); }
     .kpi.orange { border-left-color: var(--orange); } .kpi.green { border-left-color: var(--green); } .kpi.red { border-left-color: var(--red); }
-    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--blue-dark); margin-top: 4px; }
-    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.6rem; font-weight: 800; color: var(--blue-dark); margin-top: 4px; }
+    .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
     .btn-primary { background: var(--orange); color: #fff; } .btn-primary:hover { background: var(--orange-dark); }
     .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover { background: var(--blue-dark); }
+    .btn-green { background: var(--green); color: #fff; } .btn-green:hover { background: #15803d; }
     .btn-outline { background: #fff; color: var(--blue); border: 1.5px solid var(--border); } .btn-outline:hover { background: var(--blue-light); border-color: var(--blue); }
     .btn-danger { background: var(--red-bg); color: var(--red); } .btn-danger:hover { background: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip { background: var(--blue-light); color: var(--blue-dark); border: 1.5px solid #bfdbfe; padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .chip:hover, .chip.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--blue-dark); }
     input, select, textarea { padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.93rem; font-family: inherit; background: #fff; color: var(--text); }
@@ -130,8 +134,8 @@
     }
     @media (max-width: 680px) {
       .header-inner { flex-direction: column; align-items: stretch; }
-      nav { justify-content: space-between; }
-      .nav-btn { flex: 1; text-align: center; padding: 8px 5px; font-size: 0.79rem; }
+      nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .nav-btn { text-align: center; padding: 8px 4px; font-size: 0.8rem; }
     }
   </style>
 </head>
@@ -141,10 +145,7 @@
       <div class="header-top-row">
         <div class="brand" onclick="switchTab('config')" title="Clic para editar escudo y configuración">
           <img id="headerLogo" class="brand-logo" alt="Escudo Quiero Fútbol" />
-          <div>
-            <h1 id="headerSchoolName">Quiero Fútbol</h1>
-            <span id="syncStatusSub">Control de Escuelita</span>
-          </div>
+          <div><h1 id="headerSchoolName">Quiero Fútbol</h1><span id="syncStatusSub">Control de Escuelita</span></div>
         </div>
         <button id="syncBtn" class="sync-btn" onclick="syncNow()" title="Sincronizar datos entre Android y iPad">🔄 Actualizar</button>
       </div>
@@ -152,6 +153,7 @@
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Inicio</button>
         <button class="nav-btn" data-tab="students" onclick="switchTab('students')">Niños</button>
         <button class="nav-btn" data-tab="payments" onclick="switchTab('payments')">Pagos</button>
+        <button class="nav-btn" data-tab="field" onclick="switchTab('field')">Cancha</button>
         <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">Listados</button>
         <button class="nav-btn" data-tab="config" onclick="switchTab('config')">Ajustes</button>
       </nav>
@@ -198,31 +200,17 @@
           <button class="btn btn-primary" onclick="openStudentModal()">+ Nuevo Niño</button>
         </div>
         <div class="toolbar">
-          <div class="form-group" style="flex: 1; min-width: 210px;">
-            <label>Buscar por nombre o tutor</label>
-            <input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" />
-          </div>
-          <div class="form-group">
-            <label>Grupo por edad</label>
-            <select id="studentGroupFilter" onchange="renderStudents()"></select>
-          </div>
+          <div class="form-group" style="flex: 1; min-width: 210px;"><label>Buscar por nombre o tutor</label><input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" /></div>
+          <div class="form-group"><label>Grupo por edad</label><select id="studentGroupFilter" onchange="renderStudents()"></select></div>
           <div class="form-group">
             <label>Estado</label>
             <select id="studentStatusFilter" onchange="renderStudents()">
-              <option value="active">Solo Activos</option>
-              <option value="scholarship">🎓 Solo Becados</option>
-              <option value="inactive">Inactivos</option>
-              <option value="all">Todos</option>
+              <option value="active">Solo Activos</option><option value="scholarship">🎓 Solo Becados</option><option value="inactive">Inactivos</option><option value="all">Todos</option>
             </select>
           </div>
         </div>
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Nombre Completo</th><th>Grupo</th><th>Edad</th><th>Fecha Nac.</th><th>Aptitud Física</th><th>Contacto</th><th>Acciones</th></tr>
-            </thead>
-            <tbody id="studentsTableBody"></tbody>
-          </table>
+          <table><thead><tr><th>Nombre Completo</th><th>Grupo</th><th>Edad</th><th>Fecha Nac.</th><th>Aptitud Física</th><th>Contacto</th><th>Acciones</th></tr></thead><tbody id="studentsTableBody"></tbody></table>
         </div>
       </div>
     </section>
@@ -243,19 +231,13 @@
           <div class="form-group" id="payStatusWrap">
             <label>Estado de Cuota</label>
             <select id="payStatusFilter" onchange="renderPayments()">
-              <option value="all">Todos</option>
-              <option value="pending">⏳ Solo Pendientes</option>
-              <option value="paid">✅ Solo Pagados</option>
-              <option value="scholarship">🎓 Solo Becados</option>
+              <option value="all">Todos</option><option value="pending">⏳ Solo Pendientes</option><option value="paid">✅ Solo Pagados</option><option value="scholarship">🎓 Solo Becados</option>
             </select>
           </div>
           <div class="form-group" id="payMethodWrap">
             <label>Cuenta / Medio</label>
             <select id="payMethodFilter" onchange="renderPayments()">
-              <option value="all">Todas</option>
-              <option value="brou">🔵 Brou</option>
-              <option value="itau">🟠 Itaú</option>
-              <option value="efectivo">🟢 Efectivo</option>
+              <option value="all">Todas</option><option value="brou">🔵 Brou</option><option value="itau">🟠 Itaú</option><option value="efectivo">🟢 Efectivo</option>
             </select>
           </div>
           <div class="form-group" style="flex:1; min-width:150px;"><label>Filtrar niño</label><input type="text" id="paySearch" placeholder="Buscar alumno..." oninput="renderPayments()" /></div>
@@ -263,6 +245,54 @@
         </div>
         <div id="paySummaryBar" class="summary-bar"></div>
         <div class="table-wrap" id="paymentsContainer"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO CANCHA -->
+    <section id="tab-field" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏟️ Control de Horas y Costo de Cancha</div>
+          <button id="fieldPaidToggleBtn" class="btn btn-sm btn-outline" onclick="toggleFieldMonthPaid()"></button>
+        </div>
+
+        <div class="toolbar">
+          <div class="form-group"><label>Mes</label><select id="fieldMonthSelect" onchange="renderField()"></select></div>
+          <div class="form-group"><label>Año</label><select id="fieldYearSelect" onchange="renderField()"></select></div>
+          <div id="fieldSummaryPills" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-left:auto;"></div>
+        </div>
+
+        <div class="kpi-grid" id="fieldKpiGrid" style="margin-bottom:16px;"></div>
+
+        <form id="fieldForm" onsubmit="saveFieldLog(event)" style="background:var(--bg); padding:16px; border-radius:10px; margin-bottom:18px; border:1px solid var(--border);">
+          <input type="hidden" id="flEditId" />
+          <div style="font-weight:700; color:var(--blue-dark); margin-bottom:10px;" id="flFormTitle">⏱️ Registrar horas usadas</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Fecha *</label><input type="date" id="flDate" required /></div>
+            <div class="form-group">
+              <label>Horas usadas *</label>
+              <input type="number" id="flHours" min="0.25" step="0.25" value="1" required oninput="updateFieldPreview()" />
+              <div class="chip-row">
+                <button type="button" class="chip" onclick="setFieldHours(1)">1h</button>
+                <button type="button" class="chip" onclick="setFieldHours(1.5)">1.5h</button>
+                <button type="button" class="chip" onclick="setFieldHours(2)">2h</button>
+                <button type="button" class="chip" onclick="setFieldHours(2.5)">2.5h</button>
+                <button type="button" class="chip" onclick="setFieldHours(3)">3h</button>
+              </div>
+            </div>
+            <div class="form-group"><label>Valor por hora ($) *</label><input type="number" id="flRate" min="0" step="50" required oninput="updateFieldPreview()" /></div>
+            <div class="form-group"><label>Detalle (opcional)</label><input type="text" id="flNote" placeholder="Ej: Grupo 1 y 2, Partido..." /></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px;">
+            <div id="flPreview" style="font-weight:800; color:var(--orange-dark); font-size:0.95rem;"></div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="flCancelBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetFieldForm()">Cancelar edición</button>
+              <button type="submit" id="flSubmitBtn" class="btn btn-primary">+ Agregar Horas</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-wrap" id="fieldTableContainer"></div>
       </div>
     </section>
 
@@ -369,7 +399,10 @@
               <div class="form-group"><label>Nombre del Grupo 1 (por edad)</label><input type="text" id="cfgGroup1" placeholder="Ej: Grupo 1 (5 a 7 años)" /></div>
               <div class="form-group"><label>Nombre del Grupo 2 (por edad)</label><input type="text" id="cfgGroup2" placeholder="Ej: Grupo 2 (8 a 11 años)" /></div>
             </div>
-            <div class="form-group"><label>Valor sugerido de la cuota mensual ($)</label><input type="number" id="cfgDefaultFee" min="0" step="50" /></div>
+            <div class="form-grid">
+              <div class="form-group"><label>Valor sugerido de la cuota mensual ($)</label><input type="number" id="cfgDefaultFee" min="0" step="50" /></div>
+              <div class="form-group"><label>Valor por hora de cancha ($)</label><input type="number" id="cfgFieldCost" min="0" step="50" /></div>
+            </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button class="btn btn-blue" onclick="saveConfig()">💾 Guardar Configuración</button>
               <button class="btn btn-outline" onclick="openModal('iosHelpModal')">📱 Cómo instalar en iPad / Android</button>
@@ -478,16 +511,13 @@
     const STORAGE_KEY = 'quiero_futbol_app_v1';
     const SYNC_CFG_KEY = 'quiero_futbol_sync_cfg_v1';
 
-    let state = { updatedAt: 0, config: { schoolName: 'Quiero Fútbol', defaultFee: 1500, logoDataUrl: null, groups: ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'] }, students: [], payments: {} };
+    let state = { updatedAt: 0, config: { schoolName: 'Quiero Fútbol', defaultFee: 1500, fieldHourCost: 1600, logoDataUrl: null, groups: ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'] }, students: [], payments: {}, fieldLogs: [], fieldPaid: {} };
     let syncMeta = { url: '', pin: 'quiero2026', lastSyncedAt: 0, dirty: false };
     let paymentView = 'monthly', deferredInstallPrompt = null, toastTimer = null;
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -602,7 +632,7 @@
           } else { await pushLocalToCloud(); if (!silent) showToast('✅ Cambios subidos a la nube.'); }
         } else {
           if (hasCloudData && cloudTime > (state.updatedAt || 0)) { applyCloudState(cloud.data, cloudTime); showToast('✅ ¡Actualizado con los últimos datos!'); }
-          else if (!hasCloudData && state.students.length > 0) { await pushLocalToCloud(); showToast('✅ Datos iniciales subidos.'); }
+          else if (!hasCloudData && (state.students.length > 0 || state.fieldLogs.length > 0)) { await pushLocalToCloud(); showToast('✅ Datos iniciales subidos.'); }
           else { syncMeta.lastSyncedAt = Date.now(); saveSyncMeta(); if (!silent) showToast('✅ Ya tenés los últimos datos.'); }
         }
         if (await checkSwUpdate()) { showToast('🚀 Nueva versión lista, recargando...'); setTimeout(() => location.reload(), 1000); }
@@ -611,12 +641,25 @@
       } finally { btn.disabled = false; updateSyncUI(); }
     }
 
+    function normalizeState(parsed) {
+      const cfg = { schoolName: 'Quiero Fútbol', defaultFee: 1500, fieldHourCost: 1600, logoDataUrl: null, groups: ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'], ...(parsed.config || {}) };
+      if (!Array.isArray(cfg.groups) || cfg.groups.length < 2) cfg.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
+      if (cfg.fieldHourCost == null) cfg.fieldHourCost = 1600;
+      return {
+        updatedAt: parsed.updatedAt || 0,
+        config: cfg,
+        students: Array.isArray(parsed.students) ? parsed.students : [],
+        payments: parsed.payments || {},
+        fieldLogs: Array.isArray(parsed.fieldLogs) ? parsed.fieldLogs : [],
+        fieldPaid: parsed.fieldPaid || {}
+      };
+    }
+
     function applyCloudState(cloudData, cloudTime) {
-      state = { updatedAt: cloudTime || Date.now(), config: { ...state.config, ...(cloudData.config || {}) }, students: Array.isArray(cloudData.students) ? cloudData.students : [], payments: cloudData.payments || {} };
-      if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
+      state = normalizeState({ ...cloudData, updatedAt: cloudTime || Date.now() });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       syncMeta.lastSyncedAt = cloudTime || Date.now(); syncMeta.dirty = false; saveSyncMeta();
-      applyBranding(); renderAll();
+      applyBranding(); resetFieldForm(); renderAll();
     }
 
     async function pushLocalToCloud() {
@@ -648,17 +691,7 @@
     }
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.updatedAt = parsed.updatedAt || 0;
-          state.config = { ...state.config, ...(parsed.config || {}) };
-          if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
-          state.students = Array.isArray(parsed.students) ? parsed.students : [];
-          state.payments = parsed.payments || {};
-        }
-      } catch (e) {}
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = normalizeState(JSON.parse(raw)); } catch (e) {}
     }
 
     function saveState() {
@@ -668,18 +701,16 @@
     }
 
     function initApp() {
-      loadSyncMeta(); loadState(); populatePeriodSelectors(); applyBranding(); updateSyncUI(); renderAll(); checkIosInstallBanner();
+      loadSyncMeta(); loadState(); populatePeriodSelectors(); applyBranding(); resetFieldForm(); updateSyncUI(); renderAll(); checkIosInstallBanner();
       if (syncMeta.url && navigator.onLine) setTimeout(() => syncNow(true), 400);
     }
 
     function populatePeriodSelectors() {
       const now = new Date(), curMonth = now.getMonth() + 1, curYear = now.getFullYear();
-      const mSel = document.getElementById('payMonthSelect');
-      mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
-      mSel.value = String(curMonth);
-      const ySel = document.getElementById('payYearSelect');
+      const optsM = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
       let yh = ''; for (let y = curYear - 2; y <= curYear + 2; y++) yh += `<option value="${y}">${y}</option>`;
-      ySel.innerHTML = yh; ySel.value = String(curYear);
+      ['payMonthSelect', 'fieldMonthSelect'].forEach(id => { const el = document.getElementById(id); el.innerHTML = optsM; el.value = String(curMonth); });
+      ['payYearSelect', 'fieldYearSelect'].forEach(id => { const el = document.getElementById(id); el.innerHTML = yh; el.value = String(curYear); });
     }
 
     function populateGroupSelects() {
@@ -702,13 +733,15 @@
       const logo = state.config.logoDataUrl || DEFAULT_LOGO_SVG, name = state.config.schoolName || 'Quiero Fútbol';
       document.getElementById('headerLogo').src = logo; document.getElementById('configLogoPreview').src = logo; document.getElementById('printLogo').src = logo;
       document.getElementById('headerSchoolName').textContent = name; document.getElementById('printSchoolName').textContent = name; document.title = `${name} - Control de Escuelita`;
-      document.getElementById('cfgSchoolName').value = name; document.getElementById('cfgDefaultFee').value = state.config.defaultFee ?? 1500;
+      document.getElementById('cfgSchoolName').value = name;
+      document.getElementById('cfgDefaultFee').value = state.config.defaultFee ?? 1500;
+      document.getElementById('cfgFieldCost').value = state.config.fieldHourCost ?? 1600;
       document.getElementById('cfgGroup1').value = state.config.groups[0] || 'Grupo 1 (Menores)';
       document.getElementById('cfgGroup2').value = state.config.groups[1] || 'Grupo 2 (Mayores)';
       populateGroupSelects();
     }
 
-    function renderAll() { renderDashboard(); renderStudents(); renderPayments(); renderReport(); }
+    function renderAll() { renderDashboard(); renderStudents(); renderPayments(); renderField(); renderReport(); }
     function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function getGroupLabel(v) { return v === '1' ? (state.config.groups[0] || 'Grupo 1') : (v === '2' ? (state.config.groups[1] || 'Grupo 2') : 'Sin asignar'); }
     function getGroupBadgeHtml(v) { const l = escapeHtml(getGroupLabel(v)); return `<span class="badge ${v==='1'?'badge-blue':(v==='2'?'badge-orange':'badge-gray')}">${l}</span>`; }
@@ -728,12 +761,27 @@
       if (diff <= 30) return { code: 'expiring', label: diff === 0 ? 'Vence hoy' : `Vence en ${diff}d`, badge: 'badge-amber', days: diff };
       return { code: 'valid', label: 'Vigente', badge: 'badge-green', days: diff };
     }
-    function formatMoney(n) { return '$' + Number(n || 0).toLocaleString('es-UY'); }
+    function formatMoney(n) { const v = Math.round(Number(n || 0)); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('es-UY'); }
     function paymentKey(id, y, m) { return `${id}_${y}_${m}`; }
     function getMonthFeeStatus(s, y, m) {
       const p = state.payments[paymentKey(s.id, y, m)];
       if (p) return p.scholarship ? { status: 'scholarship', pay: p, fixed: !!s.scholarship } : { status: 'paid', pay: p, fixed: false };
       return s.scholarship ? { status: 'scholarship', pay: null, fixed: true } : { status: 'pending', pay: null, fixed: false };
+    }
+    function getMonthCollectedTotal(y, m) {
+      let tot = 0;
+      state.students.filter(s => s.active !== false).forEach(s => {
+        const f = getMonthFeeStatus(s, y, m);
+        if (f.status === 'paid') tot += Number(f.pay.amount || 0);
+      });
+      return tot;
+    }
+    function getMonthFieldStats(y, m) {
+      const prefix = `${y}-${String(m).padStart(2, '0')}`;
+      const logs = state.fieldLogs.filter(l => (l.date || '').startsWith(prefix)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      let hours = 0, cost = 0;
+      logs.forEach(l => { const h = Number(l.hours || 0), r = Number(l.rate || 0); hours += h; cost += Math.round(h * r); });
+      return { logs, hours: Math.round(hours * 100) / 100, cost, paidInfo: state.fieldPaid[`${y}_${m}`] || null };
     }
 
     function switchTab(tabId) {
@@ -742,6 +790,7 @@
       document.getElementById(`tab-${tabId}`).classList.add('active');
       const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`); if (btn) btn.classList.add('active');
       if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'field') renderField();
       if (tabId === 'reports') renderReport();
     }
 
@@ -770,11 +819,13 @@
         const ms = getMedicalStatus(s.medicalExpiry);
         if (ms.code !== 'valid') medAlerts.push({ student: s, status: ms });
       });
+      const fStats = getMonthFieldStats(curY, curM), balance = coll - fStats.cost;
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi"><div class="kpi-label">Niños Activos</div><div class="kpi-value">${active.length}</div><div class="kpi-sub">G1: ${g1} • G2: ${g2} • Becados: ${schol}</div></div>
         <div class="kpi green"><div class="kpi-label">Recaudado (${MONTHS[curM-1]})</div><div class="kpi-value">${formatMoney(coll)}</div><div class="kpi-sub">${paid}/${active.length - schol} cuotas • Brou ${formatMoney(sBrou)} | Itaú ${formatMoney(sItau)} | Efec ${formatMoney(sEfec)}</div></div>
+        <div class="kpi orange" style="cursor:pointer;" onclick="switchTab('field')"><div class="kpi-label">Cancha (${MONTHS[curM-1]})</div><div class="kpi-value">${formatMoney(fStats.cost)}</div><div class="kpi-sub">${fStats.hours} hs usadas • Saldo: ${formatMoney(balance)}</div></div>
         <div class="kpi red"><div class="kpi-label">Pendientes (${MONTHS[curM-1]})</div><div class="kpi-value">${pending.length}</div><div class="kpi-sub">${pending.length === 0 ? '¡Todos al día!' : 'Niños sin pago registrado'}</div></div>
-        <div class="kpi orange"><div class="kpi-label">Aptitud Física</div><div class="kpi-value">${medAlerts.filter(a => a.status.code !== 'none').length}</div><div class="kpi-sub">Vencidas o por vencer (≤30d)</div></div>`;
+        <div class="kpi"><div class="kpi-label">Aptitud Física</div><div class="kpi-value">${medAlerts.filter(a => a.status.code !== 'none').length}</div><div class="kpi-sub">Vencidas o por vencer (≤30d)</div></div>`;
 
       document.getElementById('dashPendingTitle').textContent = `⏳ Pendientes de Pago — ${MONTHS[curM-1]} ${curY}`;
       const dg = document.getElementById('dashPendingGroupFilter').value || 'all';
@@ -963,6 +1014,115 @@
       saveState(); closeModal('paymentModal'); renderAll();
     }
 
+    // --- MÓDULO CANCHA ---
+    function setFieldHours(val) {
+      document.getElementById('flHours').value = val;
+      updateFieldPreview();
+    }
+
+    function updateFieldPreview() {
+      const h = Number(document.getElementById('flHours').value || 0);
+      const r = Number(document.getElementById('flRate').value || 0);
+      document.getElementById('flPreview').textContent = `Costo de esta jornada: ${formatMoney(Math.round(h * r))}`;
+      document.querySelectorAll('#fieldForm .chip').forEach(c => c.classList.toggle('active', Number(c.textContent.replace('h','')) === h));
+    }
+
+    function resetFieldForm() {
+      document.getElementById('flEditId').value = '';
+      document.getElementById('flFormTitle').textContent = '⏱️ Registrar horas usadas';
+      document.getElementById('flDate').value = getTodayISO();
+      document.getElementById('flHours').value = 1;
+      document.getElementById('flRate').value = state.config.fieldHourCost ?? 1600;
+      document.getElementById('flNote').value = '';
+      document.getElementById('flCancelBtn').style.display = 'none';
+      document.getElementById('flSubmitBtn').textContent = '+ Agregar Horas';
+      updateFieldPreview();
+    }
+
+    function saveFieldLog(e) {
+      e.preventDefault();
+      const editId = document.getElementById('flEditId').value;
+      const entry = {
+        id: editId || 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: document.getElementById('flDate').value,
+        hours: Number(document.getElementById('flHours').value),
+        rate: Number(document.getElementById('flRate').value),
+        note: document.getElementById('flNote').value.trim()
+      };
+      if (editId) {
+        const idx = state.fieldLogs.findIndex(x => x.id === editId);
+        if (idx >= 0) state.fieldLogs[idx] = entry;
+      } else {
+        state.fieldLogs.push(entry);
+      }
+      // Si cargó fecha de otro mes/año, cambiar vista a ese mes
+      const [y, m] = entry.date.split('-').map(Number);
+      if (y && m) { document.getElementById('fieldYearSelect').value = String(y); document.getElementById('fieldMonthSelect').value = String(m); }
+      saveState();
+      resetFieldForm();
+      renderAll();
+      showToast('✅ Horas de cancha guardadas.');
+    }
+
+    function editFieldLog(id) {
+      const l = state.fieldLogs.find(x => x.id === id); if (!l) return;
+      document.getElementById('flEditId').value = l.id;
+      document.getElementById('flFormTitle').textContent = '✏️ Editar jornada de cancha';
+      document.getElementById('flDate').value = l.date;
+      document.getElementById('flHours').value = l.hours;
+      document.getElementById('flRate').value = l.rate;
+      document.getElementById('flNote').value = l.note || '';
+      document.getElementById('flCancelBtn').style.display = 'inline-flex';
+      document.getElementById('flSubmitBtn').textContent = 'Guardar Cambios';
+      updateFieldPreview();
+      document.getElementById('fieldForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deleteFieldLog(id) {
+      if (!confirm('¿Eliminar este registro de horas de cancha?')) return;
+      state.fieldLogs = state.fieldLogs.filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+
+    function toggleFieldMonthPaid() {
+      const y = Number(document.getElementById('fieldYearSelect').value), m = Number(document.getElementById('fieldMonthSelect').value), key = `${y}_${m}`;
+      if (state.fieldPaid[key] && state.fieldPaid[key].paid) {
+        delete state.fieldPaid[key];
+      } else {
+        state.fieldPaid[key] = { paid: true, date: getTodayISO() };
+      }
+      saveState(); renderField();
+    }
+
+    function renderField() {
+      const y = Number(document.getElementById('fieldYearSelect').value), m = Number(document.getElementById('fieldMonthSelect').value);
+      const stats = getMonthFieldStats(y, m), collected = getMonthCollectedTotal(y, m), balance = collected - stats.cost;
+      const paidBtn = document.getElementById('fieldPaidToggleBtn');
+      if (stats.paidInfo && stats.paidInfo.paid) {
+        paidBtn.className = 'btn btn-sm btn-green';
+        paidBtn.textContent = `✅ Cancha Pagada (${formatDateAR(stats.paidInfo.date)})`;
+      } else {
+        paidBtn.className = 'btn btn-sm btn-outline';
+        paidBtn.textContent = '⏳ Marcar Cancha como Pagada';
+      }
+
+      document.getElementById('fieldKpiGrid').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Horas Usadas (${MONTHS[m-1]})</div><div class="kpi-value">${stats.hours} hs</div><div class="kpi-sub">${stats.logs.length} jornada(s) registrada(s)</div></div>
+        <div class="kpi orange"><div class="kpi-label">Costo de Cancha</div><div class="kpi-value">${formatMoney(stats.cost)}</div><div class="kpi-sub">Tarifa base actual: ${formatMoney(state.config.fieldHourCost ?? 1600)}/h</div></div>
+        <div class="kpi green"><div class="kpi-label">Cuotas Cobradas</div><div class="kpi-value">${formatMoney(collected)}</div><div class="kpi-sub">${MONTHS[m-1]} ${y}</div></div>
+        <div class="kpi ${balance >= 0 ? 'green' : 'red'}"><div class="kpi-label">Saldo del Mes</div><div class="kpi-value">${formatMoney(balance)}</div><div class="kpi-sub">Cuotas menos Cancha</div></div>`;
+
+      const cont = document.getElementById('fieldTableContainer');
+      if (stats.logs.length === 0) {
+        cont.innerHTML = `<div class="empty-state">Todavía no registraste horas de cancha en ${MONTHS[m-1]} ${y}.</div>`;
+        return;
+      }
+      cont.innerHTML = `<table><thead><tr><th>Fecha</th><th>Horas</th><th>$/hora</th><th>Subtotal</th><th>Detalle</th><th>Acciones</th></tr></thead><tbody>${stats.logs.map(l => {
+        const sub = Math.round(Number(l.hours || 0) * Number(l.rate || 0));
+        return `<tr><td><strong>${formatDateAR(l.date)}</strong></td><td><span class="badge badge-blue">${l.hours} hs</span></td><td>${formatMoney(l.rate)}</td><td><strong>${formatMoney(sub)}</strong></td><td><small style="color:var(--muted);">${escapeHtml(l.note || '-')}</small></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="editFieldLog('${l.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteFieldLog('${l.id}')">🗑️</button></div></td></tr>`;
+      }).join('')}</tbody></table>`;
+    }
+
     const REPORT_COLUMNS = {
       fullName: { label: 'Nombre Completo', get: s => s.fullName },
       group: { label: 'Grupo', get: s => getGroupLabel(s.group), html: s => getGroupBadgeHtml(s.group) },
@@ -1051,8 +1211,9 @@
     function saveConfig() {
       state.config.schoolName = document.getElementById('cfgSchoolName').value.trim() || 'Quiero Fútbol';
       state.config.defaultFee = Number(document.getElementById('cfgDefaultFee').value) || 0;
+      state.config.fieldHourCost = Number(document.getElementById('cfgFieldCost').value) || 0;
       state.config.groups = [document.getElementById('cfgGroup1').value.trim() || 'Grupo 1 (Menores)', document.getElementById('cfgGroup2').value.trim() || 'Grupo 2 (Mayores)'];
-      saveState(); applyBranding(); renderAll(); showToast('✅ Configuración guardada.');
+      saveState(); applyBranding(); if (!document.getElementById('flEditId').value) resetFieldForm(); renderAll(); showToast('✅ Configuración guardada.');
     }
     function exportBackup() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `respaldo-quiero-futbol-${getTodayISO()}.json`; a.click();
@@ -1065,8 +1226,7 @@
           const imp = JSON.parse(ev.target.result);
           if (!imp.students || !imp.payments) throw new Error();
           if (!confirm('Esto reemplazará los datos actuales por los del respaldo. ¿Continuar?')) return;
-          state = imp; if (!state.config.groups || state.config.groups.length < 2) state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
-          saveState(); applyBranding(); renderAll(); showToast('✅ Respaldo restaurado.');
+          state = normalizeState(imp); saveState(); applyBranding(); resetFieldForm(); renderAll(); showToast('✅ Respaldo restaurado.');
         } catch (err) { alert('❌ El archivo no es un respaldo válido.'); }
       };
       r.readAsText(f); e.target.value = '';
