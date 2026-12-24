@@ -248,22 +248,17 @@
       </div>
     </section>
 
-    <!-- MÓDULO CANCHA -->
     <section id="tab-field" class="section">
       <div class="card">
         <div class="card-header">
           <div class="card-title">🏟️ Control de Horas y Costo de Cancha</div>
           <button id="fieldPaidToggleBtn" class="btn btn-sm btn-outline" onclick="toggleFieldMonthPaid()"></button>
         </div>
-
         <div class="toolbar">
           <div class="form-group"><label>Mes</label><select id="fieldMonthSelect" onchange="renderField()"></select></div>
           <div class="form-group"><label>Año</label><select id="fieldYearSelect" onchange="renderField()"></select></div>
-          <div id="fieldSummaryPills" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-left:auto;"></div>
         </div>
-
         <div class="kpi-grid" id="fieldKpiGrid" style="margin-bottom:16px;"></div>
-
         <form id="fieldForm" onsubmit="saveFieldLog(event)" style="background:var(--bg); padding:16px; border-radius:10px; margin-bottom:18px; border:1px solid var(--border);">
           <input type="hidden" id="flEditId" />
           <div style="font-weight:700; color:var(--blue-dark); margin-bottom:10px;" id="flFormTitle">⏱️ Registrar horas usadas</div>
@@ -291,7 +286,6 @@
             </div>
           </div>
         </form>
-
         <div class="table-wrap" id="fieldTableContainer"></div>
       </div>
     </section>
@@ -431,7 +425,7 @@
           <input type="hidden" id="stId" />
           <div class="form-grid">
             <div class="form-group" style="grid-column: 1 / -1;"><label>Nombre Completo *</label><input type="text" id="stName" required placeholder="Ej: Mateo Rodríguez Silva" /></div>
-            <div class="form-group"><label>Grupo por Edad *</label><select id="stGroup" required></select></div>
+            <div class="form-group"><label>Grupo (manual) *</label><select id="stGroup" required></select></div>
             <div class="form-group"><label>Estado</label><select id="stActive"><option value="true">Activo</option><option value="false">Inactivo (Baja temporal)</option></select></div>
             <div class="form-group" style="grid-column: 1 / -1;">
               <label class="check-item" style="background:var(--purple-bg); padding:10px 12px; border-radius:8px; border:1px solid #c4b5fd;">
@@ -439,7 +433,7 @@
                 <span style="color:var(--purple);">🎓 Niño Becado (exonerado de cuota todos los meses — $0)</span>
               </label>
             </div>
-            <div class="form-group"><label>Fecha de Nacimiento *</label><input type="date" id="stDob" required onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--blue); font-weight:700;"></small></div>
+            <div class="form-group"><label>Fecha de Nacimiento (opcional)</label><input type="date" id="stDob" onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--blue); font-weight:700;"></small></div>
             <div class="form-group"><label>Vencimiento Aptitud Física</label><input type="date" id="stMed" /></div>
             <div class="form-group"><label>Nombre Madre / Padre / Tutor</label><input type="text" id="stGuardian" placeholder="Ej: Laura Silva" /></div>
             <div class="form-group"><label>Teléfono de Contacto</label><input type="tel" id="stPhone" placeholder="Ej: 099 123 456" /></div>
@@ -839,7 +833,7 @@
       if (active.length === 0) { mCont.innerHTML = `<div class="empty-state">Tocá <strong>"+ Agregar Niño"</strong> para empezar.</div>`; return; }
       if (medAlerts.length === 0) { mCont.innerHTML = `<div class="empty-state" style="color:var(--green);font-weight:600;">✅ Todos los niños activos tienen su aptitud física vigente.</div>`; return; }
       medAlerts.sort((a,b) => (a.status.days ?? 9999) - (b.status.days ?? 9999));
-      mCont.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Edad</th><th>Vencimiento</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${medAlerts.map(({student: s, status: st}) => `<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${calcAge(s.birthDate)??'-'} años</td><td>${formatDateAR(s.medicalExpiry)}</td><td><span class="badge ${st.badge}">${st.label}</span></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">Actualizar</button></td></tr>`).join('')}</tbody></table></div>`;
+      mCont.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Edad</th><th>Vencimiento</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${medAlerts.map(({student: s, status: st}) => { const ag = calcAge(s.birthDate); return `<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${ag!==null?ag+' años':'-'}</td><td>${formatDateAR(s.medicalExpiry)}</td><td><span class="badge ${st.badge}">${st.label}</span></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">Actualizar</button></td></tr>`; }).join('')}</tbody></table></div>`;
     }
 
     function renderStudents() {
@@ -890,7 +884,7 @@
       const data = {
         id: id || 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         fullName: document.getElementById('stName').value.trim(), group: document.getElementById('stGroup').value,
-        birthDate: document.getElementById('stDob').value, medicalExpiry: document.getElementById('stMed').value,
+        birthDate: document.getElementById('stDob').value || '', medicalExpiry: document.getElementById('stMed').value || '',
         active: document.getElementById('stActive').value === 'true', scholarship: document.getElementById('stScholarship').checked,
         guardian: document.getElementById('stGuardian').value.trim(), phone: document.getElementById('stPhone').value.trim(), notes: document.getElementById('stNotes').value.trim()
       };
@@ -1014,15 +1008,10 @@
       saveState(); closeModal('paymentModal'); renderAll();
     }
 
-    // --- MÓDULO CANCHA ---
-    function setFieldHours(val) {
-      document.getElementById('flHours').value = val;
-      updateFieldPreview();
-    }
+    function setFieldHours(val) { document.getElementById('flHours').value = val; updateFieldPreview(); }
 
     function updateFieldPreview() {
-      const h = Number(document.getElementById('flHours').value || 0);
-      const r = Number(document.getElementById('flRate').value || 0);
+      const h = Number(document.getElementById('flHours').value || 0), r = Number(document.getElementById('flRate').value || 0);
       document.getElementById('flPreview').textContent = `Costo de esta jornada: ${formatMoney(Math.round(h * r))}`;
       document.querySelectorAll('#fieldForm .chip').forEach(c => c.classList.toggle('active', Number(c.textContent.replace('h','')) === h));
     }
@@ -1049,19 +1038,11 @@
         rate: Number(document.getElementById('flRate').value),
         note: document.getElementById('flNote').value.trim()
       };
-      if (editId) {
-        const idx = state.fieldLogs.findIndex(x => x.id === editId);
-        if (idx >= 0) state.fieldLogs[idx] = entry;
-      } else {
-        state.fieldLogs.push(entry);
-      }
-      // Si cargó fecha de otro mes/año, cambiar vista a ese mes
+      if (editId) { const idx = state.fieldLogs.findIndex(x => x.id === editId); if (idx >= 0) state.fieldLogs[idx] = entry; }
+      else state.fieldLogs.push(entry);
       const [y, m] = entry.date.split('-').map(Number);
       if (y && m) { document.getElementById('fieldYearSelect').value = String(y); document.getElementById('fieldMonthSelect').value = String(m); }
-      saveState();
-      resetFieldForm();
-      renderAll();
-      showToast('✅ Horas de cancha guardadas.');
+      saveState(); resetFieldForm(); renderAll(); showToast('✅ Horas de cancha guardadas.');
     }
 
     function editFieldLog(id) {
@@ -1086,11 +1067,8 @@
 
     function toggleFieldMonthPaid() {
       const y = Number(document.getElementById('fieldYearSelect').value), m = Number(document.getElementById('fieldMonthSelect').value), key = `${y}_${m}`;
-      if (state.fieldPaid[key] && state.fieldPaid[key].paid) {
-        delete state.fieldPaid[key];
-      } else {
-        state.fieldPaid[key] = { paid: true, date: getTodayISO() };
-      }
+      if (state.fieldPaid[key] && state.fieldPaid[key].paid) delete state.fieldPaid[key];
+      else state.fieldPaid[key] = { paid: true, date: getTodayISO() };
       saveState(); renderField();
     }
 
@@ -1098,13 +1076,8 @@
       const y = Number(document.getElementById('fieldYearSelect').value), m = Number(document.getElementById('fieldMonthSelect').value);
       const stats = getMonthFieldStats(y, m), collected = getMonthCollectedTotal(y, m), balance = collected - stats.cost;
       const paidBtn = document.getElementById('fieldPaidToggleBtn');
-      if (stats.paidInfo && stats.paidInfo.paid) {
-        paidBtn.className = 'btn btn-sm btn-green';
-        paidBtn.textContent = `✅ Cancha Pagada (${formatDateAR(stats.paidInfo.date)})`;
-      } else {
-        paidBtn.className = 'btn btn-sm btn-outline';
-        paidBtn.textContent = '⏳ Marcar Cancha como Pagada';
-      }
+      if (stats.paidInfo && stats.paidInfo.paid) { paidBtn.className = 'btn btn-sm btn-green'; paidBtn.textContent = `✅ Cancha Pagada (${formatDateAR(stats.paidInfo.date)})`; }
+      else { paidBtn.className = 'btn btn-sm btn-outline'; paidBtn.textContent = '⏳ Marcar Cancha como Pagada'; }
 
       document.getElementById('fieldKpiGrid').innerHTML = `
         <div class="kpi"><div class="kpi-label">Horas Usadas (${MONTHS[m-1]})</div><div class="kpi-value">${stats.hours} hs</div><div class="kpi-sub">${stats.logs.length} jornada(s) registrada(s)</div></div>
@@ -1113,10 +1086,7 @@
         <div class="kpi ${balance >= 0 ? 'green' : 'red'}"><div class="kpi-label">Saldo del Mes</div><div class="kpi-value">${formatMoney(balance)}</div><div class="kpi-sub">Cuotas menos Cancha</div></div>`;
 
       const cont = document.getElementById('fieldTableContainer');
-      if (stats.logs.length === 0) {
-        cont.innerHTML = `<div class="empty-state">Todavía no registraste horas de cancha en ${MONTHS[m-1]} ${y}.</div>`;
-        return;
-      }
+      if (stats.logs.length === 0) { cont.innerHTML = `<div class="empty-state">Todavía no registraste horas de cancha en ${MONTHS[m-1]} ${y}.</div>`; return; }
       cont.innerHTML = `<table><thead><tr><th>Fecha</th><th>Horas</th><th>$/hora</th><th>Subtotal</th><th>Detalle</th><th>Acciones</th></tr></thead><tbody>${stats.logs.map(l => {
         const sub = Math.round(Number(l.hours || 0) * Number(l.rate || 0));
         return `<tr><td><strong>${formatDateAR(l.date)}</strong></td><td><span class="badge badge-blue">${l.hours} hs</span></td><td>${formatMoney(l.rate)}</td><td><strong>${formatMoney(sub)}</strong></td><td><small style="color:var(--muted);">${escapeHtml(l.note || '-')}</small></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="editFieldLog('${l.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteFieldLog('${l.id}')">🗑️</button></div></td></tr>`;
