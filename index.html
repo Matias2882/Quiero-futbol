@@ -36,6 +36,8 @@
       --amber-bg: #fef3c7;
       --red: #dc2626;
       --red-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
       --radius: 12px;
       --shadow: 0 4px 14px rgba(6, 33, 102, 0.08);
     }
@@ -80,12 +82,7 @@
       min-width: 260px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 
     .brand-logo {
       width: 50px;
@@ -294,6 +291,11 @@
       color: var(--text);
     }
 
+    input[readonly] {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--orange);
@@ -328,6 +330,7 @@
     .badge-gray { background: #e2e8f0; color: #475569; }
     .badge-blue { background: var(--blue-light); color: var(--blue); }
     .badge-orange { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #ffd2b8; }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #ddd6fe; }
 
     .summary-bar {
       display: flex;
@@ -363,18 +366,30 @@
     .check-item {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .check-item input { width: 16px; height: 16px; accent-color: var(--orange); cursor: pointer; }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--orange); cursor: pointer; flex-shrink: 0; }
+
+    .schol-box {
+      background: var(--purple-bg);
+      border: 1.5px solid #c4b5fd;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
     .month-cell { text-align: center; cursor: pointer; min-width: 72px; transition: background 0.15s; }
     .month-cell:hover { background: var(--orange-light) !important; }
     .pay-pill { display: inline-block; padding: 4px 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; width: 100%; }
     .pay-yes { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
     .pay-no { background: #fff1f2; color: #e11d48; border: 1px dashed #fda4af; }
+    .pay-becado { background: var(--purple-bg); color: var(--purple); border: 1px solid #c4b5fd; }
 
     .subtabs { display: flex; gap: 8px; }
 
@@ -519,6 +534,7 @@
             <label>Estado</label>
             <select id="studentStatusFilter" onchange="renderStudents()">
               <option value="active">Solo Activos</option>
+              <option value="scholarship">🎓 Solo Becados</option>
               <option value="inactive">Inactivos</option>
               <option value="all">Todos</option>
             </select>
@@ -574,6 +590,7 @@
               <option value="all">Todos</option>
               <option value="pending">⏳ Solo Pendientes</option>
               <option value="paid">✅ Solo Pagados</option>
+              <option value="scholarship">🎓 Solo Becados</option>
             </select>
           </div>
           <div class="form-group" style="flex:1; min-width:160px;">
@@ -635,6 +652,7 @@
                 <option value="all">Todas</option>
                 <option value="pending">Pendientes de pago</option>
                 <option value="paid">Pagadas</option>
+                <option value="scholarship">Becados</option>
               </select>
             </div>
             <div class="form-group">
@@ -806,6 +824,12 @@
                 <option value="false">Inactivo (Baja temporal)</option>
               </select>
             </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="check-item" style="background:var(--purple-bg); padding:10px 12px; border-radius:8px; border:1px solid #c4b5fd;">
+                <input type="checkbox" id="stScholarship" />
+                <span style="color:var(--purple);">🎓 Niño Becado (exonerado de cuota todos los meses — $0)</span>
+              </label>
+            </div>
             <div class="form-group">
               <label>Fecha de Nacimiento *</label>
               <input type="date" id="stDob" required onchange="updateModalAgePreview()" />
@@ -855,26 +879,38 @@
             <div id="pmPeriodLabel" style="font-size:0.85rem; color:var(--blue); font-weight:600;"></div>
           </div>
 
+          <!-- Opción Becado -->
+          <div class="schol-box">
+            <label class="check-item" style="color:var(--purple);">
+              <input type="checkbox" id="pmScholarship" onchange="togglePaymentScholarship()" />
+              <span>🎓 Niño Becado (Anular costo - $0)</span>
+            </label>
+            <label class="check-item" id="pmScholarshipAllWrap" style="display:none; font-size:0.82rem; color:var(--blue-dark); padding-left:24px;">
+              <input type="checkbox" id="pmScholarshipAll" />
+              <span>Dejar becado fijo todos los meses</span>
+            </label>
+          </div>
+
           <div class="form-grid">
             <div class="form-group">
               <label>Monto abonado ($) *</label>
               <input type="number" id="pmAmount" min="0" step="1" required />
-              <small style="color:var(--muted);">Editable si ingresó a mitad de mes.</small>
+              <small id="pmAmountHint" style="color:var(--muted);">Editable si ingresó a mitad de mes.</small>
             </div>
             <div class="form-group">
-              <label>Fecha de pago *</label>
+              <label>Fecha *</label>
               <input type="date" id="pmDate" required />
             </div>
             <div class="form-group" style="grid-column:1/-1;">
               <label>Nota / Detalle (opcional)</label>
-              <input type="text" id="pmNote" placeholder="Ej: Proporcional quincena, Transferencia..." />
+              <input type="text" id="pmNote" placeholder="Ej: Proporcional quincena, Transferencia, Beca..." />
             </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" id="pmDeleteBtn" class="btn btn-danger" style="margin-right:auto;" onclick="deletePayment()">Marcar Impago</button>
           <button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar Pago</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
         </div>
       </form>
     </div>
@@ -1389,6 +1425,7 @@
       renderReport();
     }
 
+    // --- UTILIDADES ---
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1467,6 +1504,20 @@
       return `${studentId}_${year}_${month}`;
     }
 
+    // Estado unificado de cuota de un niño en un mes/año (Normal / Becado / Pendiente)
+    function getMonthFeeStatus(student, year, month) {
+      const pay = state.payments[paymentKey(student.id, year, month)];
+      if (pay) {
+        if (pay.scholarship) return { status: 'scholarship', pay, fixed: !!student.scholarship };
+        return { status: 'paid', pay, fixed: false };
+      }
+      if (student.scholarship) {
+        return { status: 'scholarship', pay: null, fixed: true };
+      }
+      return { status: 'pending', pay: null, fixed: false };
+    }
+
+    // --- NAVEGACIÓN ---
     function switchTab(tabId) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1488,6 +1539,7 @@
       switchTab('payments');
     }
 
+    // --- 1. DASHBOARD ---
     function renderDashboard() {
       const activeStudents = state.students.filter(s => s.active !== false);
       const now = new Date();
@@ -1495,6 +1547,7 @@
       const curM = now.getMonth() + 1;
 
       let paidCount = 0;
+      let scholCount = 0;
       let collected = 0;
       let g1Count = 0;
       let g2Count = 0;
@@ -1505,10 +1558,12 @@
         if (s.group === '1') g1Count++;
         if (s.group === '2') g2Count++;
 
-        const pay = state.payments[paymentKey(s.id, curY, curM)];
-        if (pay) {
+        const fee = getMonthFeeStatus(s, curY, curM);
+        if (fee.status === 'paid') {
           paidCount++;
-          collected += Number(pay.amount || 0);
+          collected += Number(fee.pay.amount || 0);
+        } else if (fee.status === 'scholarship') {
+          scholCount++;
         } else {
           pendingStudents.push(s);
         }
@@ -1520,16 +1575,17 @@
       });
 
       const pendingTotalCount = pendingStudents.length;
+      const payingTotal = activeStudents.length - scholCount;
 
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi">
           <div class="kpi-label">Niños Activos</div>
           <div class="kpi-value">${activeStudents.length}</div>
-          <div class="kpi-sub">G1: ${g1Count} • G2: ${g2Count}</div>
+          <div class="kpi-sub">G1: ${g1Count} • G2: ${g2Count} • Becados: ${scholCount}</div>
         </div>
         <div class="kpi green">
           <div class="kpi-label">Cuotas Pagas (${MONTHS[curM - 1]})</div>
-          <div class="kpi-value">${paidCount} / ${activeStudents.length}</div>
+          <div class="kpi-value">${paidCount} / ${payingTotal}</div>
           <div class="kpi-sub">Recaudado: ${formatMoney(collected)}</div>
         </div>
         <div class="kpi red">
@@ -1625,6 +1681,7 @@
       `;
     }
 
+    // --- 2. MÓDULO NIÑOS ---
     function renderStudents() {
       const q = document.getElementById('studentSearch').value.trim().toLowerCase();
       const groupFilter = document.getElementById('studentGroupFilter').value || 'all';
@@ -1635,6 +1692,7 @@
           const isActive = s.active !== false;
           if (statusFilter === 'active' && !isActive) return false;
           if (statusFilter === 'inactive' && isActive) return false;
+          if (statusFilter === 'scholarship' && (!isActive || !s.scholarship)) return false;
           if (!matchesGroupFilter(s, groupFilter)) return false;
           if (!q) return true;
           return (
@@ -1657,6 +1715,7 @@
           <tr>
             <td>
               <strong>${escapeHtml(s.fullName)}</strong>
+              ${s.scholarship ? '<span class="badge badge-purple" style="margin-left:6px;">🎓 Becado</span>' : ''}
               ${s.active === false ? '<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>' : ''}
               ${s.notes ? `<div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(s.notes)}</div>` : ''}
             </td>
@@ -1695,6 +1754,7 @@
         document.getElementById('stDob').value = s.birthDate || '';
         document.getElementById('stMed').value = s.medicalExpiry || '';
         document.getElementById('stActive').value = s.active === false ? 'false' : 'true';
+        document.getElementById('stScholarship').checked = !!s.scholarship;
         document.getElementById('stGuardian').value = s.guardian || '';
         document.getElementById('stPhone').value = s.phone || '';
         document.getElementById('stNotes').value = s.notes || '';
@@ -1703,6 +1763,7 @@
         document.getElementById('studentModalTitle').textContent = 'Nuevo Niño';
         document.getElementById('stGroup').value = '1';
         document.getElementById('stActive').value = 'true';
+        document.getElementById('stScholarship').checked = false;
       }
 
       document.getElementById('studentModal').classList.add('open');
@@ -1724,6 +1785,7 @@
         birthDate: document.getElementById('stDob').value,
         medicalExpiry: document.getElementById('stMed').value,
         active: document.getElementById('stActive').value === 'true',
+        scholarship: document.getElementById('stScholarship').checked,
         guardian: document.getElementById('stGuardian').value.trim(),
         phone: document.getElementById('stPhone').value.trim(),
         notes: document.getElementById('stNotes').value.trim()
@@ -1754,6 +1816,7 @@
       renderAll();
     }
 
+    // --- 3. MÓDULO PAGOS ---
     function setPaymentView(view) {
       paymentView = view;
       document.getElementById('btnViewMonthly').className = view === 'monthly' ? 'btn btn-sm btn-blue' : 'btn btn-sm btn-outline';
@@ -1789,14 +1852,17 @@
 
       if (paymentView === 'monthly') {
         let paidTotalCount = 0;
+        let scholTotalCount = 0;
         let pendingTotalCount = 0;
         let collectedTotal = 0;
 
         baseStudents.forEach(s => {
-          const p = state.payments[paymentKey(s.id, year, month)];
-          if (p) {
+          const fee = getMonthFeeStatus(s, year, month);
+          if (fee.status === 'paid') {
             paidTotalCount++;
-            collectedTotal += Number(p.amount || 0);
+            collectedTotal += Number(fee.pay.amount || 0);
+          } else if (fee.status === 'scholarship') {
+            scholTotalCount++;
           } else {
             pendingTotalCount++;
           }
@@ -1806,35 +1872,57 @@
         document.getElementById('paySummaryBar').innerHTML = `
           <span>Total en vista: <strong>${baseStudents.length}</strong></span>
           <span class="badge badge-green">✅ Pagados: ${paidTotalCount}</span>
+          <span class="badge badge-purple">🎓 Becados: ${scholTotalCount}</span>
           <span class="badge badge-red">⏳ Pendientes: ${pendingTotalCount}</span>
         `;
 
         const filteredByStatus = baseStudents.filter(s => {
-          const hasPay = !!state.payments[paymentKey(s.id, year, month)];
-          if (statusFilter === 'paid') return hasPay;
-          if (statusFilter === 'pending') return !hasPay;
-          return true;
+          const fee = getMonthFeeStatus(s, year, month);
+          if (statusFilter === 'all') return true;
+          return fee.status === statusFilter;
         });
 
         if (filteredByStatus.length === 0) {
-          container.innerHTML = `<div class="empty-state">No hay alumnos con estado "${statusFilter === 'pending' ? 'Pendiente' : 'Pagado'}" en este mes.</div>`;
+          const labels = { pending: 'Pendiente', paid: 'Pagado', scholarship: 'Becado' };
+          container.innerHTML = `<div class="empty-state">No hay alumnos con estado "${labels[statusFilter] || statusFilter}" en este mes.</div>`;
           return;
         }
 
         const rows = filteredByStatus.map(s => {
-          const pay = state.payments[paymentKey(s.id, year, month)];
+          const fee = getMonthFeeStatus(s, year, month);
+          let statusBadge = '<span class="badge badge-red">Pendiente</span>';
+          let amountTxt = '-';
+          let dateTxt = '-';
+          let noteTxt = '';
+          let btnCls = 'btn-primary';
+          let btnTxt = '💵 Cobrar';
+
+          if (fee.status === 'paid') {
+            statusBadge = '<span class="badge badge-green">Pagado</span>';
+            amountTxt = formatMoney(fee.pay.amount);
+            dateTxt = formatDateAR(fee.pay.date);
+            noteTxt = fee.pay.note || '';
+            btnCls = 'btn-outline';
+            btnTxt = '✏️ Editar';
+          } else if (fee.status === 'scholarship') {
+            statusBadge = '<span class="badge badge-purple">🎓 Becado</span>';
+            amountTxt = '$0';
+            dateTxt = fee.pay ? formatDateAR(fee.pay.date) : 'Beca fija';
+            noteTxt = fee.pay ? (fee.pay.note || 'Exonerado') : 'Beca fija mensual';
+            btnCls = 'btn-outline';
+            btnTxt = '✏️ Editar';
+          }
+
           return `
             <tr>
               <td><strong>${escapeHtml(s.fullName)}</strong></td>
               <td>${getGroupBadgeHtml(s.group)}</td>
-              <td>${pay ? '<span class="badge badge-green">Pagado</span>' : '<span class="badge badge-red">Pendiente</span>'}</td>
-              <td><strong>${pay ? formatMoney(pay.amount) : '-'}</strong></td>
-              <td>${pay ? formatDateAR(pay.date) : '-'}</td>
-              <td><small style="color:var(--muted);">${pay ? escapeHtml(pay.note || '') : ''}</small></td>
+              <td>${statusBadge}</td>
+              <td><strong>${amountTxt}</strong></td>
+              <td>${dateTxt}</td>
+              <td><small style="color:var(--muted);">${escapeHtml(noteTxt)}</small></td>
               <td>
-                <button class="btn btn-sm ${pay ? 'btn-outline' : 'btn-primary'}" onclick="openPaymentModal('${s.id}', ${year}, ${month})">
-                  ${pay ? '✏️ Editar' : '💵 Cobrar'}
-                </button>
+                <button class="btn btn-sm ${btnCls}" onclick="openPaymentModal('${s.id}', ${year}, ${month})">${btnTxt}</button>
               </td>
             </tr>
           `;
@@ -1848,7 +1936,7 @@
                 <th>Grupo</th>
                 <th>Estado (${MONTHS[month - 1]})</th>
                 <th>Monto</th>
-                <th>Fecha de Pago</th>
+                <th>Fecha</th>
                 <th>Detalle</th>
                 <th>Acción</th>
               </tr>
@@ -1861,20 +1949,22 @@
         const rows = baseStudents.map(s => {
           const cells = shortMonths.map((_, idx) => {
             const m = idx + 1;
-            const pay = state.payments[paymentKey(s.id, year, m)];
-            return `
-              <td class="month-cell" onclick="openPaymentModal('${s.id}', ${year}, ${m})" title="${pay ? `Pagado ${formatMoney(pay.amount)} el ${formatDateAR(pay.date)}` : 'Pendiente — Clic para cobrar'}">
-                ${pay
-                  ? `<div class="pay-pill pay-yes">${formatMoney(pay.amount)}<br><span style="font-size:0.65rem;font-weight:500;">${formatDateAR(pay.date).slice(0,5)}</span></div>`
-                  : `<div class="pay-pill pay-no">Pend.</div>`
-                }
-              </td>
-            `;
+            const fee = getMonthFeeStatus(s, year, m);
+            let cellHtml = `<div class="pay-pill pay-no">Pend.</div>`;
+            let title = 'Pendiente — Clic para cobrar o marcar beca';
+            if (fee.status === 'paid') {
+              cellHtml = `<div class="pay-pill pay-yes">${formatMoney(fee.pay.amount)}<br><span style="font-size:0.65rem;font-weight:500;">${formatDateAR(fee.pay.date).slice(0,5)}</span></div>`;
+              title = `Pagado ${formatMoney(fee.pay.amount)} el ${formatDateAR(fee.pay.date)}`;
+            } else if (fee.status === 'scholarship') {
+              cellHtml = `<div class="pay-pill pay-becado">🎓 Bec.<br><span style="font-size:0.65rem;font-weight:500;">$0</span></div>`;
+              title = 'Niño becado (exonerado $0)';
+            }
+            return `<td class="month-cell" onclick="openPaymentModal('${s.id}', ${year}, ${m})" title="${title}">${cellHtml}</td>`;
           }).join('');
           return `
             <tr>
               <td style="white-space:nowrap;">
-                <strong>${escapeHtml(s.fullName)}</strong><br>
+                <strong>${escapeHtml(s.fullName)}</strong> ${s.scholarship ? '🎓' : ''}<br>
                 ${getGroupBadgeHtml(s.group)}
               </td>
               ${cells}
@@ -1907,12 +1997,39 @@
       document.getElementById('pmStudentName').textContent = `${s.fullName} (${getGroupLabel(s.group)})`;
       document.getElementById('pmPeriodLabel').textContent = `Cuota: ${MONTHS[month - 1]} ${year}`;
 
-      document.getElementById('pmAmount').value = existing ? existing.amount : (state.config.defaultFee ?? 1500);
+      const isSchol = existing ? !!existing.scholarship : !!s.scholarship;
+      document.getElementById('pmScholarship').checked = isSchol;
+      document.getElementById('pmScholarshipAll').checked = !!s.scholarship;
+
+      document.getElementById('pmAmount').value = isSchol ? 0 : (existing ? existing.amount : (state.config.defaultFee ?? 1500));
       document.getElementById('pmDate').value = existing ? existing.date : getTodayISO();
       document.getElementById('pmNote').value = existing ? (existing.note || '') : '';
-      document.getElementById('pmDeleteBtn').style.display = existing ? 'inline-flex' : 'none';
+      document.getElementById('pmDeleteBtn').style.display = (existing || s.scholarship) ? 'inline-flex' : 'none';
 
+      togglePaymentScholarship(true);
       document.getElementById('paymentModal').classList.add('open');
+    }
+
+    function togglePaymentScholarship(keepAmount = false) {
+      const isSchol = document.getElementById('pmScholarship').checked;
+      const amtInput = document.getElementById('pmAmount');
+      const allWrap = document.getElementById('pmScholarshipAllWrap');
+      const hint = document.getElementById('pmAmountHint');
+
+      if (isSchol) {
+        amtInput.value = 0;
+        amtInput.readOnly = true;
+        allWrap.style.display = 'flex';
+        hint.textContent = 'Costo anulado por beca ($0).';
+      } else {
+        amtInput.readOnly = false;
+        allWrap.style.display = 'none';
+        document.getElementById('pmScholarshipAll').checked = false;
+        if (!keepAmount && Number(amtInput.value) === 0) {
+          amtInput.value = state.config.defaultFee ?? 1500;
+        }
+        hint.textContent = 'Editable si ingresó a mitad de mes.';
+      }
     }
 
     function savePayment(e) {
@@ -1920,11 +2037,19 @@
       const studentId = document.getElementById('pmStudentId').value;
       const year = Number(document.getElementById('pmYear').value);
       const month = Number(document.getElementById('pmMonth').value);
+      const isSchol = document.getElementById('pmScholarship').checked;
+      const isFixed = isSchol && document.getElementById('pmScholarshipAll').checked;
+
+      const sIdx = state.students.findIndex(x => x.id === studentId);
+      if (sIdx >= 0) {
+        state.students[sIdx].scholarship = isFixed;
+      }
 
       state.payments[paymentKey(studentId, year, month)] = {
-        amount: Number(document.getElementById('pmAmount').value),
+        amount: isSchol ? 0 : Number(document.getElementById('pmAmount').value),
         date: document.getElementById('pmDate').value,
-        note: document.getElementById('pmNote').value.trim()
+        note: document.getElementById('pmNote').value.trim(),
+        scholarship: isSchol
       };
 
       saveState();
@@ -1938,11 +2063,17 @@
       const month = Number(document.getElementById('pmMonth').value);
 
       delete state.payments[paymentKey(studentId, year, month)];
+      const s = state.students.find(x => x.id === studentId);
+      if (s && s.scholarship) {
+        s.scholarship = false;
+      }
+
       saveState();
       closeModal('paymentModal');
       renderAll();
     }
 
+    // --- 4. MÓDULO LISTADOS ---
     const REPORT_COLUMNS = {
       fullName: { label: 'Nombre Completo', get: s => s.fullName },
       group: { label: 'Grupo', get: s => getGroupLabel(s.group), html: s => getGroupBadgeHtml(s.group) },
@@ -1959,13 +2090,17 @@
         label: 'Cuota Mes Actual',
         get: s => {
           const now = new Date();
-          const p = state.payments[paymentKey(s.id, now.getFullYear(), now.getMonth() + 1)];
-          return p ? `Pagado (${formatMoney(p.amount)})` : 'Pendiente';
+          const fee = getMonthFeeStatus(s, now.getFullYear(), now.getMonth() + 1);
+          if (fee.status === 'paid') return `Pagado (${formatMoney(fee.pay.amount)})`;
+          if (fee.status === 'scholarship') return 'Becado ($0)';
+          return 'Pendiente';
         },
         html: s => {
           const now = new Date();
-          const p = state.payments[paymentKey(s.id, now.getFullYear(), now.getMonth() + 1)];
-          return p ? `<span class="badge badge-green">Pagado (${formatMoney(p.amount)})</span>` : `<span class="badge badge-red">Pendiente</span>`;
+          const fee = getMonthFeeStatus(s, now.getFullYear(), now.getMonth() + 1);
+          if (fee.status === 'paid') return `<span class="badge badge-green">Pagado (${formatMoney(fee.pay.amount)})</span>`;
+          if (fee.status === 'scholarship') return `<span class="badge badge-purple">🎓 Becado ($0)</span>`;
+          return `<span class="badge badge-red">Pendiente</span>`;
         }
       }
     };
@@ -1989,9 +2124,8 @@
         if (!matchesGroupFilter(s, groupFilter)) return false;
 
         if (feeFilter !== 'all') {
-          const hasPay = !!state.payments[paymentKey(s.id, curY, curM)];
-          if (feeFilter === 'paid' && !hasPay) return false;
-          if (feeFilter === 'pending' && hasPay) return false;
+          const fee = getMonthFeeStatus(s, curY, curM);
+          if (fee.status !== feeFilter) return false;
         }
 
         const age = calcAge(s.birthDate);
@@ -2067,6 +2201,7 @@
       URL.revokeObjectURL(url);
     }
 
+    // --- 5. CONFIGURACIÓN ---
     function handleLogoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
