@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quiero Fútbol - Control de Escuelita</title>
+
+  <!-- PWA: Android & Estándar -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0a308f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
+  <!-- PWA: iPad / iPhone (iOS) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quiero Fútbol" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --blue-dark: #062166;
+      --blue: #0a308f;
+      --blue-light: #e8eefc;
+      --orange: #ff5e00;
+      --orange-dark: #d94d00;
+      --orange-light: #fff0e6;
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dce3ee;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(6, 33, 102, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: max(70px, env(safe-area-inset-bottom));
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 70%, #1443b8 100%);
+      color: #fff;
+      padding: max(14px, env(safe-area-inset-top)) 20px 14px 20px;
+      border-bottom: 4px solid var(--orange);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: rgba(255,255,255,0.1);
+      padding: 3px;
+      border: 2px solid var(--orange);
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: #ffd4ba;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .sync-btn:hover { background: rgba(255,255,255,0.25); }
+    .sync-btn.pending { background: var(--orange); border-color: #fff; animation: pulse 1.8s infinite; }
+    .sync-btn.synced { border-color: #86efac; }
+    .sync-btn:disabled { opacity: 0.7; cursor: wait; }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 94, 0, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 94, 0, 0); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--blue-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      border: 2px solid var(--orange);
+      z-index: 200;
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .install-banner {
+      background: linear-gradient(90deg, var(--orange-light), #fff);
+      border: 1.5px solid var(--orange);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .install-banner.show { display: flex; }
+
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .nav-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(255, 94, 0, 0.4);
+    }
+
+    main { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--bg);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--blue);
+    }
+
+    .kpi.orange { border-left-color: var(--orange); }
+    .kpi.green { border-left-color: var(--green); }
+    .kpi.red { border-left-color: var(--red); }
+
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--blue-dark); margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-dark); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: var(--blue-dark); }
+    .btn-outline { background: #fff; color: var(--blue); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: var(--blue-light); border-color: var(--blue); }
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--blue-dark); }
+
+    input, select, textarea {
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 94, 0, 0.15);
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th {
+      background: var(--blue-dark);
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-gray { background: #e2e8f0; color: #475569; }
+    .badge-blue { background: var(--blue-light); color: var(--blue); }
+    .badge-orange { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #ffd2b8; }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-radius: 8px;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      background: var(--bg);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-item input { width: 16px; height: 16px; accent-color: var(--orange); cursor: pointer; }
+
+    .month-cell { text-align: center; cursor: pointer; min-width: 72px; transition: background 0.15s; }
+    .month-cell:hover { background: var(--orange-light) !important; }
+    .pay-pill { display: inline-block; padding: 4px 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; width: 100%; }
+    .pay-yes { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .pay-no { background: #fff1f2; color: #e11d48; border: 1px dashed #fda4af; }
+
+    .subtabs { display: flex; gap: 8px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 33, 102, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      border-top: 5px solid var(--orange);
+    }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h3 { color: var(--blue-dark); font-size: 1.15rem; }
+    .modal-body { padding: 20px; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+    .empty-state { text-align: center; padding: 30px 16px; color: var(--muted); }
+    .print-header { display: none; }
+
+    @media print {
+      header, .no-print, nav, .install-banner, .toast { display: none !important; }
+      body { background: #fff; padding: 0; }
+      main { margin: 0; max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .section { display: none !important; }
+      .section.active { display: block !important; }
+      .print-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid var(--orange);
+      }
+      .print-header img { width: 55px; height: 55px; object-fit: contain; }
+      th { background: #0a308f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { flex-direction: column; align-items: stretch; }
+      nav { justify-content: space-between; }
+      .nav-btn { flex: 1; text-align: center; padding: 8px 5px; font-size: 0.79rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-top-row">
+        <div class="brand" onclick="switchTab('config')" title="Clic para editar escudo y configuración">
+          <img id="headerLogo" class="brand-logo" alt="Escudo Quiero Fútbol" />
+          <div>
+            <h1 id="headerSchoolName">Quiero Fútbol</h1>
+            <span id="syncStatusSub">Control de Escuelita</span>
+          </div>
+        </div>
+
+        <button id="syncBtn" class="sync-btn" onclick="syncNow()" title="Sincronizar datos entre Android y iPad y buscar actualizaciones">
+          🔄 Actualizar
+        </button>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Inicio</button>
+        <button class="nav-btn" data-tab="students" onclick="switchTab('students')">Niños</button>
+        <button class="nav-btn" data-tab="payments" onclick="switchTab('payments')">Pagos</button>
+        <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">Listados</button>
+        <button class="nav-btn" data-tab="config" onclick="switchTab('config')">Ajustes</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="installBanner" class="install-banner">
+      <div>
+        <strong style="color:var(--blue-dark);">📲 Instalá Quiero Fútbol en tu dispositivo</strong>
+        <div id="installBannerText" style="font-size:0.84rem; color:var(--muted);">Usala como una app independiente en tu Android o iPad.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-sm" id="installActionBtn" onclick="triggerInstall()">Instalar App</button>
+        <button class="btn btn-outline btn-sm" onclick="dismissInstallBanner()">Luego</button>
+      </div>
+    </div>
+
+    <!-- 1. INICIO -->
+    <section id="tab-dashboard" class="section active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" id="dashPendingTitle">⏳ Pendientes de Pago</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="dashPendingGroupFilter" onchange="renderDashboard()" style="padding:6px 10px; font-size:0.85rem;"></select>
+            <button class="btn btn-outline btn-sm" onclick="goToPendingPayments()">Ver en Pagos</button>
+          </div>
+        </div>
+        <div id="pendingPaymentsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚠️ Alertas de Aptitud Física (Vencidas o por vencer en 30 días)</div>
+          <button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Agregar Niño</button>
+        </div>
+        <div id="medicalAlertsContainer"></div>
+      </div>
+    </section>
+
+    <!-- 2. NIÑOS -->
+    <section id="tab-students" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚽ Registro de Niños</div>
+          <button class="btn btn-primary" onclick="openStudentModal()">+ Nuevo Niño</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="form-group" style="flex: 1; min-width: 210px;">
+            <label>Buscar por nombre o tutor</label>
+            <input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" />
+          </div>
+          <div class="form-group">
+            <label>Grupo por edad</label>
+            <select id="studentGroupFilter" onchange="renderStudents()"></select>
+          </div>
+          <div class="form-group">
+            <label>Estado</label>
+            <select id="studentStatusFilter" onchange="renderStudents()">
+              <option value="active">Solo Activos</option>
+              <option value="inactive">Inactivos</option>
+              <option value="all">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre Completo</th>
+                <th>Grupo</th>
+                <th>Edad</th>
+                <th>Fecha Nac.</th>
+                <th>Aptitud Física</th>
+                <th>Contacto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PAGOS -->
+    <section id="tab-payments" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💳 Control de Cuotas Mensuales</div>
+          <div class="subtabs">
+            <button class="btn btn-sm btn-blue" id="btnViewMonthly" onclick="setPaymentView('monthly')">Vista por Mes</button>
+            <button class="btn btn-sm btn-outline" id="btnViewAnnual" onclick="setPaymentView('annual')">Grilla Anual</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="form-group" id="payMonthWrap">
+            <label>Mes</label>
+            <select id="payMonthSelect" onchange="renderPayments()"></select>
+          </div>
+          <div class="form-group">
+            <label>Año</label>
+            <select id="payYearSelect" onchange="renderPayments()"></select>
+          </div>
+          <div class="form-group">
+            <label>Grupo</label>
+            <select id="payGroupFilter" onchange="renderPayments()"></select>
+          </div>
+          <div class="form-group" id="payStatusWrap">
+            <label>Estado de Cuota</label>
+            <select id="payStatusFilter" onchange="renderPayments()">
+              <option value="all">Todos</option>
+              <option value="pending">⏳ Solo Pendientes</option>
+              <option value="paid">✅ Solo Pagados</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1; min-width:160px;">
+            <label>Filtrar niño</label>
+            <input type="text" id="paySearch" placeholder="Buscar alumno..." oninput="renderPayments()" />
+          </div>
+          <div class="form-group" id="payTotalBox" style="margin-left:auto; text-align:right;">
+            <label>Recaudado (filtro)</label>
+            <div id="payMonthTotal" style="font-size:1.3rem; font-weight:800; color:var(--green);">$0</div>
+          </div>
+        </div>
+
+        <div id="paySummaryBar" class="summary-bar"></div>
+        <div class="table-wrap" id="paymentsContainer"></div>
+      </div>
+    </section>
+
+    <!-- 4. LISTADOS -->
+    <section id="tab-reports" class="section">
+      <div class="card">
+        <div class="print-header">
+          <img id="printLogo" alt="Escudo" />
+          <div>
+            <h2 id="printSchoolName" style="color:var(--blue-dark);">Quiero Fútbol</h2>
+            <div id="printSubtitle" style="font-size:0.9rem; color:var(--muted);">Listado de Alumnos</div>
+          </div>
+        </div>
+
+        <div class="card-header no-print">
+          <div class="card-title">📋 Listados Personalizables</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="exportReportCSV()">📥 Exportar Excel (CSV)</button>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <div class="no-print">
+          <p style="font-size:0.85rem; font-weight:700; color:var(--blue-dark); margin-bottom:6px;">1. Elegí qué parámetros (columnas) querés mostrar:</p>
+          <div class="checkbox-grid" id="reportColumnsBox">
+            <label class="check-item"><input type="checkbox" value="fullName" checked onchange="renderReport()"> Nombre Completo</label>
+            <label class="check-item"><input type="checkbox" value="group" checked onchange="renderReport()"> Grupo</label>
+            <label class="check-item"><input type="checkbox" value="age" checked onchange="renderReport()"> Edad</label>
+            <label class="check-item"><input type="checkbox" value="birthDate" checked onchange="renderReport()"> Fecha de Nacimiento</label>
+            <label class="check-item"><input type="checkbox" value="medicalExpiry" checked onchange="renderReport()"> Venc. Aptitud Física</label>
+            <label class="check-item"><input type="checkbox" value="medicalStatus" onchange="renderReport()"> Estado Aptitud</label>
+            <label class="check-item"><input type="checkbox" value="guardian" onchange="renderReport()"> Tutor / Teléfono</label>
+            <label class="check-item"><input type="checkbox" value="currentFee" onchange="renderReport()"> Cuota Mes Actual</label>
+          </div>
+
+          <p style="font-size:0.85rem; font-weight:700; color:var(--blue-dark); margin-bottom:6px;">2. Filtros y ordenamiento:</p>
+          <div class="toolbar">
+            <div class="form-group">
+              <label>Grupo</label>
+              <select id="repGroupFilter" onchange="renderReport()"></select>
+            </div>
+            <div class="form-group">
+              <label>Cuota mes actual</label>
+              <select id="repFeeFilter" onchange="renderReport()">
+                <option value="all">Todas</option>
+                <option value="pending">Pendientes de pago</option>
+                <option value="paid">Pagadas</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Ordenar por</label>
+              <select id="repSort" onchange="renderReport()">
+                <option value="name_asc">Nombre (A - Z)</option>
+                <option value="name_desc">Nombre (Z - A)</option>
+                <option value="age_asc">Edad (menor a mayor)</option>
+                <option value="age_desc">Edad (mayor a menor)</option>
+                <option value="dob_asc">Fecha Nac. (más grandes primero)</option>
+                <option value="dob_desc">Fecha Nac. (más chicos primero)</option>
+                <option value="med_asc">Venc. Aptitud (próximos primero)</option>
+              </select>
+            </div>
+            <div class="form-group" style="width:90px;">
+              <label>Edad mín.</label>
+              <input type="number" id="repMinAge" min="0" max="25" placeholder="Ej: 5" oninput="renderReport()" />
+            </div>
+            <div class="form-group" style="width:90px;">
+              <label>Edad máx.</label>
+              <input type="number" id="repMaxAge" min="0" max="25" placeholder="Ej: 12" oninput="renderReport()" />
+            </div>
+            <div class="form-group">
+              <label>Aptitud Física</label>
+              <select id="repMedFilter" onchange="renderReport()">
+                <option value="all">Todas</option>
+                <option value="valid">Vigente</option>
+                <option value="expiring">Por vencer (≤30d)</option>
+                <option value="expired">Vencida</option>
+                <option value="none">Sin cargar</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Alumnos</label>
+              <select id="repActiveFilter" onchange="renderReport()">
+                <option value="active">Solo Activos</option>
+                <option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="reportCount" style="font-size:0.85rem; color:var(--muted); margin-bottom:8px; font-weight:600;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead id="reportHead"></thead>
+            <tbody id="reportBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONFIGURACIÓN / NUBE / ESCUDO -->
+    <section id="tab-config" class="section">
+      <div class="card" style="border-left: 5px solid var(--orange);">
+        <div class="card-header">
+          <div class="card-title">☁️ Sincronización entre Android y iPad</div>
+          <span id="cfgCloudBadge" class="badge badge-gray">Sin configurar</span>
+        </div>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+          Pegá el mismo <strong>Link de Google Script</strong> y <strong>Clave (PIN)</strong> en el celular Android y en el iPad. Después solo tocás el botón <strong>"🔄 Actualizar"</strong> de arriba para mantener ambos equipos iguales.
+        </p>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Link de Sincronización (Google Apps Script /exec)</label>
+            <input type="url" id="cfgSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-group">
+            <label>Clave / PIN de la Escuelita</label>
+            <input type="text" id="cfgSyncPin" placeholder="Ej: quiero2026" />
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="saveSyncConfig()">🔗 Conectar y Sincronizar</button>
+              <button class="btn btn-outline" onclick="forcePushCloud()">⬆️ Subir este dispositivo a la nube</button>
+            </div>
+          </div>
+        </div>
+        <div id="cfgSyncInfo" style="margin-top:10px; font-size:0.82rem; color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛡️ Escudo, Grupos y Configuración</div>
+        </div>
+
+        <div class="form-grid" style="align-items:start;">
+          <div style="text-align:center; background:var(--bg); padding:20px; border-radius:12px;">
+            <img id="configLogoPreview" style="width:150px; height:150px; object-fit:contain; border-radius:12px; border:3px solid var(--orange); background:#fff; padding:6px;" alt="Vista previa escudo" />
+            <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px; align-items:center;">
+              <label class="btn btn-primary" style="cursor:pointer;">
+                📷 Subir / Cambiar Escudo
+                <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
+              </label>
+              <button class="btn btn-outline btn-sm" onclick="resetDefaultLogo()">Restaurar escudo por defecto</button>
+              <button class="btn btn-blue btn-sm" onclick="downloadPwaIcons()">📲 Generar Íconos PNG (Android/iOS)</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="form-group">
+              <label>Nombre de la App / Escuelita</label>
+              <input type="text" id="cfgSchoolName" />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nombre del Grupo 1 (por edad)</label>
+                <input type="text" id="cfgGroup1" placeholder="Ej: Grupo 1 (5 a 7 años)" />
+              </div>
+              <div class="form-group">
+                <label>Nombre del Grupo 2 (por edad)</label>
+                <input type="text" id="cfgGroup2" placeholder="Ej: Grupo 2 (8 a 11 años)" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Valor sugerido de la cuota mensual ($)</label>
+              <input type="number" id="cfgDefaultFee" min="0" step="50" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-blue" onclick="saveConfig()">💾 Guardar Configuración</button>
+              <button class="btn btn-outline" onclick="openModal('iosHelpModal')">📱 Cómo instalar en iPad / Android</button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">
+
+            <div>
+              <h4 style="color:var(--blue-dark); margin-bottom:8px;">📦 Respaldo Manual (Archivo)</h4>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ Descargar Respaldo (.json)</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  ⬆️ Restaurar Respaldo
+                  <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- MODAL NIÑO -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">Nuevo Niño</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('studentModal')">✕</button>
+      </div>
+      <form id="studentForm" onsubmit="saveStudent(event)">
+        <div class="modal-body">
+          <input type="hidden" id="stId" />
+          <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Nombre Completo *</label>
+              <input type="text" id="stName" required placeholder="Ej: Mateo Rodríguez Silva" />
+            </div>
+            <div class="form-group">
+              <label>Grupo por Edad *</label>
+              <select id="stGroup" required></select>
+            </div>
+            <div class="form-group">
+              <label>Estado</label>
+              <select id="stActive">
+                <option value="true">Activo</option>
+                <option value="false">Inactivo (Baja temporal)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fecha de Nacimiento *</label>
+              <input type="date" id="stDob" required onchange="updateModalAgePreview()" />
+              <small id="stAgePreview" style="color:var(--blue); font-weight:700;"></small>
+            </div>
+            <div class="form-group">
+              <label>Vencimiento Aptitud Física</label>
+              <input type="date" id="stMed" />
+            </div>
+            <div class="form-group">
+              <label>Nombre Madre / Padre / Tutor</label>
+              <input type="text" id="stGuardian" placeholder="Ej: Laura Silva" />
+            </div>
+            <div class="form-group">
+              <label>Teléfono de Contacto</label>
+              <input type="tel" id="stPhone" placeholder="Ej: 099 123 456" />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Observaciones (alergias, mutualista, talle, etc.)</label>
+              <textarea id="stNotes" rows="2" placeholder="Opcional..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Datos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PAGO -->
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="payModalTitle">Registrar Cuota</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button>
+      </div>
+      <form onsubmit="savePayment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="pmStudentId" />
+          <input type="hidden" id="pmYear" />
+          <input type="hidden" id="pmMonth" />
+
+          <div style="background:var(--blue-light); padding:10px 14px; border-radius:8px; margin-bottom:14px;">
+            <div id="pmStudentName" style="font-weight:800; color:var(--blue-dark);"></div>
+            <div id="pmPeriodLabel" style="font-size:0.85rem; color:var(--blue); font-weight:600;"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Monto abonado ($) *</label>
+              <input type="number" id="pmAmount" min="0" step="1" required />
+              <small style="color:var(--muted);">Editable si ingresó a mitad de mes.</small>
+            </div>
+            <div class="form-group">
+              <label>Fecha de pago *</label>
+              <input type="date" id="pmDate" required />
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label>Nota / Detalle (opcional)</label>
+              <input type="text" id="pmNote" placeholder="Ej: Proporcional quincena, Transferencia..." />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="pmDeleteBtn" class="btn btn-danger" style="margin-right:auto;" onclick="deletePayment()">Marcar Impago</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Pago</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INSTRUCCIONES INSTALACIÓN -->
+  <div class="modal-backdrop" id="iosHelpModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>📲 Cómo instalar en iPad y Android</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="background:var(--blue-light); padding:12px 14px; border-radius:8px;">
+          <strong style="color:var(--blue-dark);">🍏 En iPad / iPhone (Safari):</strong>
+          <ol style="margin:8px 0 0 18px; font-size:0.9rem;">
+            <li>Abrí el link de la app desde <strong>Safari</strong>.</li>
+            <li>Tocá el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba ⬆️ arriba a la derecha).</li>
+            <li>Tocá <strong>"Agregar a inicio"</strong> y luego <strong>"Agregar"</strong>.</li>
+          </ol>
+        </div>
+        <div style="background:var(--orange-light); padding:12px 14px; border-radius:8px;">
+          <strong style="color:var(--orange-dark);">🤖 En Android (Chrome):</strong>
+          <ol style="margin:8px 0 0 18px; font-size:0.9rem;">
+            <li>Abrí el link desde <strong>Google Chrome</strong>.</li>
+            <li>Tocá <strong>"Instalar App"</strong> o menú (⋮) → <strong>"Instalar aplicación"</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('iosHelpModal')">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_LOGO_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
+        <path d="M120 8 L220 45 L220 135 C220 198 172 238 120 254 C68 238 20 198 20 135 L20 45 Z" fill="#0a308f" stroke="#ff5e00" stroke-width="5"/>
+        <g fill="#ff5e00">
+          <polygon points="120,24 128,64 112,64"/>
+          <polygon points="155,34 146,72 134,66"/>
+          <polygon points="186,55 162,84 152,75"/>
+          <polygon points="205,86 172,102 167,90"/>
+          <polygon points="85,34 94,72 106,66"/>
+          <polygon points="54,55 78,84 88,75"/>
+          <polygon points="35,86 68,102 73,90"/>
+        </g>
+        <circle cx="120" cy="122" r="56" fill="#ffffff" stroke="#111827" stroke-width="4"/>
+        <polygon points="120,104 136,116 130,135 110,135 104,116" fill="#111827"/>
+        <polygon points="120,66 135,76 128,90 112,90 105,76" fill="#111827"/>
+        <polygon points="168,105 174,122 158,132 150,115" fill="#111827"/>
+        <polygon points="72,105 66,122 82,132 90,115" fill="#111827"/>
+        <polygon points="145,168 160,154 144,145 133,160" fill="#111827"/>
+        <polygon points="95,168 80,154 96,145 107,160" fill="#111827"/>
+        <path d="M10 176 L230 176 L218 197 L230 218 L10 218 L22 197 Z" fill="#ff5e00" stroke="#062166" stroke-width="3"/>
+        <text x="120" y="194" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#111827">ESCUELITA</text>
+        <text x="120" y="211" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="15" fill="#111827">QUIERO FÚTBOL</text>
+      </svg>
+    `);
+
+    const MONTHS = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    const STORAGE_KEY = 'quiero_futbol_app_v1';
+    const SYNC_CFG_KEY = 'quiero_futbol_sync_cfg_v1';
+
+    let state = {
+      updatedAt: 0,
+      config: {
+        schoolName: 'Quiero Fútbol',
+        defaultFee: 1500,
+        logoDataUrl: null,
+        groups: ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)']
+      },
+      students: [],
+      payments: {}
+    };
+
+    let syncMeta = {
+      url: '',
+      pin: 'quiero2026',
+      lastSyncedAt: 0,
+      dirty: false
+    };
+
+    let paymentView = 'monthly';
+    let deferredInstallPrompt = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!localStorage.getItem('qf_hide_install')) {
+        document.getElementById('installBanner').classList.add('show');
+      }
+    });
+
+    function checkIosInstallBanner() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isIos && !isStandalone && !localStorage.getItem('qf_hide_install')) {
+        document.getElementById('installBannerText').textContent = 'En iPad/iPhone tocá "Instalar App" para ver cómo agregarla a tu pantalla de inicio.';
+        document.getElementById('installBanner').classList.add('show');
+      }
+    }
+
+    async function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
+        deferredInstallPrompt = null;
+      } else {
+        openModal('iosHelpModal');
+      }
+    }
+
+    function dismissInstallBanner() {
+      localStorage.setItem('qf_hide_install', '1');
+      document.getElementById('installBanner').classList.remove('show');
+    }
+
+    function downloadPwaIcons() {
+      const src = state.config.logoDataUrl || DEFAULT_LOGO_SVG;
+      const img = new Image();
+      img.onload = () => {
+        const targets = [
+          { size: 192, filename: 'icon-192.png' },
+          { size: 512, filename: 'icon-512.png' },
+          { size: 180, filename: 'apple-touch-icon.png' }
+        ];
+        targets.forEach((t, idx) => {
+          setTimeout(() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = t.size;
+            canvas.height = t.size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0a308f';
+            ctx.fillRect(0, 0, t.size, t.size);
+            const pad = Math.round(t.size * 0.12);
+            const drawArea = t.size - pad * 2;
+            const ratio = Math.min(drawArea / img.width, drawArea / img.height);
+            const w = img.width * ratio;
+            const h = img.height * ratio;
+            ctx.drawImage(img, (t.size - w) / 2, (t.size - h) / 2, w, h);
+
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = t.filename;
+            a.click();
+          }, idx * 350);
+        });
+        showToast('Descargando los 3 íconos PNG...');
+      };
+      img.src = src;
+    }
+
+    function loadSyncMeta() {
+      try {
+        const raw = localStorage.getItem(SYNC_CFG_KEY);
+        if (raw) syncMeta = { ...syncMeta, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveSyncMeta() {
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncMeta));
+      updateSyncUI();
+    }
+
+    function updateSyncUI() {
+      const btn = document.getElementById('syncBtn');
+      const sub = document.getElementById('syncStatusSub');
+      const badge = document.getElementById('cfgCloudBadge');
+      const info = document.getElementById('cfgSyncInfo');
+
+      document.getElementById('cfgSyncUrl').value = syncMeta.url || '';
+      document.getElementById('cfgSyncPin').value = syncMeta.pin || '';
+
+      if (!syncMeta.url) {
+        btn.className = 'sync-btn';
+        btn.textContent = '🔄 Actualizar';
+        sub.textContent = 'Control de Escuelita';
+        if (badge) { badge.className = 'badge badge-gray'; badge.textContent = 'Sin configurar'; }
+        if (info) info.textContent = 'Configurá el link arriba para sincronizar entre Android y iPad.';
+        return;
+      }
+
+      const lastTime = syncMeta.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString('es-UY', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : 'Nunca';
+
+      if (syncMeta.dirty) {
+        btn.className = 'sync-btn pending';
+        btn.textContent = '🔄 Actualizar •';
+        sub.textContent = 'Cambios sin subir';
+        if (badge) { badge.className = 'badge badge-amber'; badge.textContent = 'Cambios pendientes'; }
+      } else {
+        btn.className = 'sync-btn synced';
+        btn.textContent = '🔄 Actualizar';
+        sub.textContent = syncMeta.lastSyncedAt ? `Sync: ${lastTime}` : 'Nube conectada';
+        if (badge) { badge.className = 'badge badge-green'; badge.textContent = 'Conectado'; }
+      }
+      if (info) info.textContent = `Última sincronización: ${lastTime}`;
+    }
+
+    async function cloudFetchGet() {
+      const sep = syncMeta.url.includes('?') ? '&' : '?';
+      const url = `${syncMeta.url}${sep}pin=${encodeURIComponent(syncMeta.pin)}&t=${Date.now()}`;
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json.ok === false) throw new Error(json.error || 'Error de autenticación');
+      return json;
+    }
+
+    async function cloudFetchPost(payload) {
+      const res = await fetch(syncMeta.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          pin: syncMeta.pin,
+          updatedAt: payload.updatedAt,
+          data: payload
+        })
+      });
+      const json = await res.json();
+      if (json.ok === false) throw new Error(json.error || 'Error al subir datos');
+      return json;
+    }
+
+    async function checkSwUpdate() {
+      try {
+        if (!('serviceWorker' in navigator)) return false;
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) return false;
+        await reg.update();
+        if (reg.waiting) {
+          reg.waiting.postMessage('SKIP_WAITING');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function syncNow(silent = false) {
+      const btn = document.getElementById('syncBtn');
+
+      if (!syncMeta.url) {
+        const hasSwUpdate = await checkSwUpdate();
+        if (hasSwUpdate) {
+          showToast('🚀 Nueva versión de la app encontrada, recargando...');
+          setTimeout(() => location.reload(), 900);
+          return;
+        }
+        if (!silent) {
+          switchTab('config');
+          showToast('Pegá tu Link de Sincronización en Ajustes para conectar Android y iPad.');
+        }
+        return;
+      }
+
+      if (!navigator.onLine) {
+        if (!silent) showToast('📵 Sin internet. Tus cambios quedan guardados en este equipo.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Actualizando...';
+
+      try {
+        const cloud = await cloudFetchGet();
+        const cloudTime = Number(cloud.updatedAt || 0);
+        const hasCloudData = cloud && cloud.data && Array.isArray(cloud.data.students);
+
+        if (syncMeta.dirty) {
+          if (hasCloudData && cloudTime > syncMeta.lastSyncedAt) {
+            const takeCloud = confirm(
+              'Hay cambios nuevos en la nube (del otro dispositivo) Y también cambios sin subir aquí.\n\n' +
+              '• Tocá ACEPTAR para descargar los datos de la nube.\n' +
+              '• Tocá CANCELAR para subir los datos de este dispositivo.'
+            );
+            if (takeCloud) {
+              applyCloudState(cloud.data, cloudTime);
+              showToast('✅ Datos actualizados desde la nube.');
+            } else {
+              await pushLocalToCloud();
+              showToast('✅ Datos de este equipo subidos a la nube.');
+            }
+          } else {
+            await pushLocalToCloud();
+            if (!silent) showToast('✅ Cambios subidos a la nube.');
+          }
+        } else {
+          if (hasCloudData && cloudTime > (state.updatedAt || 0)) {
+            applyCloudState(cloud.data, cloudTime);
+            showToast('✅ ¡Actualizado con los últimos datos!');
+          } else if (!hasCloudData && state.students.length > 0) {
+            await pushLocalToCloud();
+            showToast('✅ Datos iniciales subidos a la nube.');
+          } else {
+            syncMeta.lastSyncedAt = Date.now();
+            saveSyncMeta();
+            if (!silent) showToast('✅ Ya tenés los últimos datos al día.');
+          }
+        }
+
+        const hasSwUpdate = await checkSwUpdate();
+        if (hasSwUpdate) {
+          showToast('🚀 Nueva versión de la app lista, recargando...');
+          setTimeout(() => location.reload(), 1000);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!silent) alert('❌ No se pudo sincronizar: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        updateSyncUI();
+      }
+    }
+
+    function applyCloudState(cloudData, cloudTime) {
+      state = {
+        updatedAt: cloudTime || Date.now(),
+        config: { ...state.config, ...(cloudData.config || {}) },
+        students: Array.isArray(cloudData.students) ? cloudData.students : [],
+        payments: cloudData.payments || {}
+      };
+      if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) {
+        state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncMeta.lastSyncedAt = cloudTime || Date.now();
+      syncMeta.dirty = false;
+      saveSyncMeta();
+      applyBranding();
+      renderAll();
+    }
+
+    async function pushLocalToCloud() {
+      if (!state.updatedAt) state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      await cloudFetchPost(state);
+      syncMeta.lastSyncedAt = state.updatedAt;
+      syncMeta.dirty = false;
+      saveSyncMeta();
+    }
+
+    async function autoPushIfConfigured() {
+      if (!syncMeta.url || !navigator.onLine) return;
+      try {
+        await pushLocalToCloud();
+        showToast('☁️ Guardado y sincronizado en la nube');
+      } catch (e) {
+        updateSyncUI();
+      }
+    }
+
+    async function saveSyncConfig() {
+      syncMeta.url = document.getElementById('cfgSyncUrl').value.trim();
+      syncMeta.pin = document.getElementById('cfgSyncPin').value.trim();
+      saveSyncMeta();
+      if (!syncMeta.url) {
+        showToast('Sincronización en la nube desactivada.');
+        return;
+      }
+      await syncNow(false);
+    }
+
+    async function forcePushCloud() {
+      syncMeta.url = document.getElementById('cfgSyncUrl').value.trim();
+      syncMeta.pin = document.getElementById('cfgSyncPin').value.trim();
+      if (!syncMeta.url) {
+        alert('Pegá primero el Link de Sincronización.');
+        return;
+      }
+      if (!confirm('¿Subir todos los datos actuales de este dispositivo a la nube (reemplazando lo que haya en la nube)?')) return;
+      try {
+        state.updatedAt = Date.now();
+        await pushLocalToCloud();
+        showToast('☁️ Todos los datos subidos a la nube.');
+      } catch (e) {
+        alert('❌ Error al subir: ' + e.message);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.updatedAt = parsed.updatedAt || 0;
+          state.config = { ...state.config, ...(parsed.config || {}) };
+          if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) {
+            state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
+          }
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.payments = parsed.payments || {};
+        }
+      } catch (e) {
+        console.error('Error cargando datos:', e);
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (syncMeta.url) {
+        syncMeta.dirty = true;
+        saveSyncMeta();
+        autoPushIfConfigured();
+      }
+    }
+
+    function initApp() {
+      loadSyncMeta();
+      loadState();
+      populatePeriodSelectors();
+      applyBranding();
+      updateSyncUI();
+      renderAll();
+      checkIosInstallBanner();
+      if (syncMeta.url && navigator.onLine) {
+        setTimeout(() => syncNow(true), 400);
+      }
+    }
+
+    function populatePeriodSelectors() {
+      const now = new Date();
+      const curMonth = now.getMonth() + 1;
+      const curYear = now.getFullYear();
+
+      const mSel = document.getElementById('payMonthSelect');
+      mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+      mSel.value = String(curMonth);
+
+      const ySel = document.getElementById('payYearSelect');
+      let yearsHtml = '';
+      for (let y = curYear - 2; y <= curYear + 2; y++) {
+        yearsHtml += `<option value="${y}">${y}</option>`;
+      }
+      ySel.innerHTML = yearsHtml;
+      ySel.value = String(curYear);
+    }
+
+    function populateGroupSelects() {
+      const g1 = state.config.groups[0] || 'Grupo 1';
+      const g2 = state.config.groups[1] || 'Grupo 2';
+
+      const filterIds = ['dashPendingGroupFilter', 'studentGroupFilter', 'payGroupFilter', 'repGroupFilter'];
+      filterIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value || 'all';
+        el.innerHTML = `
+          <option value="all">Todos los grupos</option>
+          <option value="1">${escapeHtml(g1)}</option>
+          <option value="2">${escapeHtml(g2)}</option>
+          <option value="none">Sin asignar</option>
+        `;
+        el.value = ['all', '1', '2', 'none'].includes(prev) ? prev : 'all';
+      });
+
+      const stGroup = document.getElementById('stGroup');
+      if (stGroup) {
+        const prev = stGroup.value || '1';
+        stGroup.innerHTML = `
+          <option value="1">${escapeHtml(g1)}</option>
+          <option value="2">${escapeHtml(g2)}</option>
+        `;
+        stGroup.value = (prev === '1' || prev === '2') ? prev : '1';
+      }
+    }
+
+    function applyBranding() {
+      const logo = state.config.logoDataUrl || DEFAULT_LOGO_SVG;
+      const name = state.config.schoolName || 'Quiero Fútbol';
+
+      document.getElementById('headerLogo').src = logo;
+      document.getElementById('configLogoPreview').src = logo;
+      document.getElementById('printLogo').src = logo;
+
+      document.getElementById('headerSchoolName').textContent = name;
+      document.getElementById('printSchoolName').textContent = name;
+      document.title = `${name} - Control de Escuelita`;
+
+      document.getElementById('cfgSchoolName').value = name;
+      document.getElementById('cfgDefaultFee').value = state.config.defaultFee ?? 1500;
+      document.getElementById('cfgGroup1').value = state.config.groups[0] || 'Grupo 1 (Menores)';
+      document.getElementById('cfgGroup2').value = state.config.groups[1] || 'Grupo 2 (Mayores)';
+
+      populateGroupSelects();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderStudents();
+      renderPayments();
+      renderReport();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getGroupLabel(groupVal) {
+      if (groupVal === '1') return state.config.groups[0] || 'Grupo 1';
+      if (groupVal === '2') return state.config.groups[1] || 'Grupo 2';
+      return 'Sin asignar';
+    }
+
+    function getGroupBadgeHtml(groupVal) {
+      const label = escapeHtml(getGroupLabel(groupVal));
+      if (groupVal === '1') return `<span class="badge badge-blue">${label}</span>`;
+      if (groupVal === '2') return `<span class="badge badge-orange">${label}</span>`;
+      return `<span class="badge badge-gray">${label}</span>`;
+    }
+
+    function matchesGroupFilter(student, filterVal) {
+      if (filterVal === 'all') return true;
+      if (filterVal === 'none') return student.group !== '1' && student.group !== '2';
+      return student.group === filterVal;
+    }
+
+    function parseLocalDate(str) {
+      if (!str) return null;
+      const parts = str.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatDateAR(str) {
+      if (!str) return '-';
+      const parts = str.split('-');
+      if (parts.length !== 3) return str;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function calcAge(dobStr) {
+      const birth = parseLocalDate(dobStr);
+      if (!birth) return null;
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    function getMedicalStatus(expiryStr) {
+      if (!expiryStr) return { code: 'none', label: 'Sin cargar', badge: 'badge-gray', days: null };
+      const exp = parseLocalDate(expiryStr);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) return { code: 'expired', label: `Vencida (${Math.abs(diffDays)}d)`, badge: 'badge-red', days: diffDays };
+      if (diffDays <= 30) return { code: 'expiring', label: diffDays === 0 ? 'Vence hoy' : `Vence en ${diffDays}d`, badge: 'badge-amber', days: diffDays };
+      return { code: 'valid', label: 'Vigente', badge: 'badge-green', days: diffDays };
+    }
+
+    function formatMoney(n) {
+      return '$' + Number(n || 0).toLocaleString('es-UY');
+    }
+
+    function paymentKey(studentId, year, month) {
+      return `${studentId}_${year}_${month}`;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'reports') renderReport();
+    }
+
+    function goToPendingPayments() {
+      const now = new Date();
+      document.getElementById('payMonthSelect').value = String(now.getMonth() + 1);
+      document.getElementById('payYearSelect').value = String(now.getFullYear());
+      document.getElementById('payStatusFilter').value = 'pending';
+      document.getElementById('payGroupFilter').value = document.getElementById('dashPendingGroupFilter').value || 'all';
+      setPaymentView('monthly');
+      switchTab('payments');
+    }
+
+    function renderDashboard() {
+      const activeStudents = state.students.filter(s => s.active !== false);
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+
+      let paidCount = 0;
+      let collected = 0;
+      let g1Count = 0;
+      let g2Count = 0;
+      const medAlerts = [];
+      const pendingStudents = [];
+
+      activeStudents.forEach(s => {
+        if (s.group === '1') g1Count++;
+        if (s.group === '2') g2Count++;
+
+        const pay = state.payments[paymentKey(s.id, curY, curM)];
+        if (pay) {
+          paidCount++;
+          collected += Number(pay.amount || 0);
+        } else {
+          pendingStudents.push(s);
+        }
+
+        const ms = getMedicalStatus(s.medicalExpiry);
+        if (ms.code === 'expired' || ms.code === 'expiring' || ms.code === 'none') {
+          medAlerts.push({ student: s, status: ms });
+        }
+      });
+
+      const pendingTotalCount = pendingStudents.length;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Niños Activos</div>
+          <div class="kpi-value">${activeStudents.length}</div>
+          <div class="kpi-sub">G1: ${g1Count} • G2: ${g2Count}</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-label">Cuotas Pagas (${MONTHS[curM - 1]})</div>
+          <div class="kpi-value">${paidCount} / ${activeStudents.length}</div>
+          <div class="kpi-sub">Recaudado: ${formatMoney(collected)}</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-label">Pendientes (${MONTHS[curM - 1]})</div>
+          <div class="kpi-value">${pendingTotalCount}</div>
+          <div class="kpi-sub">${pendingTotalCount === 0 ? '¡Todos al día!' : 'Niños sin pago registrado'}</div>
+        </div>
+        <div class="kpi orange">
+          <div class="kpi-label">Aptitud Física</div>
+          <div class="kpi-value">${medAlerts.filter(a => a.status.code !== 'none').length}</div>
+          <div class="kpi-sub">Vencidas o por vencer (≤30d)</div>
+        </div>
+      `;
+
+      document.getElementById('dashPendingTitle').textContent = `⏳ Pendientes de Pago — ${MONTHS[curM - 1]} ${curY}`;
+      const dashGroupFilter = document.getElementById('dashPendingGroupFilter').value || 'all';
+      const filteredPending = pendingStudents
+        .filter(s => matchesGroupFilter(s, dashGroupFilter))
+        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'es'));
+
+      const pendingCont = document.getElementById('pendingPaymentsContainer');
+      if (activeStudents.length === 0) {
+        pendingCont.innerHTML = `<div class="empty-state">Todavía no cargaste niños.</div>`;
+      } else if (filteredPending.length === 0) {
+        pendingCont.innerHTML = `<div class="empty-state" style="color:var(--green); font-weight:600;">✅ No hay niños pendientes de pago en este filtro para ${MONTHS[curM - 1]}.</div>`;
+      } else {
+        pendingCont.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Niño</th>
+                  <th>Grupo</th>
+                  <th>Contacto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredPending.map(s => `
+                  <tr>
+                    <td><strong>${escapeHtml(s.fullName)}</strong></td>
+                    <td>${getGroupBadgeHtml(s.group)}</td>
+                    <td><small style="color:var(--muted);">${escapeHtml(s.guardian || '')} ${s.phone ? '• ' + escapeHtml(s.phone) : ''}</small></td>
+                    <td><button class="btn btn-primary btn-sm" onclick="openPaymentModal('${s.id}', ${curY}, ${curM})">💵 Cobrar</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const container = document.getElementById('medicalAlertsContainer');
+      if (activeStudents.length === 0) {
+        container.innerHTML = `<div class="empty-state">Tocá <strong>"+ Agregar Niño"</strong> para empezar a cargar alumnos.</div>`;
+        return;
+      }
+
+      if (medAlerts.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="color:var(--green); font-weight:600;">✅ Todos los niños activos tienen su aptitud física vigente.</div>`;
+        return;
+      }
+
+      medAlerts.sort((a, b) => (a.status.days ?? 9999) - (b.status.days ?? 9999));
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Niño</th>
+                <th>Grupo</th>
+                <th>Edad</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${medAlerts.map(({ student, status }) => `
+                <tr>
+                  <td><strong>${escapeHtml(student.fullName)}</strong></td>
+                  <td>${getGroupBadgeHtml(student.group)}</td>
+                  <td>${calcAge(student.birthDate) ?? '-'} años</td>
+                  <td>${formatDateAR(student.medicalExpiry)}</td>
+                  <td><span class="badge ${status.badge}">${status.label}</span></td>
+                  <td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${student.id}')">Actualizar</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderStudents() {
+      const q = document.getElementById('studentSearch').value.trim().toLowerCase();
+      const groupFilter = document.getElementById('studentGroupFilter').value || 'all';
+      const statusFilter = document.getElementById('studentStatusFilter').value;
+
+      const filtered = state.students
+        .filter(s => {
+          const isActive = s.active !== false;
+          if (statusFilter === 'active' && !isActive) return false;
+          if (statusFilter === 'inactive' && isActive) return false;
+          if (!matchesGroupFilter(s, groupFilter)) return false;
+          if (!q) return true;
+          return (
+            (s.fullName || '').toLowerCase().includes(q) ||
+            (s.guardian || '').toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'es'));
+
+      const tbody = document.getElementById('studentsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No hay niños para mostrar con ese filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const age = calcAge(s.birthDate);
+        const ms = getMedicalStatus(s.medicalExpiry);
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(s.fullName)}</strong>
+              ${s.active === false ? '<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>' : ''}
+              ${s.notes ? `<div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(s.notes)}</div>` : ''}
+            </td>
+            <td>${getGroupBadgeHtml(s.group)}</td>
+            <td><strong>${age !== null ? age + ' años' : '-'}</strong></td>
+            <td>${formatDateAR(s.birthDate)}</td>
+            <td>
+              <div>${formatDateAR(s.medicalExpiry)}</div>
+              <span class="badge ${ms.badge}">${ms.label}</span>
+            </td>
+            <td>
+              <small style="color:var(--muted);">${escapeHtml(s.guardian || '-')}${s.phone ? '<br>' + escapeHtml(s.phone) : ''}</small>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️ Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openStudentModal(id = null) {
+      document.getElementById('studentForm').reset();
+      document.getElementById('stId').value = id || '';
+      document.getElementById('stAgePreview').textContent = '';
+
+      if (id) {
+        const s = state.students.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById('studentModalTitle').textContent = 'Editar Niño';
+        document.getElementById('stName').value = s.fullName || '';
+        document.getElementById('stGroup').value = (s.group === '1' || s.group === '2') ? s.group : '1';
+        document.getElementById('stDob').value = s.birthDate || '';
+        document.getElementById('stMed').value = s.medicalExpiry || '';
+        document.getElementById('stActive').value = s.active === false ? 'false' : 'true';
+        document.getElementById('stGuardian').value = s.guardian || '';
+        document.getElementById('stPhone').value = s.phone || '';
+        document.getElementById('stNotes').value = s.notes || '';
+        updateModalAgePreview();
+      } else {
+        document.getElementById('studentModalTitle').textContent = 'Nuevo Niño';
+        document.getElementById('stGroup').value = '1';
+        document.getElementById('stActive').value = 'true';
+      }
+
+      document.getElementById('studentModal').classList.add('open');
+    }
+
+    function updateModalAgePreview() {
+      const dob = document.getElementById('stDob').value;
+      const age = calcAge(dob);
+      document.getElementById('stAgePreview').textContent = age !== null ? `Edad actual: ${age} años` : '';
+    }
+
+    function saveStudent(e) {
+      e.preventDefault();
+      const id = document.getElementById('stId').value;
+      const data = {
+        id: id || 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        fullName: document.getElementById('stName').value.trim(),
+        group: document.getElementById('stGroup').value,
+        birthDate: document.getElementById('stDob').value,
+        medicalExpiry: document.getElementById('stMed').value,
+        active: document.getElementById('stActive').value === 'true',
+        guardian: document.getElementById('stGuardian').value.trim(),
+        phone: document.getElementById('stPhone').value.trim(),
+        notes: document.getElementById('stNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = state.students.findIndex(x => x.id === id);
+        if (idx >= 0) state.students[idx] = data;
+      } else {
+        state.students.push(data);
+      }
+
+      saveState();
+      closeModal('studentModal');
+      renderAll();
+    }
+
+    function deleteStudent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      if (!confirm(`¿Seguro que querés eliminar a "${s.fullName}"? También se borrará su historial de pagos.`)) return;
+
+      state.students = state.students.filter(x => x.id !== id);
+      Object.keys(state.payments).forEach(k => {
+        if (k.startsWith(id + '_')) delete state.payments[k];
+      });
+      saveState();
+      renderAll();
+    }
+
+    function setPaymentView(view) {
+      paymentView = view;
+      document.getElementById('btnViewMonthly').className = view === 'monthly' ? 'btn btn-sm btn-blue' : 'btn btn-sm btn-outline';
+      document.getElementById('btnViewAnnual').className = view === 'annual' ? 'btn btn-sm btn-blue' : 'btn btn-sm btn-outline';
+      document.getElementById('payMonthWrap').style.display = view === 'monthly' ? 'flex' : 'none';
+      document.getElementById('payStatusWrap').style.display = view === 'monthly' ? 'flex' : 'none';
+      document.getElementById('payTotalBox').style.display = view === 'monthly' ? 'block' : 'none';
+      document.getElementById('paySummaryBar').style.display = view === 'monthly' ? 'flex' : 'none';
+      renderPayments();
+    }
+
+    function renderPayments() {
+      const year = Number(document.getElementById('payYearSelect').value);
+      const month = Number(document.getElementById('payMonthSelect').value);
+      const groupFilter = document.getElementById('payGroupFilter').value || 'all';
+      const statusFilter = document.getElementById('payStatusFilter').value || 'all';
+      const q = document.getElementById('paySearch').value.trim().toLowerCase();
+
+      const baseStudents = state.students
+        .filter(s => s.active !== false)
+        .filter(s => matchesGroupFilter(s, groupFilter))
+        .filter(s => !q || (s.fullName || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'es'));
+
+      const container = document.getElementById('paymentsContainer');
+
+      if (baseStudents.length === 0) {
+        document.getElementById('payMonthTotal').textContent = '$0';
+        document.getElementById('paySummaryBar').innerHTML = '';
+        container.innerHTML = `<div class="empty-state">No hay niños activos que coincidan con ese filtro.</div>`;
+        return;
+      }
+
+      if (paymentView === 'monthly') {
+        let paidTotalCount = 0;
+        let pendingTotalCount = 0;
+        let collectedTotal = 0;
+
+        baseStudents.forEach(s => {
+          const p = state.payments[paymentKey(s.id, year, month)];
+          if (p) {
+            paidTotalCount++;
+            collectedTotal += Number(p.amount || 0);
+          } else {
+            pendingTotalCount++;
+          }
+        });
+
+        document.getElementById('payMonthTotal').textContent = formatMoney(collectedTotal);
+        document.getElementById('paySummaryBar').innerHTML = `
+          <span>Total en vista: <strong>${baseStudents.length}</strong></span>
+          <span class="badge badge-green">✅ Pagados: ${paidTotalCount}</span>
+          <span class="badge badge-red">⏳ Pendientes: ${pendingTotalCount}</span>
+        `;
+
+        const filteredByStatus = baseStudents.filter(s => {
+          const hasPay = !!state.payments[paymentKey(s.id, year, month)];
+          if (statusFilter === 'paid') return hasPay;
+          if (statusFilter === 'pending') return !hasPay;
+          return true;
+        });
+
+        if (filteredByStatus.length === 0) {
+          container.innerHTML = `<div class="empty-state">No hay alumnos con estado "${statusFilter === 'pending' ? 'Pendiente' : 'Pagado'}" en este mes.</div>`;
+          return;
+        }
+
+        const rows = filteredByStatus.map(s => {
+          const pay = state.payments[paymentKey(s.id, year, month)];
+          return `
+            <tr>
+              <td><strong>${escapeHtml(s.fullName)}</strong></td>
+              <td>${getGroupBadgeHtml(s.group)}</td>
+              <td>${pay ? '<span class="badge badge-green">Pagado</span>' : '<span class="badge badge-red">Pendiente</span>'}</td>
+              <td><strong>${pay ? formatMoney(pay.amount) : '-'}</strong></td>
+              <td>${pay ? formatDateAR(pay.date) : '-'}</td>
+              <td><small style="color:var(--muted);">${pay ? escapeHtml(pay.note || '') : ''}</small></td>
+              <td>
+                <button class="btn btn-sm ${pay ? 'btn-outline' : 'btn-primary'}" onclick="openPaymentModal('${s.id}', ${year}, ${month})">
+                  ${pay ? '✏️ Editar' : '💵 Cobrar'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Niño</th>
+                <th>Grupo</th>
+                <th>Estado (${MONTHS[month - 1]})</th>
+                <th>Monto</th>
+                <th>Fecha de Pago</th>
+                <th>Detalle</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else {
+        const shortMonths = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        const rows = baseStudents.map(s => {
+          const cells = shortMonths.map((_, idx) => {
+            const m = idx + 1;
+            const pay = state.payments[paymentKey(s.id, year, m)];
+            return `
+              <td class="month-cell" onclick="openPaymentModal('${s.id}', ${year}, ${m})" title="${pay ? `Pagado ${formatMoney(pay.amount)} el ${formatDateAR(pay.date)}` : 'Pendiente — Clic para cobrar'}">
+                ${pay
+                  ? `<div class="pay-pill pay-yes">${formatMoney(pay.amount)}<br><span style="font-size:0.65rem;font-weight:500;">${formatDateAR(pay.date).slice(0,5)}</span></div>`
+                  : `<div class="pay-pill pay-no">Pend.</div>`
+                }
+              </td>
+            `;
+          }).join('');
+          return `
+            <tr>
+              <td style="white-space:nowrap;">
+                <strong>${escapeHtml(s.fullName)}</strong><br>
+                ${getGroupBadgeHtml(s.group)}
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Niño (${year})</th>
+                ${shortMonths.map(m => `<th style="text-align:center;">${m}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    function openPaymentModal(studentId, year, month) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      const existing = state.payments[paymentKey(studentId, year, month)];
+
+      document.getElementById('pmStudentId').value = studentId;
+      document.getElementById('pmYear').value = year;
+      document.getElementById('pmMonth').value = month;
+      document.getElementById('pmStudentName').textContent = `${s.fullName} (${getGroupLabel(s.group)})`;
+      document.getElementById('pmPeriodLabel').textContent = `Cuota: ${MONTHS[month - 1]} ${year}`;
+
+      document.getElementById('pmAmount').value = existing ? existing.amount : (state.config.defaultFee ?? 1500);
+      document.getElementById('pmDate').value = existing ? existing.date : getTodayISO();
+      document.getElementById('pmNote').value = existing ? (existing.note || '') : '';
+      document.getElementById('pmDeleteBtn').style.display = existing ? 'inline-flex' : 'none';
+
+      document.getElementById('paymentModal').classList.add('open');
+    }
+
+    function savePayment(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('pmStudentId').value;
+      const year = Number(document.getElementById('pmYear').value);
+      const month = Number(document.getElementById('pmMonth').value);
+
+      state.payments[paymentKey(studentId, year, month)] = {
+        amount: Number(document.getElementById('pmAmount').value),
+        date: document.getElementById('pmDate').value,
+        note: document.getElementById('pmNote').value.trim()
+      };
+
+      saveState();
+      closeModal('paymentModal');
+      renderAll();
+    }
+
+    function deletePayment() {
+      const studentId = document.getElementById('pmStudentId').value;
+      const year = Number(document.getElementById('pmYear').value);
+      const month = Number(document.getElementById('pmMonth').value);
+
+      delete state.payments[paymentKey(studentId, year, month)];
+      saveState();
+      closeModal('paymentModal');
+      renderAll();
+    }
+
+    const REPORT_COLUMNS = {
+      fullName: { label: 'Nombre Completo', get: s => s.fullName },
+      group: { label: 'Grupo', get: s => getGroupLabel(s.group), html: s => getGroupBadgeHtml(s.group) },
+      age: { label: 'Edad', get: s => { const a = calcAge(s.birthDate); return a !== null ? `${a} años` : '-'; } },
+      birthDate: { label: 'Fecha de Nacimiento', get: s => formatDateAR(s.birthDate) },
+      medicalExpiry: { label: 'Venc. Aptitud Física', get: s => formatDateAR(s.medicalExpiry) },
+      medicalStatus: {
+        label: 'Estado Aptitud',
+        get: s => getMedicalStatus(s.medicalExpiry).label,
+        html: s => { const m = getMedicalStatus(s.medicalExpiry); return `<span class="badge ${m.badge}">${m.label}</span>`; }
+      },
+      guardian: { label: 'Tutor / Teléfono', get: s => [s.guardian, s.phone].filter(Boolean).join(' - ') || '-' },
+      currentFee: {
+        label: 'Cuota Mes Actual',
+        get: s => {
+          const now = new Date();
+          const p = state.payments[paymentKey(s.id, now.getFullYear(), now.getMonth() + 1)];
+          return p ? `Pagado (${formatMoney(p.amount)})` : 'Pendiente';
+        },
+        html: s => {
+          const now = new Date();
+          const p = state.payments[paymentKey(s.id, now.getFullYear(), now.getMonth() + 1)];
+          return p ? `<span class="badge badge-green">Pagado (${formatMoney(p.amount)})</span>` : `<span class="badge badge-red">Pendiente</span>`;
+        }
+      }
+    };
+
+    function getFilteredReportData() {
+      const selectedCols = Array.from(document.querySelectorAll('#reportColumnsBox input:checked')).map(cb => cb.value);
+      const groupFilter = document.getElementById('repGroupFilter').value || 'all';
+      const feeFilter = document.getElementById('repFeeFilter').value || 'all';
+      const sort = document.getElementById('repSort').value;
+      const minAge = document.getElementById('repMinAge').value !== '' ? Number(document.getElementById('repMinAge').value) : null;
+      const maxAge = document.getElementById('repMaxAge').value !== '' ? Number(document.getElementById('repMaxAge').value) : null;
+      const medFilter = document.getElementById('repMedFilter').value;
+      const activeFilter = document.getElementById('repActiveFilter').value;
+
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+
+      let list = state.students.filter(s => {
+        if (activeFilter === 'active' && s.active === false) return false;
+        if (!matchesGroupFilter(s, groupFilter)) return false;
+
+        if (feeFilter !== 'all') {
+          const hasPay = !!state.payments[paymentKey(s.id, curY, curM)];
+          if (feeFilter === 'paid' && !hasPay) return false;
+          if (feeFilter === 'pending' && hasPay) return false;
+        }
+
+        const age = calcAge(s.birthDate);
+        if (minAge !== null && (age === null || age < minAge)) return false;
+        if (maxAge !== null && (age === null || age > maxAge)) return false;
+        if (medFilter !== 'all' && getMedicalStatus(s.medicalExpiry).code !== medFilter) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'name_asc') return (a.fullName || '').localeCompare(b.fullName || '', 'es');
+        if (sort === 'name_desc') return (b.fullName || '').localeCompare(a.fullName || '', 'es');
+        if (sort === 'age_asc') return (calcAge(a.birthDate) ?? 999) - (calcAge(b.birthDate) ?? 999);
+        if (sort === 'age_desc') return (calcAge(b.birthDate) ?? -1) - (calcAge(a.birthDate) ?? -1);
+        if (sort === 'dob_asc') return (a.birthDate || '9999').localeCompare(b.birthDate || '9999');
+        if (sort === 'dob_desc') return (b.birthDate || '').localeCompare(a.birthDate || '');
+        if (sort === 'med_asc') return (a.medicalExpiry || '9999').localeCompare(b.medicalExpiry || '9999');
+        return 0;
+      });
+
+      return { selectedCols, list };
+    }
+
+    function renderReport() {
+      const { selectedCols, list } = getFilteredReportData();
+      const thead = document.getElementById('reportHead');
+      const tbody = document.getElementById('reportBody');
+
+      document.getElementById('printSubtitle').textContent = `Listado de Alumnos (${list.length}) — Emitido el ${formatDateAR(getTodayISO())}`;
+      document.getElementById('reportCount').textContent = `Mostrando ${list.length} niño(s)`;
+
+      if (selectedCols.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = `<tr><td class="empty-state">Seleccioná al menos un parámetro arriba para armar el listado.</td></tr>`;
+        return;
+      }
+
+      thead.innerHTML = `<tr>${selectedCols.map(c => `<th>${REPORT_COLUMNS[c].label}</th>`).join('')}</tr>`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${selectedCols.length}" class="empty-state">No hay niños que coincidan con esos filtros.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          ${selectedCols.map(c => {
+            const col = REPORT_COLUMNS[c];
+            return `<td>${col.html ? col.html(s) : escapeHtml(col.get(s))}</td>`;
+          }).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function exportReportCSV() {
+      const { selectedCols, list } = getFilteredReportData();
+      if (selectedCols.length === 0 || list.length === 0) {
+        alert('No hay datos para exportar.');
+        return;
+      }
+
+      const escCSV = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const header = selectedCols.map(c => escCSV(REPORT_COLUMNS[c].label)).join(',');
+      const rows = list.map(s => selectedCols.map(c => escCSV(REPORT_COLUMNS[c].get(s))).join(','));
+      const csvContent = '\uFEFF' + [header, ...rows].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `listado-quiero-futbol-${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          state.config.logoDataUrl = canvas.toDataURL('image/png');
+          saveState();
+          applyBranding();
+          showToast('✅ Escudo actualizado.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultLogo() {
+      state.config.logoDataUrl = null;
+      saveState();
+      applyBranding();
+      showToast('Escudo restaurado.');
+    }
+
+    function saveConfig() {
+      state.config.schoolName = document.getElementById('cfgSchoolName').value.trim() || 'Quiero Fútbol';
+      state.config.defaultFee = Number(document.getElementById('cfgDefaultFee').value) || 0;
+      state.config.groups = [
+        document.getElementById('cfgGroup1').value.trim() || 'Grupo 1 (Menores)',
+        document.getElementById('cfgGroup2').value.trim() || 'Grupo 2 (Mayores)'
+      ];
+      saveState();
+      applyBranding();
+      renderAll();
+      showToast('✅ Configuración guardada.');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo-quiero-futbol-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported.students || !imported.payments) throw new Error('Formato inválido');
+          if (!confirm('Esto reemplazará los datos actuales por los del respaldo. ¿Continuar?')) return;
+          state = imported;
+          if (!state.config.groups || state.config.groups.length < 2) {
+            state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
+          }
+          saveState();
+          applyBranding();
+          renderAll();
+          showToast('✅ Respaldo restaurado.');
+        } catch (err) {
+          alert('❌ El archivo no es un respaldo válido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
