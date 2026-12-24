@@ -1,334 +1,81 @@
-El ícono para copiar (**las dos hojitas** arriba a la derecha, al lado de la palabra `html`) aparece al **principio** del recuadro negro, justo arriba de `<!DOCTYPE html>`. *(Como el código es largo, si bajás hasta el final queda oculto arriba).*
-
-Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de arriba a la derecha del recuadro:
-
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Quiero Fútbol - Control de Escuelita</title>
-
-  <!-- PWA: Android & Estándar -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0a308f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-
-  <!-- PWA: iPad / iPhone (iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Quiero Fútbol" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-
   <style>
     :root {
-      --blue-dark: #062166;
-      --blue: #0a308f;
-      --blue-light: #e8eefc;
-      --orange: #ff5e00;
-      --orange-dark: #d94d00;
-      --orange-light: #fff0e6;
-      --bg: #f3f5f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #dce3ee;
-      --green: #16a34a;
-      --green-bg: #dcfce7;
-      --amber: #d97706;
-      --amber-bg: #fef3c7;
-      --red: #dc2626;
-      --red-bg: #fee2e2;
-      --purple: #6d28d9;
-      --purple-bg: #ede9fe;
-      --radius: 12px;
-      --shadow: 0 4px 14px rgba(6, 33, 102, 0.08);
+      --blue-dark: #062166; --blue: #0a308f; --blue-light: #e8eefc;
+      --orange: #ff5e00; --orange-dark: #d94d00; --orange-light: #fff0e6;
+      --bg: #f3f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #dce3ee;
+      --green: #16a34a; --green-bg: #dcfce7; --amber: #d97706; --amber-bg: #fef3c7;
+      --red: #dc2626; --red-bg: #fee2e2; --purple: #6d28d9; --purple-bg: #ede9fe;
+      --radius: 12px; --shadow: 0 4px 14px rgba(6, 33, 102, 0.08);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: max(70px, env(safe-area-inset-bottom));
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 70%, #1443b8 100%);
-      color: #fff;
-      padding: max(14px, env(safe-area-inset-top)) 20px 14px 20px;
-      border-bottom: 4px solid var(--orange);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .header-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex: 1;
-      min-width: 260px;
-    }
-
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: max(70px, env(safe-area-inset-bottom)); }
+    header { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 70%, #1443b8 100%); color: #fff; padding: max(14px, env(safe-area-inset-top)) 20px 14px 20px; border-bottom: 4px solid var(--orange); box-shadow: 0 4px 12px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .header-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 1; min-width: 260px; }
     .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-
-    .brand-logo {
-      width: 50px;
-      height: 50px;
-      border-radius: 10px;
-      object-fit: contain;
-      background: rgba(255,255,255,0.1);
-      padding: 3px;
-      border: 2px solid var(--orange);
-      flex-shrink: 0;
-    }
-
+    .brand-logo { width: 50px; height: 50px; border-radius: 10px; object-fit: contain; background: rgba(255,255,255,0.1); padding: 3px; border: 2px solid var(--orange); flex-shrink: 0; }
     .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px; }
-    .brand span {
-      display: block;
-      font-size: 0.72rem;
-      color: #ffd4ba;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-
-    .sync-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: 0.2s;
-      white-space: nowrap;
-    }
+    .brand span { display: block; font-size: 0.72rem; color: #ffd4ba; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+    .sync-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); color: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .sync-btn:hover { background: rgba(255,255,255,0.25); }
     .sync-btn.pending { background: var(--orange); border-color: #fff; animation: pulse 1.8s infinite; }
     .sync-btn.synced { border-color: #86efac; }
     .sync-btn:disabled { opacity: 0.7; cursor: wait; }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 94, 0, 0.5); }
-      50% { box-shadow: 0 0 0 6px rgba(255, 94, 0, 0); }
-    }
-
-    .toast {
-      position: fixed;
-      bottom: max(20px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--blue-dark);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      border: 2px solid var(--orange);
-      z-index: 200;
-      transition: transform 0.25s ease;
-      max-width: 90vw;
-      text-align: center;
-    }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 94, 0, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(255, 94, 0, 0); } }
+    .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(90px); background: var(--blue-dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25); border: 2px solid var(--orange); z-index: 200; transition: transform 0.25s ease; max-width: 90vw; text-align: center; }
     .toast.show { transform: translateX(-50%) translateY(0); }
-
-    .install-banner {
-      background: linear-gradient(90deg, var(--orange-light), #fff);
-      border: 1.5px solid var(--orange);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .install-banner { background: linear-gradient(90deg, var(--orange-light), #fff); border: 1.5px solid var(--orange); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .install-banner.show { display: flex; }
-
     nav { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
+    .nav-btn { background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.24); }
-    .nav-btn.active {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(255, 94, 0, 0.4);
-    }
-
+    .nav-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 2px 8px rgba(255, 94, 0, 0.4); }
     main { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
-
     .section { display: none; }
     .section.active { display: block; animation: fadeIn 0.2s ease; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      margin-bottom: 18px;
-      border: 1px solid var(--border);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--bg);
-    }
-
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--blue-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .kpi {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-      border-left: 5px solid var(--blue);
-    }
-
-    .kpi.orange { border-left-color: var(--orange); }
-    .kpi.green { border-left-color: var(--green); }
-    .kpi.red { border-left-color: var(--red); }
-
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; border: 1px solid var(--border); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--bg); }
+    .card-title { font-size: 1.15rem; font-weight: 700; color: var(--blue-dark); display: flex; align-items: center; gap: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); border-left: 5px solid var(--blue); }
+    .kpi.orange { border-left-color: var(--orange); } .kpi.green { border-left-color: var(--green); } .kpi.red { border-left-color: var(--red); }
     .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
     .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--blue-dark); margin-top: 4px; }
     .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-primary { background: var(--orange); color: #fff; }
-    .btn-primary:hover { background: var(--orange-dark); }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-blue:hover { background: var(--blue-dark); }
-    .btn-outline { background: #fff; color: var(--blue); border: 1.5px solid var(--border); }
-    .btn-outline:hover { background: var(--blue-light); border-color: var(--blue); }
-    .btn-danger { background: var(--red-bg); color: var(--red); }
-    .btn-danger:hover { background: #fecaca; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+    .btn-primary { background: var(--orange); color: #fff; } .btn-primary:hover { background: var(--orange-dark); }
+    .btn-blue { background: var(--blue); color: #fff; } .btn-blue:hover { background: var(--blue-dark); }
+    .btn-outline { background: #fff; color: var(--blue); border: 1.5px solid var(--border); } .btn-outline:hover { background: var(--blue-light); border-color: var(--blue); }
+    .btn-danger { background: var(--red-bg); color: var(--red); } .btn-danger:hover { background: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--blue-dark); }
-
-    input, select, textarea {
-      padding: 9px 11px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.93rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input[readonly] {
-      background: #f1f5f9;
-      color: var(--muted);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--orange);
-      box-shadow: 0 0 0 3px rgba(255, 94, 0, 0.15);
-    }
-
+    input, select, textarea { padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.93rem; font-family: inherit; background: #fff; color: var(--text); }
+    input[readonly] { background: #f1f5f9; color: var(--muted); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255, 94, 0, 0.15); }
     .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th {
-      background: var(--blue-dark);
-      color: #fff;
-      text-align: left;
-      padding: 10px 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    th { background: var(--blue-dark); color: #fff; text-align: left; padding: 10px 12px; font-weight: 600; white-space: nowrap; }
     td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: #f8fafc; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
     .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-red { background: var(--red-bg); color: var(--red); }
@@ -336,97 +83,22 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
     .badge-blue { background: var(--blue-light); color: var(--blue); border: 1px solid #c7d7fe; }
     .badge-orange { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #ffd2b8; }
     .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #ddd6fe; }
-
-    .summary-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      background: var(--bg);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .summary-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      align-items: center;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-      margin-bottom: 16px;
-    }
-
-    .checkbox-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      background: var(--bg);
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .summary-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; padding: 10px 14px; background: var(--bg); border-radius: 8px; font-size: 0.88rem; font-weight: 600; }
+    .summary-row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 10px 18px; background: var(--bg); padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; }
+    .check-item { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .check-item input { width: 17px; height: 17px; accent-color: var(--orange); cursor: pointer; flex-shrink: 0; }
-
-    .schol-box {
-      background: var(--purple-bg);
-      border: 1.5px solid #c4b5fd;
-      border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .method-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .method-opt {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 8px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      border: 2px solid var(--border);
-      background: #fff;
-      transition: all 0.15s;
-      user-select: none;
-    }
+    .schol-box { background: var(--purple-bg); border: 1.5px solid #c4b5fd; border-radius: 10px; padding: 11px 13px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .method-opt { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 9px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 2px solid var(--border); background: #fff; transition: all 0.15s; user-select: none; }
     .method-opt input { display: none; }
-
     .method-opt.opt-brou { color: var(--blue); border-color: #bfdbfe; background: var(--blue-light); }
     .method-opt.opt-brou.selected { background: var(--blue); color: #fff; border-color: var(--blue-dark); box-shadow: 0 3px 10px rgba(10, 48, 143, 0.3); }
-
     .method-opt.opt-itau { color: var(--orange-dark); border-color: #fed7aa; background: var(--orange-light); }
     .method-opt.opt-itau.selected { background: var(--orange); color: #fff; border-color: var(--orange-dark); box-shadow: 0 3px 10px rgba(255, 94, 0, 0.3); }
-
     .method-opt.opt-efectivo { color: var(--green); border-color: #bbf7d0; background: var(--green-bg); }
     .method-opt.opt-efectivo.selected { background: var(--green); color: #fff; border-color: #15803d; box-shadow: 0 3px 10px rgba(22, 163, 74, 0.3); }
-
     .month-cell { text-align: center; cursor: pointer; min-width: 76px; transition: background 0.15s; }
     .month-cell:hover { background: var(--orange-light) !important; }
     .pay-pill { display: inline-block; padding: 4px 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; width: 100%; }
@@ -435,39 +107,16 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
     .pay-itau { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #fdba74; }
     .pay-no { background: #fff1f2; color: #e11d48; border: 1px dashed #fda4af; }
     .pay-becado { background: var(--purple-bg); color: var(--purple); border: 1px solid #c4b5fd; }
-
     .subtabs { display: flex; gap: 8px; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 33, 102, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 33, 102, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: #fff;
-      border-radius: var(--radius);
-      max-width: 620px;
-      width: 100%;
-      max-height: 92vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-      border-top: 5px solid var(--orange);
-    }
+    .modal { background: #fff; border-radius: var(--radius); max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border-top: 5px solid var(--orange); }
     .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
     .modal-header h3 { color: var(--blue-dark); font-size: 1.15rem; }
     .modal-body { padding: 20px; }
     .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-
     .empty-state { text-align: center; padding: 30px 16px; color: var(--muted); }
     .print-header { display: none; }
-
     @media print {
       header, .no-print, nav, .install-banner, .toast { display: none !important; }
       body { background: #fff; padding: 0; }
@@ -475,18 +124,10 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       .card { box-shadow: none; border: none; padding: 0; }
       .section { display: none !important; }
       .section.active { display: block !important; }
-      .print-header {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 16px;
-        padding-bottom: 10px;
-        border-bottom: 3px solid var(--orange);
-      }
+      .print-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 3px solid var(--orange); }
       .print-header img { width: 55px; height: 55px; object-fit: contain; }
       th { background: #0a308f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
-
     @media (max-width: 680px) {
       .header-inner { flex-direction: column; align-items: stretch; }
       nav { justify-content: space-between; }
@@ -495,7 +136,6 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-inner">
       <div class="header-top-row">
@@ -506,12 +146,8 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
             <span id="syncStatusSub">Control de Escuelita</span>
           </div>
         </div>
-
-        <button id="syncBtn" class="sync-btn" onclick="syncNow()" title="Sincronizar datos entre Android y iPad y buscar actualizaciones">
-          🔄 Actualizar
-        </button>
+        <button id="syncBtn" class="sync-btn" onclick="syncNow()" title="Sincronizar datos entre Android y iPad">🔄 Actualizar</button>
       </div>
-
       <nav>
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Inicio</button>
         <button class="nav-btn" data-tab="students" onclick="switchTab('students')">Niños</button>
@@ -534,10 +170,8 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       </div>
     </div>
 
-    <!-- 1. INICIO -->
     <section id="tab-dashboard" class="section active">
       <div class="kpi-grid" id="kpiGrid"></div>
-
       <div class="card">
         <div class="card-header">
           <div class="card-title" id="dashPendingTitle">⏳ Pendientes de Pago</div>
@@ -548,7 +182,6 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
         </div>
         <div id="pendingPaymentsContainer"></div>
       </div>
-
       <div class="card">
         <div class="card-header">
           <div class="card-title">⚠️ Alertas de Aptitud Física (Vencidas o por vencer en 30 días)</div>
@@ -558,14 +191,12 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       </div>
     </section>
 
-    <!-- 2. NIÑOS -->
     <section id="tab-students" class="section">
       <div class="card">
         <div class="card-header">
           <div class="card-title">⚽ Registro de Niños</div>
           <button class="btn btn-primary" onclick="openStudentModal()">+ Nuevo Niño</button>
         </div>
-
         <div class="toolbar">
           <div class="form-group" style="flex: 1; min-width: 210px;">
             <label>Buscar por nombre o tutor</label>
@@ -585,19 +216,10 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
             </select>
           </div>
         </div>
-
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>Nombre Completo</th>
-                <th>Grupo</th>
-                <th>Edad</th>
-                <th>Fecha Nac.</th>
-                <th>Aptitud Física</th>
-                <th>Contacto</th>
-                <th>Acciones</th>
-              </tr>
+              <tr><th>Nombre Completo</th><th>Grupo</th><th>Edad</th><th>Fecha Nac.</th><th>Aptitud Física</th><th>Contacto</th><th>Acciones</th></tr>
             </thead>
             <tbody id="studentsTableBody"></tbody>
           </table>
@@ -605,7 +227,6 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       </div>
     </section>
 
-    <!-- 3. PAGOS -->
     <section id="tab-payments" class="section">
       <div class="card">
         <div class="card-header">
@@ -615,20 +236,10 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
             <button class="btn btn-sm btn-outline" id="btnViewAnnual" onclick="setPaymentView('annual')">Grilla Anual</button>
           </div>
         </div>
-
         <div class="toolbar">
-          <div class="form-group" id="payMonthWrap">
-            <label>Mes</label>
-            <select id="payMonthSelect" onchange="renderPayments()"></select>
-          </div>
-          <div class="form-group">
-            <label>Año</label>
-            <select id="payYearSelect" onchange="renderPayments()"></select>
-          </div>
-          <div class="form-group">
-            <label>Grupo</label>
-            <select id="payGroupFilter" onchange="renderPayments()"></select>
-          </div>
+          <div class="form-group" id="payMonthWrap"><label>Mes</label><select id="payMonthSelect" onchange="renderPayments()"></select></div>
+          <div class="form-group"><label>Año</label><select id="payYearSelect" onchange="renderPayments()"></select></div>
+          <div class="form-group"><label>Grupo</label><select id="payGroupFilter" onchange="renderPayments()"></select></div>
           <div class="form-group" id="payStatusWrap">
             <label>Estado de Cuota</label>
             <select id="payStatusFilter" onchange="renderPayments()">
@@ -647,32 +258,20 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
               <option value="efectivo">🟢 Efectivo</option>
             </select>
           </div>
-          <div class="form-group" style="flex:1; min-width:150px;">
-            <label>Filtrar niño</label>
-            <input type="text" id="paySearch" placeholder="Buscar alumno..." oninput="renderPayments()" />
-          </div>
-          <div class="form-group" id="payTotalBox" style="margin-left:auto; text-align:right;">
-            <label>Recaudado (vista)</label>
-            <div id="payMonthTotal" style="font-size:1.3rem; font-weight:800; color:var(--green);">$0</div>
-          </div>
+          <div class="form-group" style="flex:1; min-width:150px;"><label>Filtrar niño</label><input type="text" id="paySearch" placeholder="Buscar alumno..." oninput="renderPayments()" /></div>
+          <div class="form-group" id="payTotalBox" style="margin-left:auto; text-align:right;"><label>Recaudado (vista)</label><div id="payMonthTotal" style="font-size:1.3rem; font-weight:800; color:var(--green);">$0</div></div>
         </div>
-
         <div id="paySummaryBar" class="summary-bar"></div>
         <div class="table-wrap" id="paymentsContainer"></div>
       </div>
     </section>
 
-    <!-- 4. LISTADOS -->
     <section id="tab-reports" class="section">
       <div class="card">
         <div class="print-header">
           <img id="printLogo" alt="Escudo" />
-          <div>
-            <h2 id="printSchoolName" style="color:var(--blue-dark);">Quiero Fútbol</h2>
-            <div id="printSubtitle" style="font-size:0.9rem; color:var(--muted);">Listado de Alumnos</div>
-          </div>
+          <div><h2 id="printSchoolName" style="color:var(--blue-dark);">Quiero Fútbol</h2><div id="printSubtitle" style="font-size:0.9rem; color:var(--muted);">Listado de Alumnos</div></div>
         </div>
-
         <div class="card-header no-print">
           <div class="card-title">📋 Listados Personalizables</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -680,7 +279,6 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
             <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
           </div>
         </div>
-
         <div class="no-print">
           <p style="font-size:0.85rem; font-weight:700; color:var(--blue-dark); margin-bottom:6px;">1. Elegí qué parámetros (columnas) querés mostrar:</p>
           <div class="checkbox-grid" id="reportColumnsBox">
@@ -694,100 +292,56 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
             <label class="check-item"><input type="checkbox" value="currentFee" onchange="renderReport()"> Cuota Mes Actual</label>
             <label class="check-item"><input type="checkbox" value="paymentMethod" onchange="renderReport()"> Cuenta / Medio</label>
           </div>
-
           <p style="font-size:0.85rem; font-weight:700; color:var(--blue-dark); margin-bottom:6px;">2. Filtros y ordenamiento:</p>
           <div class="toolbar">
-            <div class="form-group">
-              <label>Grupo</label>
-              <select id="repGroupFilter" onchange="renderReport()"></select>
-            </div>
+            <div class="form-group"><label>Grupo</label><select id="repGroupFilter" onchange="renderReport()"></select></div>
             <div class="form-group">
               <label>Cuota mes actual</label>
               <select id="repFeeFilter" onchange="renderReport()">
-                <option value="all">Todas</option>
-                <option value="pending">Pendientes de pago</option>
-                <option value="paid">Pagadas</option>
-                <option value="scholarship">Becados</option>
+                <option value="all">Todas</option><option value="pending">Pendientes de pago</option><option value="paid">Pagadas</option><option value="scholarship">Becados</option>
               </select>
             </div>
             <div class="form-group">
               <label>Cuenta / Medio</label>
               <select id="repMethodFilter" onchange="renderReport()">
-                <option value="all">Todas</option>
-                <option value="brou">Brou</option>
-                <option value="itau">Itaú</option>
-                <option value="efectivo">Efectivo</option>
+                <option value="all">Todas</option><option value="brou">Brou</option><option value="itau">Itaú</option><option value="efectivo">Efectivo</option>
               </select>
             </div>
             <div class="form-group">
               <label>Ordenar por</label>
               <select id="repSort" onchange="renderReport()">
-                <option value="name_asc">Nombre (A - Z)</option>
-                <option value="name_desc">Nombre (Z - A)</option>
-                <option value="age_asc">Edad (menor a mayor)</option>
-                <option value="age_desc">Edad (mayor a menor)</option>
-                <option value="dob_asc">Fecha Nac. (más grandes primero)</option>
-                <option value="dob_desc">Fecha Nac. (más chicos primero)</option>
+                <option value="name_asc">Nombre (A - Z)</option><option value="name_desc">Nombre (Z - A)</option>
+                <option value="age_asc">Edad (menor a mayor)</option><option value="age_desc">Edad (mayor a menor)</option>
+                <option value="dob_asc">Fecha Nac. (más grandes primero)</option><option value="dob_desc">Fecha Nac. (más chicos primero)</option>
                 <option value="med_asc">Venc. Aptitud (próximos primero)</option>
               </select>
             </div>
-            <div class="form-group" style="width:90px;">
-              <label>Edad mín.</label>
-              <input type="number" id="repMinAge" min="0" max="25" placeholder="Ej: 5" oninput="renderReport()" />
-            </div>
-            <div class="form-group" style="width:90px;">
-              <label>Edad máx.</label>
-              <input type="number" id="repMaxAge" min="0" max="25" placeholder="Ej: 12" oninput="renderReport()" />
-            </div>
+            <div class="form-group" style="width:90px;"><label>Edad mín.</label><input type="number" id="repMinAge" min="0" max="25" placeholder="Ej: 5" oninput="renderReport()" /></div>
+            <div class="form-group" style="width:90px;"><label>Edad máx.</label><input type="number" id="repMaxAge" min="0" max="25" placeholder="Ej: 12" oninput="renderReport()" /></div>
             <div class="form-group">
               <label>Aptitud Física</label>
               <select id="repMedFilter" onchange="renderReport()">
-                <option value="all">Todas</option>
-                <option value="valid">Vigente</option>
-                <option value="expiring">Por vencer (≤30d)</option>
-                <option value="expired">Vencida</option>
-                <option value="none">Sin cargar</option>
+                <option value="all">Todas</option><option value="valid">Vigente</option><option value="expiring">Por vencer (≤30d)</option><option value="expired">Vencida</option><option value="none">Sin cargar</option>
               </select>
             </div>
-            <div class="form-group">
-              <label>Alumnos</label>
-              <select id="repActiveFilter" onchange="renderReport()">
-                <option value="active">Solo Activos</option>
-                <option value="all">Todos</option>
-              </select>
-            </div>
+            <div class="form-group"><label>Alumnos</label><select id="repActiveFilter" onchange="renderReport()"><option value="active">Solo Activos</option><option value="all">Todos</option></select></div>
           </div>
         </div>
-
         <div id="reportCount" style="font-size:0.85rem; color:var(--muted); margin-bottom:8px; font-weight:600;"></div>
-        <div class="table-wrap">
-          <table>
-            <thead id="reportHead"></thead>
-            <tbody id="reportBody"></tbody>
-          </table>
-        </div>
+        <div class="table-wrap"><table><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div>
       </div>
     </section>
 
-    <!-- 5. CONFIGURACIÓN / NUBE / ESCUDO -->
     <section id="tab-config" class="section">
       <div class="card" style="border-left: 5px solid var(--orange);">
         <div class="card-header">
           <div class="card-title">☁️ Sincronización entre Android y iPad</div>
           <span id="cfgCloudBadge" class="badge badge-gray">Sin configurar</span>
         </div>
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
-          Pegá el mismo <strong>Link de Google Script</strong> y <strong>Clave (PIN)</strong> en el celular Android y en el iPad. Después solo tocás el botón <strong>"🔄 Actualizar"</strong> de arriba para mantener ambos equipos iguales.
-        </p>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Pegá el mismo <strong>Link de Google Script</strong> y <strong>Clave (PIN)</strong> en el celular Android y en el iPad. Después solo tocás el botón <strong>"🔄 Actualizar"</strong> de arriba para mantener ambos equipos iguales.</p>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1 / -1;">
-            <label>Link de Sincronización (Google Apps Script /exec)</label>
-            <input type="url" id="cfgSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-          </div>
-          <div class="form-group">
-            <label>Clave / PIN de la Escuelita</label>
-            <input type="text" id="cfgSyncPin" placeholder="Ej: quiero2026" />
-          </div>
+          <div class="form-group" style="grid-column: 1 / -1;"><label>Link de Sincronización (Google Apps Script /exec)</label><input type="url" id="cfgSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+          <div class="form-group"><label>Clave / PIN de la Escuelita</label><input type="text" id="cfgSyncPin" placeholder="Ej: quiero2026" /></div>
           <div class="form-group" style="justify-content:flex-end;">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-primary" onclick="saveSyncConfig()">🔗 Conectar y Sincronizar</button>
@@ -799,59 +353,33 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">🛡️ Escudo, Grupos y Configuración</div>
-        </div>
-
+        <div class="card-header"><div class="card-title">🛡️ Escudo, Grupos y Configuración</div></div>
         <div class="form-grid" style="align-items:start;">
           <div style="text-align:center; background:var(--bg); padding:20px; border-radius:12px;">
             <img id="configLogoPreview" style="width:150px; height:150px; object-fit:contain; border-radius:12px; border:3px solid var(--orange); background:#fff; padding:6px;" alt="Vista previa escudo" />
             <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px; align-items:center;">
-              <label class="btn btn-primary" style="cursor:pointer;">
-                📷 Subir / Cambiar Escudo
-                <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
-              </label>
+              <label class="btn btn-primary" style="cursor:pointer;">📷 Subir / Cambiar Escudo<input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" /></label>
               <button class="btn btn-outline btn-sm" onclick="resetDefaultLogo()">Restaurar escudo por defecto</button>
               <button class="btn btn-blue btn-sm" onclick="downloadPwaIcons()">📲 Generar Íconos PNG (Android/iOS)</button>
             </div>
           </div>
-
           <div style="display:flex; flex-direction:column; gap:14px;">
-            <div class="form-group">
-              <label>Nombre de la App / Escuelita</label>
-              <input type="text" id="cfgSchoolName" />
-            </div>
-
+            <div class="form-group"><label>Nombre de la App / Escuelita</label><input type="text" id="cfgSchoolName" /></div>
             <div class="form-grid">
-              <div class="form-group">
-                <label>Nombre del Grupo 1 (por edad)</label>
-                <input type="text" id="cfgGroup1" placeholder="Ej: Grupo 1 (5 a 7 años)" />
-              </div>
-              <div class="form-group">
-                <label>Nombre del Grupo 2 (por edad)</label>
-                <input type="text" id="cfgGroup2" placeholder="Ej: Grupo 2 (8 a 11 años)" />
-              </div>
+              <div class="form-group"><label>Nombre del Grupo 1 (por edad)</label><input type="text" id="cfgGroup1" placeholder="Ej: Grupo 1 (5 a 7 años)" /></div>
+              <div class="form-group"><label>Nombre del Grupo 2 (por edad)</label><input type="text" id="cfgGroup2" placeholder="Ej: Grupo 2 (8 a 11 años)" /></div>
             </div>
-
-            <div class="form-group">
-              <label>Valor sugerido de la cuota mensual ($)</label>
-              <input type="number" id="cfgDefaultFee" min="0" step="50" />
-            </div>
+            <div class="form-group"><label>Valor sugerido de la cuota mensual ($)</label><input type="number" id="cfgDefaultFee" min="0" step="50" /></div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button class="btn btn-blue" onclick="saveConfig()">💾 Guardar Configuración</button>
               <button class="btn btn-outline" onclick="openModal('iosHelpModal')">📱 Cómo instalar en iPad / Android</button>
             </div>
-
             <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">
-
             <div>
               <h4 style="color:var(--blue-dark); margin-bottom:8px;">📦 Respaldo Manual (Archivo)</h4>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ Descargar Respaldo (.json)</button>
-                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-                  ⬆️ Restaurar Respaldo
-                  <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
-                </label>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆️ Restaurar Respaldo<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
               </div>
             </div>
           </div>
@@ -862,130 +390,60 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
 
   <div id="toast" class="toast"></div>
 
-  <!-- MODAL NIÑO -->
   <div class="modal-backdrop" id="studentModal">
     <div class="modal">
-      <div class="modal-header">
-        <h3 id="studentModalTitle">Nuevo Niño</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('studentModal')">✕</button>
-      </div>
+      <div class="modal-header"><h3 id="studentModalTitle">Nuevo Niño</h3><button class="btn btn-outline btn-sm" onclick="closeModal('studentModal')">✕</button></div>
       <form id="studentForm" onsubmit="saveStudent(event)">
         <div class="modal-body">
           <input type="hidden" id="stId" />
           <div class="form-grid">
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label>Nombre Completo *</label>
-              <input type="text" id="stName" required placeholder="Ej: Mateo Rodríguez Silva" />
-            </div>
-            <div class="form-group">
-              <label>Grupo por Edad *</label>
-              <select id="stGroup" required></select>
-            </div>
-            <div class="form-group">
-              <label>Estado</label>
-              <select id="stActive">
-                <option value="true">Activo</option>
-                <option value="false">Inactivo (Baja temporal)</option>
-              </select>
-            </div>
+            <div class="form-group" style="grid-column: 1 / -1;"><label>Nombre Completo *</label><input type="text" id="stName" required placeholder="Ej: Mateo Rodríguez Silva" /></div>
+            <div class="form-group"><label>Grupo por Edad *</label><select id="stGroup" required></select></div>
+            <div class="form-group"><label>Estado</label><select id="stActive"><option value="true">Activo</option><option value="false">Inactivo (Baja temporal)</option></select></div>
             <div class="form-group" style="grid-column: 1 / -1;">
               <label class="check-item" style="background:var(--purple-bg); padding:10px 12px; border-radius:8px; border:1px solid #c4b5fd;">
                 <input type="checkbox" id="stScholarship" />
                 <span style="color:var(--purple);">🎓 Niño Becado (exonerado de cuota todos los meses — $0)</span>
               </label>
             </div>
-            <div class="form-group">
-              <label>Fecha de Nacimiento *</label>
-              <input type="date" id="stDob" required onchange="updateModalAgePreview()" />
-              <small id="stAgePreview" style="color:var(--blue); font-weight:700;"></small>
-            </div>
-            <div class="form-group">
-              <label>Vencimiento Aptitud Física</label>
-              <input type="date" id="stMed" />
-            </div>
-            <div class="form-group">
-              <label>Nombre Madre / Padre / Tutor</label>
-              <input type="text" id="stGuardian" placeholder="Ej: Laura Silva" />
-            </div>
-            <div class="form-group">
-              <label>Teléfono de Contacto</label>
-              <input type="tel" id="stPhone" placeholder="Ej: 099 123 456" />
-            </div>
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label>Observaciones (alergias, mutualista, talle, etc.)</label>
-              <textarea id="stNotes" rows="2" placeholder="Opcional..."></textarea>
-            </div>
+            <div class="form-group"><label>Fecha de Nacimiento *</label><input type="date" id="stDob" required onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--blue); font-weight:700;"></small></div>
+            <div class="form-group"><label>Vencimiento Aptitud Física</label><input type="date" id="stMed" /></div>
+            <div class="form-group"><label>Nombre Madre / Padre / Tutor</label><input type="text" id="stGuardian" placeholder="Ej: Laura Silva" /></div>
+            <div class="form-group"><label>Teléfono de Contacto</label><input type="tel" id="stPhone" placeholder="Ej: 099 123 456" /></div>
+            <div class="form-group" style="grid-column: 1 / -1;"><label>Observaciones (alergias, mutualista, talle, etc.)</label><textarea id="stNotes" rows="2" placeholder="Opcional..."></textarea></div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar Datos</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Cancelar</button><button type="submit" class="btn btn-primary">Guardar Datos</button></div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL PAGO -->
   <div class="modal-backdrop" id="paymentModal">
     <div class="modal" style="max-width:460px;">
-      <div class="modal-header">
-        <h3 id="payModalTitle">Registrar Cuota</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button>
-      </div>
+      <div class="modal-header"><h3 id="payModalTitle">Registrar Cuota</h3><button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button></div>
       <form onsubmit="savePayment(event)">
         <div class="modal-body">
-          <input type="hidden" id="pmStudentId" />
-          <input type="hidden" id="pmYear" />
-          <input type="hidden" id="pmMonth" />
-
+          <input type="hidden" id="pmStudentId" /><input type="hidden" id="pmYear" /><input type="hidden" id="pmMonth" />
           <div style="background:var(--blue-light); padding:10px 14px; border-radius:8px; margin-bottom:14px;">
             <div id="pmStudentName" style="font-weight:800; color:var(--blue-dark);"></div>
             <div id="pmPeriodLabel" style="font-size:0.85rem; color:var(--blue); font-weight:600;"></div>
           </div>
-
           <div class="schol-box">
-            <label class="check-item" style="color:var(--purple);">
-              <input type="checkbox" id="pmScholarship" onchange="togglePaymentScholarship()" />
-              <span>🎓 Niño Becado (Anular costo - $0)</span>
-            </label>
-            <label class="check-item" id="pmScholarshipAllWrap" style="display:none; font-size:0.82rem; color:var(--blue-dark); padding-left:24px;">
-              <input type="checkbox" id="pmScholarshipAll" />
-              <span>Dejar becado fijo todos los meses</span>
-            </label>
+            <label class="check-item" style="color:var(--purple);"><input type="checkbox" id="pmScholarship" onchange="togglePaymentScholarship()" /><span>🎓 Niño Becado (Anular costo - $0)</span></label>
+            <label class="check-item" id="pmScholarshipAllWrap" style="display:none; font-size:0.82rem; color:var(--blue-dark); padding-left:24px;"><input type="checkbox" id="pmScholarshipAll" /><span>Dejar becado fijo todos los meses</span></label>
           </div>
-
           <div class="form-group" id="pmMethodWrap" style="margin-bottom:14px;">
             <label>Cuenta / Medio de pago *</label>
             <div class="method-grid">
-              <label class="method-opt opt-brou">
-                <input type="radio" name="pmMethod" value="brou" onchange="updateMethodUI()" />
-                <span>Brou</span>
-              </label>
-              <label class="method-opt opt-itau">
-                <input type="radio" name="pmMethod" value="itau" onchange="updateMethodUI()" />
-                <span>Itaú</span>
-              </label>
-              <label class="method-opt opt-efectivo">
-                <input type="radio" name="pmMethod" value="efectivo" onchange="updateMethodUI()" />
-                <span>Efectivo</span>
-              </label>
+              <label class="method-opt opt-brou"><input type="radio" name="pmMethod" value="brou" onchange="updateMethodUI()" /><span>Brou</span></label>
+              <label class="method-opt opt-itau"><input type="radio" name="pmMethod" value="itau" onchange="updateMethodUI()" /><span>Itaú</span></label>
+              <label class="method-opt opt-efectivo"><input type="radio" name="pmMethod" value="efectivo" onchange="updateMethodUI()" /><span>Efectivo</span></label>
             </div>
           </div>
-
           <div class="form-grid">
-            <div class="form-group">
-              <label>Monto abonado ($) *</label>
-              <input type="number" id="pmAmount" min="0" step="1" required />
-              <small id="pmAmountHint" style="color:var(--muted);">Editable si ingresó a mitad de mes.</small>
-            </div>
-            <div class="form-group">
-              <label>Fecha *</label>
-              <input type="date" id="pmDate" required />
-            </div>
-            <div class="form-group" style="grid-column:1/-1;">
-              <label>Nota / Detalle (opcional)</label>
-              <input type="text" id="pmNote" placeholder="Ej: Proporcional quincena, Comprobante..." />
-            </div>
+            <div class="form-group"><label>Monto abonado ($) *</label><input type="number" id="pmAmount" min="0" step="1" required /><small id="pmAmountHint" style="color:var(--muted);">Editable si ingresó a mitad de mes.</small></div>
+            <div class="form-group"><label>Fecha *</label><input type="date" id="pmDate" required /></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Nota / Detalle (opcional)</label><input type="text" id="pmNote" placeholder="Ej: Proporcional quincena, Comprobante..." /></div>
           </div>
         </div>
         <div class="modal-footer">
@@ -997,92 +455,32 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
     </div>
   </div>
 
-  <!-- MODAL INSTRUCCIONES INSTALACIÓN -->
   <div class="modal-backdrop" id="iosHelpModal">
     <div class="modal" style="max-width:480px;">
-      <div class="modal-header">
-        <h3>📲 Cómo instalar en iPad y Android</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button>
-      </div>
+      <div class="modal-header"><h3>📲 Cómo instalar en iPad y Android</h3><button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button></div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
         <div style="background:var(--blue-light); padding:12px 14px; border-radius:8px;">
           <strong style="color:var(--blue-dark);">🍏 En iPad / iPhone (Safari):</strong>
-          <ol style="margin:8px 0 0 18px; font-size:0.9rem;">
-            <li>Abrí el link de la app desde <strong>Safari</strong>.</li>
-            <li>Tocá el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba ⬆️ arriba a la derecha).</li>
-            <li>Tocá <strong>"Agregar a inicio"</strong> y luego <strong>"Agregar"</strong>.</li>
-          </ol>
+          <ol style="margin:8px 0 0 18px; font-size:0.9rem;"><li>Abrí el link de la app desde <strong>Safari</strong>.</li><li>Tocá <strong>Compartir</strong> (cuadrado con flecha ⬆️).</li><li>Tocá <strong>"Agregar a inicio"</strong> y luego <strong>"Agregar"</strong>.</li></ol>
         </div>
         <div style="background:var(--orange-light); padding:12px 14px; border-radius:8px;">
           <strong style="color:var(--orange-dark);">🤖 En Android (Chrome):</strong>
-          <ol style="margin:8px 0 0 18px; font-size:0.9rem;">
-            <li>Abrí el link desde <strong>Google Chrome</strong>.</li>
-            <li>Tocá <strong>"Instalar App"</strong> o menú (⋮) → <strong>"Instalar aplicación"</strong>.</li>
-          </ol>
+          <ol style="margin:8px 0 0 18px; font-size:0.9rem;"><li>Abrí el link desde <strong>Google Chrome</strong>.</li><li>Tocá <strong>"Instalar App"</strong> o menú (⋮) → <strong>"Instalar aplicación"</strong>.</li></ol>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-primary" onclick="closeModal('iosHelpModal')">Entendido</button>
-      </div>
+      <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('iosHelpModal')">Entendido</button></div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_LOGO_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
-        <path d="M120 8 L220 45 L220 135 C220 198 172 238 120 254 C68 238 20 198 20 135 L20 45 Z" fill="#0a308f" stroke="#ff5e00" stroke-width="5"/>
-        <g fill="#ff5e00">
-          <polygon points="120,24 128,64 112,64"/>
-          <polygon points="155,34 146,72 134,66"/>
-          <polygon points="186,55 162,84 152,75"/>
-          <polygon points="205,86 172,102 167,90"/>
-          <polygon points="85,34 94,72 106,66"/>
-          <polygon points="54,55 78,84 88,75"/>
-          <polygon points="35,86 68,102 73,90"/>
-        </g>
-        <circle cx="120" cy="122" r="56" fill="#ffffff" stroke="#111827" stroke-width="4"/>
-        <polygon points="120,104 136,116 130,135 110,135 104,116" fill="#111827"/>
-        <polygon points="120,66 135,76 128,90 112,90 105,76" fill="#111827"/>
-        <polygon points="168,105 174,122 158,132 150,115" fill="#111827"/>
-        <polygon points="72,105 66,122 82,132 90,115" fill="#111827"/>
-        <polygon points="145,168 160,154 144,145 133,160" fill="#111827"/>
-        <polygon points="95,168 80,154 96,145 107,160" fill="#111827"/>
-        <path d="M10 176 L230 176 L218 197 L230 218 L10 218 L22 197 Z" fill="#ff5e00" stroke="#062166" stroke-width="3"/>
-        <text x="120" y="194" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#111827">ESCUELITA</text>
-        <text x="120" y="211" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="15" fill="#111827">QUIERO FÚTBOL</text>
-      </svg>
-    `);
-
-    const MONTHS = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
-
+    const DEFAULT_LOGO_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><path d="M120 8 L220 45 L220 135 C220 198 172 238 120 254 C68 238 20 198 20 135 L20 45 Z" fill="#0a308f" stroke="#ff5e00" stroke-width="5"/><g fill="#ff5e00"><polygon points="120,24 128,64 112,64"/><polygon points="155,34 146,72 134,66"/><polygon points="186,55 162,84 152,75"/><polygon points="205,86 172,102 167,90"/><polygon points="85,34 94,72 106,66"/><polygon points="54,55 78,84 88,75"/><polygon points="35,86 68,102 73,90"/></g><circle cx="120" cy="122" r="56" fill="#ffffff" stroke="#111827" stroke-width="4"/><polygon points="120,104 136,116 130,135 110,135 104,116" fill="#111827"/><polygon points="120,66 135,76 128,90 112,90 105,76" fill="#111827"/><polygon points="168,105 174,122 158,132 150,115" fill="#111827"/><polygon points="72,105 66,122 82,132 90,115" fill="#111827"/><polygon points="145,168 160,154 144,145 133,160" fill="#111827"/><polygon points="95,168 80,154 96,145 107,160" fill="#111827"/><path d="M10 176 L230 176 L218 197 L230 218 L10 218 L22 197 Z" fill="#ff5e00" stroke="#062166" stroke-width="3"/><text x="120" y="194" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#111827">ESCUELITA</text><text x="120" y="211" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="15" fill="#111827">QUIERO FÚTBOL</text></svg>`);
+    const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const STORAGE_KEY = 'quiero_futbol_app_v1';
     const SYNC_CFG_KEY = 'quiero_futbol_sync_cfg_v1';
 
-    let state = {
-      updatedAt: 0,
-      config: {
-        schoolName: 'Quiero Fútbol',
-        defaultFee: 1500,
-        logoDataUrl: null,
-        groups: ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)']
-      },
-      students: [],
-      payments: {}
-    };
-
-    let syncMeta = {
-      url: '',
-      pin: 'quiero2026',
-      lastSyncedAt: 0,
-      dirty: false
-    };
-
-    let paymentView = 'monthly';
-    let deferredInstallPrompt = null;
-    let toastTimer = null;
+    let state = { updatedAt: 0, config: { schoolName: 'Quiero Fútbol', defaultFee: 1500, logoDataUrl: null, groups: ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'] }, students: [], payments: {} };
+    let syncMeta = { url: '', pin: 'quiero2026', lastSyncedAt: 0, dirty: false };
+    let paymentView = 'monthly', deferredInstallPrompt = null, toastTimer = null;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1093,19 +491,12 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
     }
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-
     window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      if (!localStorage.getItem('qf_hide_install')) {
-        document.getElementById('installBanner').classList.add('show');
-      }
+      e.preventDefault(); deferredInstallPrompt = e;
+      if (!localStorage.getItem('qf_hide_install')) document.getElementById('installBanner').classList.add('show');
     });
-
     function checkIosInstallBanner() {
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -1114,99 +505,53 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
         document.getElementById('installBanner').classList.add('show');
       }
     }
-
     async function triggerInstall() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
         if (outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
         deferredInstallPrompt = null;
-      } else {
-        openModal('iosHelpModal');
-      }
+      } else openModal('iosHelpModal');
     }
-
-    function dismissInstallBanner() {
-      localStorage.setItem('qf_hide_install', '1');
-      document.getElementById('installBanner').classList.remove('show');
-    }
+    function dismissInstallBanner() { localStorage.setItem('qf_hide_install', '1'); document.getElementById('installBanner').classList.remove('show'); }
 
     function downloadPwaIcons() {
-      const src = state.config.logoDataUrl || DEFAULT_LOGO_SVG;
       const img = new Image();
       img.onload = () => {
-        const targets = [
-          { size: 192, filename: 'icon-192.png' },
-          { size: 512, filename: 'icon-512.png' },
-          { size: 180, filename: 'apple-touch-icon.png' }
-        ];
-        targets.forEach((t, idx) => {
+        [{ size: 192, filename: 'icon-192.png' }, { size: 512, filename: 'icon-512.png' }, { size: 180, filename: 'apple-touch-icon.png' }].forEach((t, idx) => {
           setTimeout(() => {
-            const canvas = document.createElement('canvas');
-            canvas.width = t.size;
-            canvas.height = t.size;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#0a308f';
-            ctx.fillRect(0, 0, t.size, t.size);
-            const pad = Math.round(t.size * 0.12);
-            const drawArea = t.size - pad * 2;
-            const ratio = Math.min(drawArea / img.width, drawArea / img.height);
-            const w = img.width * ratio;
-            const h = img.height * ratio;
+            const c = document.createElement('canvas'); c.width = t.size; c.height = t.size;
+            const ctx = c.getContext('2d'); ctx.fillStyle = '#0a308f'; ctx.fillRect(0, 0, t.size, t.size);
+            const pad = Math.round(t.size * 0.12), area = t.size - pad * 2, r = Math.min(area / img.width, area / img.height);
+            const w = img.width * r, h = img.height * r;
             ctx.drawImage(img, (t.size - w) / 2, (t.size - h) / 2, w, h);
-
-            const a = document.createElement('a');
-            a.href = canvas.toDataURL('image/png');
-            a.download = t.filename;
-            a.click();
+            const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = t.filename; a.click();
           }, idx * 350);
         });
         showToast('Descargando los 3 íconos PNG...');
       };
-      img.src = src;
+      img.src = state.config.logoDataUrl || DEFAULT_LOGO_SVG;
     }
 
-    function loadSyncMeta() {
-      try {
-        const raw = localStorage.getItem(SYNC_CFG_KEY);
-        if (raw) syncMeta = { ...syncMeta, ...JSON.parse(raw) };
-      } catch (e) {}
-    }
-
-    function saveSyncMeta() {
-      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncMeta));
-      updateSyncUI();
-    }
+    function loadSyncMeta() { try { const r = localStorage.getItem(SYNC_CFG_KEY); if (r) syncMeta = { ...syncMeta, ...JSON.parse(r) }; } catch (e) {} }
+    function saveSyncMeta() { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncMeta)); updateSyncUI(); }
 
     function updateSyncUI() {
-      const btn = document.getElementById('syncBtn');
-      const sub = document.getElementById('syncStatusSub');
-      const badge = document.getElementById('cfgCloudBadge');
-      const info = document.getElementById('cfgSyncInfo');
-
+      const btn = document.getElementById('syncBtn'), sub = document.getElementById('syncStatusSub'), badge = document.getElementById('cfgCloudBadge'), info = document.getElementById('cfgSyncInfo');
       document.getElementById('cfgSyncUrl').value = syncMeta.url || '';
       document.getElementById('cfgSyncPin').value = syncMeta.pin || '';
-
       if (!syncMeta.url) {
-        btn.className = 'sync-btn';
-        btn.textContent = '🔄 Actualizar';
-        sub.textContent = 'Control de Escuelita';
+        btn.className = 'sync-btn'; btn.textContent = '🔄 Actualizar'; sub.textContent = 'Control de Escuelita';
         if (badge) { badge.className = 'badge badge-gray'; badge.textContent = 'Sin configurar'; }
         if (info) info.textContent = 'Configurá el link arriba para sincronizar entre Android y iPad.';
         return;
       }
-
       const lastTime = syncMeta.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString('es-UY', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : 'Nunca';
-
       if (syncMeta.dirty) {
-        btn.className = 'sync-btn pending';
-        btn.textContent = '🔄 Actualizar •';
-        sub.textContent = 'Cambios sin subir';
+        btn.className = 'sync-btn pending'; btn.textContent = '🔄 Actualizar •'; sub.textContent = 'Cambios sin subir';
         if (badge) { badge.className = 'badge badge-amber'; badge.textContent = 'Cambios pendientes'; }
       } else {
-        btn.className = 'sync-btn synced';
-        btn.textContent = '🔄 Actualizar';
-        sub.textContent = syncMeta.lastSyncedAt ? `Sync: ${lastTime}` : 'Nube conectada';
+        btn.className = 'sync-btn synced'; btn.textContent = '🔄 Actualizar'; sub.textContent = syncMeta.lastSyncedAt ? `Sync: ${lastTime}` : 'Nube conectada';
         if (badge) { badge.className = 'badge badge-green'; badge.textContent = 'Conectado'; }
       }
       if (info) info.textContent = `Última sincronización: ${lastTime}`;
@@ -1214,23 +559,14 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
 
     async function cloudFetchGet() {
       const sep = syncMeta.url.includes('?') ? '&' : '?';
-      const url = `${syncMeta.url}${sep}pin=${encodeURIComponent(syncMeta.pin)}&t=${Date.now()}`;
-      const res = await fetch(url);
+      const res = await fetch(`${syncMeta.url}${sep}pin=${encodeURIComponent(syncMeta.pin)}&t=${Date.now()}`);
       const json = await res.json();
       if (json.ok === false) throw new Error(json.error || 'Error de autenticación');
       return json;
     }
 
     async function cloudFetchPost(payload) {
-      const res = await fetch(syncMeta.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          pin: syncMeta.pin,
-          updatedAt: payload.updatedAt,
-          data: payload
-        })
-      });
+      const res = await fetch(syncMeta.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin: syncMeta.pin, updatedAt: payload.updatedAt, data: payload }) });
       const json = await res.json();
       if (json.ok === false) throw new Error(json.error || 'Error al subir datos');
       return json;
@@ -1242,153 +578,73 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg) return false;
         await reg.update();
-        if (reg.waiting) {
-          reg.waiting.postMessage('SKIP_WAITING');
-          return true;
-        }
+        if (reg.waiting) { reg.waiting.postMessage('SKIP_WAITING'); return true; }
       } catch (e) {}
       return false;
     }
 
     async function syncNow(silent = false) {
       const btn = document.getElementById('syncBtn');
-
       if (!syncMeta.url) {
-        const hasSwUpdate = await checkSwUpdate();
-        if (hasSwUpdate) {
-          showToast('🚀 Nueva versión de la app encontrada, recargando...');
-          setTimeout(() => location.reload(), 900);
-          return;
-        }
-        if (!silent) {
-          switchTab('config');
-          showToast('Pegá tu Link de Sincronización en Ajustes para conectar Android y iPad.');
-        }
+        if (await checkSwUpdate()) { showToast('🚀 Nueva versión encontrada, recargando...'); setTimeout(() => location.reload(), 900); return; }
+        if (!silent) { switchTab('config'); showToast('Pegá tu Link de Sincronización en Ajustes.'); }
         return;
       }
-
-      if (!navigator.onLine) {
-        if (!silent) showToast('📵 Sin internet. Tus cambios quedan guardados en este equipo.');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = '⏳ Actualizando...';
-
+      if (!navigator.onLine) { if (!silent) showToast('📵 Sin internet. Guardado localmente.'); return; }
+      btn.disabled = true; btn.textContent = '⏳ Actualizando...';
       try {
-        const cloud = await cloudFetchGet();
-        const cloudTime = Number(cloud.updatedAt || 0);
-        const hasCloudData = cloud && cloud.data && Array.isArray(cloud.data.students);
-
+        const cloud = await cloudFetchGet(), cloudTime = Number(cloud.updatedAt || 0), hasCloudData = cloud && cloud.data && Array.isArray(cloud.data.students);
         if (syncMeta.dirty) {
           if (hasCloudData && cloudTime > syncMeta.lastSyncedAt) {
-            const takeCloud = confirm(
-              'Hay cambios nuevos en la nube (del otro dispositivo) Y también cambios sin subir aquí.\n\n' +
-              '• Tocá ACEPTAR para descargar los datos de la nube.\n' +
-              '• Tocá CANCELAR para subir los datos de este dispositivo.'
-            );
-            if (takeCloud) {
-              applyCloudState(cloud.data, cloudTime);
-              showToast('✅ Datos actualizados desde la nube.');
-            } else {
-              await pushLocalToCloud();
-              showToast('✅ Datos de este equipo subidos a la nube.');
-            }
-          } else {
-            await pushLocalToCloud();
-            if (!silent) showToast('✅ Cambios subidos a la nube.');
-          }
+            if (confirm('Hay cambios en la nube y cambios sin subir aquí.\n\n• ACEPTAR: descargar de la nube.\n• CANCELAR: subir los de este equipo.')) {
+              applyCloudState(cloud.data, cloudTime); showToast('✅ Datos actualizados desde la nube.');
+            } else { await pushLocalToCloud(); showToast('✅ Datos subidos a la nube.'); }
+          } else { await pushLocalToCloud(); if (!silent) showToast('✅ Cambios subidos a la nube.'); }
         } else {
-          if (hasCloudData && cloudTime > (state.updatedAt || 0)) {
-            applyCloudState(cloud.data, cloudTime);
-            showToast('✅ ¡Actualizado con los últimos datos!');
-          } else if (!hasCloudData && state.students.length > 0) {
-            await pushLocalToCloud();
-            showToast('✅ Datos iniciales subidos a la nube.');
-          } else {
-            syncMeta.lastSyncedAt = Date.now();
-            saveSyncMeta();
-            if (!silent) showToast('✅ Ya tenés los últimos datos al día.');
-          }
+          if (hasCloudData && cloudTime > (state.updatedAt || 0)) { applyCloudState(cloud.data, cloudTime); showToast('✅ ¡Actualizado con los últimos datos!'); }
+          else if (!hasCloudData && state.students.length > 0) { await pushLocalToCloud(); showToast('✅ Datos iniciales subidos.'); }
+          else { syncMeta.lastSyncedAt = Date.now(); saveSyncMeta(); if (!silent) showToast('✅ Ya tenés los últimos datos.'); }
         }
-
-        const hasSwUpdate = await checkSwUpdate();
-        if (hasSwUpdate) {
-          showToast('🚀 Nueva versión de la app lista, recargando...');
-          setTimeout(() => location.reload(), 1000);
-        }
+        if (await checkSwUpdate()) { showToast('🚀 Nueva versión lista, recargando...'); setTimeout(() => location.reload(), 1000); }
       } catch (err) {
-        console.error(err);
         if (!silent) alert('❌ No se pudo sincronizar: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        updateSyncUI();
-      }
+      } finally { btn.disabled = false; updateSyncUI(); }
     }
 
     function applyCloudState(cloudData, cloudTime) {
-      state = {
-        updatedAt: cloudTime || Date.now(),
-        config: { ...state.config, ...(cloudData.config || {}) },
-        students: Array.isArray(cloudData.students) ? cloudData.students : [],
-        payments: cloudData.payments || {}
-      };
-      if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) {
-        state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
-      }
+      state = { updatedAt: cloudTime || Date.now(), config: { ...state.config, ...(cloudData.config || {}) }, students: Array.isArray(cloudData.students) ? cloudData.students : [], payments: cloudData.payments || {} };
+      if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      syncMeta.lastSyncedAt = cloudTime || Date.now();
-      syncMeta.dirty = false;
-      saveSyncMeta();
-      applyBranding();
-      renderAll();
+      syncMeta.lastSyncedAt = cloudTime || Date.now(); syncMeta.dirty = false; saveSyncMeta();
+      applyBranding(); renderAll();
     }
 
     async function pushLocalToCloud() {
       if (!state.updatedAt) state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       await cloudFetchPost(state);
-      syncMeta.lastSyncedAt = state.updatedAt;
-      syncMeta.dirty = false;
-      saveSyncMeta();
+      syncMeta.lastSyncedAt = state.updatedAt; syncMeta.dirty = false; saveSyncMeta();
     }
 
     async function autoPushIfConfigured() {
       if (!syncMeta.url || !navigator.onLine) return;
-      try {
-        await pushLocalToCloud();
-        showToast('☁️ Guardado y sincronizado en la nube');
-      } catch (e) {
-        updateSyncUI();
-      }
+      try { await pushLocalToCloud(); showToast('☁️ Guardado y sincronizado en la nube'); } catch (e) { updateSyncUI(); }
     }
 
     async function saveSyncConfig() {
       syncMeta.url = document.getElementById('cfgSyncUrl').value.trim();
       syncMeta.pin = document.getElementById('cfgSyncPin').value.trim();
       saveSyncMeta();
-      if (!syncMeta.url) {
-        showToast('Sincronización en la nube desactivada.');
-        return;
-      }
+      if (!syncMeta.url) { showToast('Sincronización desactivada.'); return; }
       await syncNow(false);
     }
 
     async function forcePushCloud() {
       syncMeta.url = document.getElementById('cfgSyncUrl').value.trim();
       syncMeta.pin = document.getElementById('cfgSyncPin').value.trim();
-      if (!syncMeta.url) {
-        alert('Pegá primero el Link de Sincronización.');
-        return;
-      }
-      if (!confirm('¿Subir todos los datos actuales de este dispositivo a la nube (reemplazando lo que haya en la nube)?')) return;
-      try {
-        state.updatedAt = Date.now();
-        await pushLocalToCloud();
-        showToast('☁️ Todos los datos subidos a la nube.');
-      } catch (e) {
-        alert('❌ Error al subir: ' + e.message);
-      }
+      if (!syncMeta.url) return alert('Pegá primero el Link de Sincronización.');
+      if (!confirm('¿Subir todos los datos actuales de este dispositivo a la nube?')) return;
+      try { state.updatedAt = Date.now(); await pushLocalToCloud(); showToast('☁️ Datos subidos a la nube.'); } catch (e) { alert('❌ Error: ' + e.message); }
     }
 
     function loadState() {
@@ -1398,232 +654,93 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
           const parsed = JSON.parse(raw);
           state.updatedAt = parsed.updatedAt || 0;
           state.config = { ...state.config, ...(parsed.config || {}) };
-          if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) {
-            state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
-          }
+          if (!Array.isArray(state.config.groups) || state.config.groups.length < 2) state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
           state.students = Array.isArray(parsed.students) ? parsed.students : [];
           state.payments = parsed.payments || {};
         }
-      } catch (e) {
-        console.error('Error cargando datos:', e);
-      }
+      } catch (e) {}
     }
 
     function saveState() {
       state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (syncMeta.url) {
-        syncMeta.dirty = true;
-        saveSyncMeta();
-        autoPushIfConfigured();
-      }
+      if (syncMeta.url) { syncMeta.dirty = true; saveSyncMeta(); autoPushIfConfigured(); }
     }
 
     function initApp() {
-      loadSyncMeta();
-      loadState();
-      populatePeriodSelectors();
-      applyBranding();
-      updateSyncUI();
-      renderAll();
-      checkIosInstallBanner();
-      if (syncMeta.url && navigator.onLine) {
-        setTimeout(() => syncNow(true), 400);
-      }
+      loadSyncMeta(); loadState(); populatePeriodSelectors(); applyBranding(); updateSyncUI(); renderAll(); checkIosInstallBanner();
+      if (syncMeta.url && navigator.onLine) setTimeout(() => syncNow(true), 400);
     }
 
     function populatePeriodSelectors() {
-      const now = new Date();
-      const curMonth = now.getMonth() + 1;
-      const curYear = now.getFullYear();
-
+      const now = new Date(), curMonth = now.getMonth() + 1, curYear = now.getFullYear();
       const mSel = document.getElementById('payMonthSelect');
       mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
       mSel.value = String(curMonth);
-
       const ySel = document.getElementById('payYearSelect');
-      let yearsHtml = '';
-      for (let y = curYear - 2; y <= curYear + 2; y++) {
-        yearsHtml += `<option value="${y}">${y}</option>`;
-      }
-      ySel.innerHTML = yearsHtml;
-      ySel.value = String(curYear);
+      let yh = ''; for (let y = curYear - 2; y <= curYear + 2; y++) yh += `<option value="${y}">${y}</option>`;
+      ySel.innerHTML = yh; ySel.value = String(curYear);
     }
 
     function populateGroupSelects() {
-      const g1 = state.config.groups[0] || 'Grupo 1';
-      const g2 = state.config.groups[1] || 'Grupo 2';
-
-      const filterIds = ['dashPendingGroupFilter', 'studentGroupFilter', 'payGroupFilter', 'repGroupFilter'];
-      filterIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
+      const g1 = state.config.groups[0] || 'Grupo 1', g2 = state.config.groups[1] || 'Grupo 2';
+      ['dashPendingGroupFilter', 'studentGroupFilter', 'payGroupFilter', 'repGroupFilter'].forEach(id => {
+        const el = document.getElementById(id); if (!el) return;
         const prev = el.value || 'all';
-        el.innerHTML = `
-          <option value="all">Todos los grupos</option>
-          <option value="1">${escapeHtml(g1)}</option>
-          <option value="2">${escapeHtml(g2)}</option>
-          <option value="none">Sin asignar</option>
-        `;
+        el.innerHTML = `<option value="all">Todos los grupos</option><option value="1">${escapeHtml(g1)}</option><option value="2">${escapeHtml(g2)}</option><option value="none">Sin asignar</option>`;
         el.value = ['all', '1', '2', 'none'].includes(prev) ? prev : 'all';
       });
-
       const stGroup = document.getElementById('stGroup');
       if (stGroup) {
         const prev = stGroup.value || '1';
-        stGroup.innerHTML = `
-          <option value="1">${escapeHtml(g1)}</option>
-          <option value="2">${escapeHtml(g2)}</option>
-        `;
+        stGroup.innerHTML = `<option value="1">${escapeHtml(g1)}</option><option value="2">${escapeHtml(g2)}</option>`;
         stGroup.value = (prev === '1' || prev === '2') ? prev : '1';
       }
     }
 
     function applyBranding() {
-      const logo = state.config.logoDataUrl || DEFAULT_LOGO_SVG;
-      const name = state.config.schoolName || 'Quiero Fútbol';
-
-      document.getElementById('headerLogo').src = logo;
-      document.getElementById('configLogoPreview').src = logo;
-      document.getElementById('printLogo').src = logo;
-
-      document.getElementById('headerSchoolName').textContent = name;
-      document.getElementById('printSchoolName').textContent = name;
-      document.title = `${name} - Control de Escuelita`;
-
-      document.getElementById('cfgSchoolName').value = name;
-      document.getElementById('cfgDefaultFee').value = state.config.defaultFee ?? 1500;
+      const logo = state.config.logoDataUrl || DEFAULT_LOGO_SVG, name = state.config.schoolName || 'Quiero Fútbol';
+      document.getElementById('headerLogo').src = logo; document.getElementById('configLogoPreview').src = logo; document.getElementById('printLogo').src = logo;
+      document.getElementById('headerSchoolName').textContent = name; document.getElementById('printSchoolName').textContent = name; document.title = `${name} - Control de Escuelita`;
+      document.getElementById('cfgSchoolName').value = name; document.getElementById('cfgDefaultFee').value = state.config.defaultFee ?? 1500;
       document.getElementById('cfgGroup1').value = state.config.groups[0] || 'Grupo 1 (Menores)';
       document.getElementById('cfgGroup2').value = state.config.groups[1] || 'Grupo 2 (Mayores)';
-
       populateGroupSelects();
     }
 
-    function renderAll() {
-      renderDashboard();
-      renderStudents();
-      renderPayments();
-      renderReport();
+    function renderAll() { renderDashboard(); renderStudents(); renderPayments(); renderReport(); }
+    function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function getGroupLabel(v) { return v === '1' ? (state.config.groups[0] || 'Grupo 1') : (v === '2' ? (state.config.groups[1] || 'Grupo 2') : 'Sin asignar'); }
+    function getGroupBadgeHtml(v) { const l = escapeHtml(getGroupLabel(v)); return `<span class="badge ${v==='1'?'badge-blue':(v==='2'?'badge-orange':'badge-gray')}">${l}</span>`; }
+    function normalizeMethod(m) { return m === 'italia' ? 'itau' : (m || ''); }
+    function getMethodLabel(m) { const x = normalizeMethod(m); return x === 'brou' ? 'Brou' : (x === 'itau' ? 'Itaú' : (x === 'efectivo' ? 'Efectivo' : '-')); }
+    function getMethodBadgeHtml(m) { const x = normalizeMethod(m); return x === 'brou' ? '<span class="badge badge-blue">Brou</span>' : (x === 'itau' ? '<span class="badge badge-orange">Itaú</span>' : (x === 'efectivo' ? '<span class="badge badge-green">Efectivo</span>' : '<span class="badge badge-gray">Sin indicar</span>')); }
+    function matchesGroupFilter(s, f) { return f === 'all' ? true : (f === 'none' ? (s.group !== '1' && s.group !== '2') : s.group === f); }
+    function parseLocalDate(str) { if (!str) return null; const p = str.split('-').map(Number); return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]) : null; }
+    function formatDateAR(str) { if (!str) return '-'; const p = str.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : str; }
+    function getTodayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function calcAge(dob) { const b = parseLocalDate(dob); if (!b) return null; const t = new Date(); let a = t.getFullYear() - b.getFullYear(); const m = t.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && t.getDate() < b.getDate())) a--; return a; }
+    function getMedicalStatus(expStr) {
+      if (!expStr) return { code: 'none', label: 'Sin cargar', badge: 'badge-gray', days: null };
+      const exp = parseLocalDate(expStr), now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.round((exp - today) / 86400000);
+      if (diff < 0) return { code: 'expired', label: `Vencida (${Math.abs(diff)}d)`, badge: 'badge-red', days: diff };
+      if (diff <= 30) return { code: 'expiring', label: diff === 0 ? 'Vence hoy' : `Vence en ${diff}d`, badge: 'badge-amber', days: diff };
+      return { code: 'valid', label: 'Vigente', badge: 'badge-green', days: diff };
     }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getGroupLabel(groupVal) {
-      if (groupVal === '1') return state.config.groups[0] || 'Grupo 1';
-      if (groupVal === '2') return state.config.groups[1] || 'Grupo 2';
-      return 'Sin asignar';
-    }
-
-    function getGroupBadgeHtml(groupVal) {
-      const label = escapeHtml(getGroupLabel(groupVal));
-      if (groupVal === '1') return `<span class="badge badge-blue">${label}</span>`;
-      if (groupVal === '2') return `<span class="badge badge-orange">${label}</span>`;
-      return `<span class="badge badge-gray">${label}</span>`;
-    }
-
-    function normalizeMethod(method) {
-      if (method === 'italia') return 'itau';
-      return method || '';
-    }
-
-    function getMethodLabel(method) {
-      const m = normalizeMethod(method);
-      if (m === 'brou') return 'Brou';
-      if (m === 'itau') return 'Itaú';
-      if (m === 'efectivo') return 'Efectivo';
-      return '-';
-    }
-
-    function getMethodBadgeHtml(method) {
-      const m = normalizeMethod(method);
-      if (m === 'brou') return `<span class="badge badge-blue">Brou</span>`;
-      if (m === 'itau') return `<span class="badge badge-orange">Itaú</span>`;
-      if (m === 'efectivo') return `<span class="badge badge-green">Efectivo</span>`;
-      return `<span class="badge badge-gray">Sin indicar</span>`;
-    }
-
-    function matchesGroupFilter(student, filterVal) {
-      if (filterVal === 'all') return true;
-      if (filterVal === 'none') return student.group !== '1' && student.group !== '2';
-      return student.group === filterVal;
-    }
-
-    function parseLocalDate(str) {
-      if (!str) return null;
-      const parts = str.split('-').map(Number);
-      if (parts.length !== 3) return null;
-      return new Date(parts[0], parts[1] - 1, parts[2]);
-    }
-
-    function formatDateAR(str) {
-      if (!str) return '-';
-      const parts = str.split('-');
-      if (parts.length !== 3) return str;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function getTodayISO() {
-      const d = new Date();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${d.getFullYear()}-${m}-${day}`;
-    }
-
-    function calcAge(dobStr) {
-      const birth = parseLocalDate(dobStr);
-      if (!birth) return null;
-      const today = new Date();
-      let age = today.getFullYear() - birth.getFullYear();
-      const m = today.getMonth() - birth.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-      return age;
-    }
-
-    function getMedicalStatus(expiryStr) {
-      if (!expiryStr) return { code: 'none', label: 'Sin cargar', badge: 'badge-gray', days: null };
-      const exp = parseLocalDate(expiryStr);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = Math.round((exp - today) / (1000 * 60 * 60 * 24));
-
-      if (diffDays < 0) return { code: 'expired', label: `Vencida (${Math.abs(diffDays)}d)`, badge: 'badge-red', days: diffDays };
-      if (diffDays <= 30) return { code: 'expiring', label: diffDays === 0 ? 'Vence hoy' : `Vence en ${diffDays}d`, badge: 'badge-amber', days: diffDays };
-      return { code: 'valid', label: 'Vigente', badge: 'badge-green', days: diffDays };
-    }
-
-    function formatMoney(n) {
-      return '$' + Number(n || 0).toLocaleString('es-UY');
-    }
-
-    function paymentKey(studentId, year, month) {
-      return `${studentId}_${year}_${month}`;
-    }
-
-    function getMonthFeeStatus(student, year, month) {
-      const pay = state.payments[paymentKey(student.id, year, month)];
-      if (pay) {
-        if (pay.scholarship) return { status: 'scholarship', pay, fixed: !!student.scholarship };
-        return { status: 'paid', pay, fixed: false };
-      }
-      if (student.scholarship) {
-        return { status: 'scholarship', pay: null, fixed: true };
-      }
-      return { status: 'pending', pay: null, fixed: false };
+    function formatMoney(n) { return '$' + Number(n || 0).toLocaleString('es-UY'); }
+    function paymentKey(id, y, m) { return `${id}_${y}_${m}`; }
+    function getMonthFeeStatus(s, y, m) {
+      const p = state.payments[paymentKey(s.id, y, m)];
+      if (p) return p.scholarship ? { status: 'scholarship', pay: p, fixed: !!s.scholarship } : { status: 'paid', pay: p, fixed: false };
+      return s.scholarship ? { status: 'scholarship', pay: null, fixed: true } : { status: 'pending', pay: null, fixed: false };
     }
 
     function switchTab(tabId) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(`tab-${tabId}`).classList.add('active');
-      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
-      if (btn) btn.classList.add('active');
-
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`); if (btn) btn.classList.add('active');
       if (tabId === 'dashboard') renderDashboard();
       if (tabId === 'reports') renderReport();
     }
@@ -1635,225 +752,67 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       document.getElementById('payStatusFilter').value = 'pending';
       document.getElementById('payMethodFilter').value = 'all';
       document.getElementById('payGroupFilter').value = document.getElementById('dashPendingGroupFilter').value || 'all';
-      setPaymentView('monthly');
-      switchTab('payments');
+      setPaymentView('monthly'); switchTab('payments');
     }
 
     function renderDashboard() {
-      const activeStudents = state.students.filter(s => s.active !== false);
-      const now = new Date();
-      const curY = now.getFullYear();
-      const curM = now.getMonth() + 1;
-
-      let paidCount = 0;
-      let scholCount = 0;
-      let collected = 0;
-      let sumBrou = 0;
-      let sumItau = 0;
-      let sumEfectivo = 0;
-      let g1Count = 0;
-      let g2Count = 0;
-      const medAlerts = [];
-      const pendingStudents = [];
-
-      activeStudents.forEach(s => {
-        if (s.group === '1') g1Count++;
-        if (s.group === '2') g2Count++;
-
+      const active = state.students.filter(s => s.active !== false), now = new Date(), curY = now.getFullYear(), curM = now.getMonth() + 1;
+      let paid = 0, schol = 0, coll = 0, sBrou = 0, sItau = 0, sEfec = 0, g1 = 0, g2 = 0;
+      const medAlerts = [], pending = [];
+      active.forEach(s => {
+        if (s.group === '1') g1++; if (s.group === '2') g2++;
         const fee = getMonthFeeStatus(s, curY, curM);
         if (fee.status === 'paid') {
-          paidCount++;
-          const amt = Number(fee.pay.amount || 0);
-          collected += amt;
+          paid++; const amt = Number(fee.pay.amount || 0); coll += amt;
           const m = normalizeMethod(fee.pay.method);
-          if (m === 'brou') sumBrou += amt;
-          else if (m === 'itau') sumItau += amt;
-          else if (m === 'efectivo') sumEfectivo += amt;
-        } else if (fee.status === 'scholarship') {
-          scholCount++;
-        } else {
-          pendingStudents.push(s);
-        }
-
+          if (m === 'brou') sBrou += amt; else if (m === 'itau') sItau += amt; else if (m === 'efectivo') sEfec += amt;
+        } else if (fee.status === 'scholarship') schol++; else pending.push(s);
         const ms = getMedicalStatus(s.medicalExpiry);
-        if (ms.code === 'expired' || ms.code === 'expiring' || ms.code === 'none') {
-          medAlerts.push({ student: s, status: ms });
-        }
+        if (ms.code !== 'valid') medAlerts.push({ student: s, status: ms });
       });
-
-      const pendingTotalCount = pendingStudents.length;
-      const payingTotal = activeStudents.length - scholCount;
-
       document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi">
-          <div class="kpi-label">Niños Activos</div>
-          <div class="kpi-value">${activeStudents.length}</div>
-          <div class="kpi-sub">G1: ${g1Count} • G2: ${g2Count} • Becados: ${scholCount}</div>
-        </div>
-        <div class="kpi green">
-          <div class="kpi-label">Recaudado (${MONTHS[curM - 1]})</div>
-          <div class="kpi-value">${formatMoney(collected)}</div>
-          <div class="kpi-sub">${paidCount}/${payingTotal} cuotas • Brou ${formatMoney(sumBrou)} | Itaú ${formatMoney(sumItau)} | Efec ${formatMoney(sumEfectivo)}</div>
-        </div>
-        <div class="kpi red">
-          <div class="kpi-label">Pendientes (${MONTHS[curM - 1]})</div>
-          <div class="kpi-value">${pendingTotalCount}</div>
-          <div class="kpi-sub">${pendingTotalCount === 0 ? '¡Todos al día!' : 'Niños sin pago registrado'}</div>
-        </div>
-        <div class="kpi orange">
-          <div class="kpi-label">Aptitud Física</div>
-          <div class="kpi-value">${medAlerts.filter(a => a.status.code !== 'none').length}</div>
-          <div class="kpi-sub">Vencidas o por vencer (≤30d)</div>
-        </div>
-      `;
+        <div class="kpi"><div class="kpi-label">Niños Activos</div><div class="kpi-value">${active.length}</div><div class="kpi-sub">G1: ${g1} • G2: ${g2} • Becados: ${schol}</div></div>
+        <div class="kpi green"><div class="kpi-label">Recaudado (${MONTHS[curM-1]})</div><div class="kpi-value">${formatMoney(coll)}</div><div class="kpi-sub">${paid}/${active.length - schol} cuotas • Brou ${formatMoney(sBrou)} | Itaú ${formatMoney(sItau)} | Efec ${formatMoney(sEfec)}</div></div>
+        <div class="kpi red"><div class="kpi-label">Pendientes (${MONTHS[curM-1]})</div><div class="kpi-value">${pending.length}</div><div class="kpi-sub">${pending.length === 0 ? '¡Todos al día!' : 'Niños sin pago registrado'}</div></div>
+        <div class="kpi orange"><div class="kpi-label">Aptitud Física</div><div class="kpi-value">${medAlerts.filter(a => a.status.code !== 'none').length}</div><div class="kpi-sub">Vencidas o por vencer (≤30d)</div></div>`;
 
-      document.getElementById('dashPendingTitle').textContent = `⏳ Pendientes de Pago — ${MONTHS[curM - 1]} ${curY}`;
-      const dashGroupFilter = document.getElementById('dashPendingGroupFilter').value || 'all';
-      const filteredPending = pendingStudents
-        .filter(s => matchesGroupFilter(s, dashGroupFilter))
-        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'es'));
+      document.getElementById('dashPendingTitle').textContent = `⏳ Pendientes de Pago — ${MONTHS[curM-1]} ${curY}`;
+      const dg = document.getElementById('dashPendingGroupFilter').value || 'all';
+      const fPend = pending.filter(s => matchesGroupFilter(s, dg)).sort((a,b) => (a.fullName||'').localeCompare(b.fullName||'','es'));
+      const pCont = document.getElementById('pendingPaymentsContainer');
+      if (active.length === 0) pCont.innerHTML = `<div class="empty-state">Todavía no cargaste niños.</div>`;
+      else if (fPend.length === 0) pCont.innerHTML = `<div class="empty-state" style="color:var(--green);font-weight:600;">✅ No hay niños pendientes de pago en este filtro para ${MONTHS[curM-1]}.</div>`;
+      else pCont.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Contacto</th><th>Acción</th></tr></thead><tbody>${fPend.map(s => `<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td><small style="color:var(--muted);">${escapeHtml(s.guardian||'')} ${s.phone?'• '+escapeHtml(s.phone):''}</small></td><td><button class="btn btn-primary btn-sm" onclick="openPaymentModal('${s.id}',${curY},${curM})">💵 Cobrar</button></td></tr>`).join('')}</tbody></table></div>`;
 
-      const pendingCont = document.getElementById('pendingPaymentsContainer');
-      if (activeStudents.length === 0) {
-        pendingCont.innerHTML = `<div class="empty-state">Todavía no cargaste niños.</div>`;
-      } else if (filteredPending.length === 0) {
-        pendingCont.innerHTML = `<div class="empty-state" style="color:var(--green); font-weight:600;">✅ No hay niños pendientes de pago en este filtro para ${MONTHS[curM - 1]}.</div>`;
-      } else {
-        pendingCont.innerHTML = `
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Niño</th>
-                  <th>Grupo</th>
-                  <th>Contacto</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${filteredPending.map(s => `
-                  <tr>
-                    <td><strong>${escapeHtml(s.fullName)}</strong></td>
-                    <td>${getGroupBadgeHtml(s.group)}</td>
-                    <td><small style="color:var(--muted);">${escapeHtml(s.guardian || '')} ${s.phone ? '• ' + escapeHtml(s.phone) : ''}</small></td>
-                    <td><button class="btn btn-primary btn-sm" onclick="openPaymentModal('${s.id}', ${curY}, ${curM})">💵 Cobrar</button></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
-
-      const container = document.getElementById('medicalAlertsContainer');
-      if (activeStudents.length === 0) {
-        container.innerHTML = `<div class="empty-state">Tocá <strong>"+ Agregar Niño"</strong> para empezar a cargar alumnos.</div>`;
-        return;
-      }
-
-      if (medAlerts.length === 0) {
-        container.innerHTML = `<div class="empty-state" style="color:var(--green); font-weight:600;">✅ Todos los niños activos tienen su aptitud física vigente.</div>`;
-        return;
-      }
-
-      medAlerts.sort((a, b) => (a.status.days ?? 9999) - (b.status.days ?? 9999));
-
-      container.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Niño</th>
-                <th>Grupo</th>
-                <th>Edad</th>
-                <th>Vencimiento</th>
-                <th>Estado</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${medAlerts.map(({ student, status }) => `
-                <tr>
-                  <td><strong>${escapeHtml(student.fullName)}</strong></td>
-                  <td>${getGroupBadgeHtml(student.group)}</td>
-                  <td>${calcAge(student.birthDate) ?? '-'} años</td>
-                  <td>${formatDateAR(student.medicalExpiry)}</td>
-                  <td><span class="badge ${status.badge}">${status.label}</span></td>
-                  <td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${student.id}')">Actualizar</button></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+      const mCont = document.getElementById('medicalAlertsContainer');
+      if (active.length === 0) { mCont.innerHTML = `<div class="empty-state">Tocá <strong>"+ Agregar Niño"</strong> para empezar.</div>`; return; }
+      if (medAlerts.length === 0) { mCont.innerHTML = `<div class="empty-state" style="color:var(--green);font-weight:600;">✅ Todos los niños activos tienen su aptitud física vigente.</div>`; return; }
+      medAlerts.sort((a,b) => (a.status.days ?? 9999) - (b.status.days ?? 9999));
+      mCont.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Edad</th><th>Vencimiento</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${medAlerts.map(({student: s, status: st}) => `<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${calcAge(s.birthDate)??'-'} años</td><td>${formatDateAR(s.medicalExpiry)}</td><td><span class="badge ${st.badge}">${st.label}</span></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">Actualizar</button></td></tr>`).join('')}</tbody></table></div>`;
     }
 
     function renderStudents() {
-      const q = document.getElementById('studentSearch').value.trim().toLowerCase();
-      const groupFilter = document.getElementById('studentGroupFilter').value || 'all';
-      const statusFilter = document.getElementById('studentStatusFilter').value;
-
-      const filtered = state.students
-        .filter(s => {
-          const isActive = s.active !== false;
-          if (statusFilter === 'active' && !isActive) return false;
-          if (statusFilter === 'inactive' && isActive) return false;
-          if (statusFilter === 'scholarship' && (!isActive || !s.scholarship)) return false;
-          if (!matchesGroupFilter(s, groupFilter)) return false;
-          if (!q) return true;
-          return (
-            (s.fullName || '').toLowerCase().includes(q) ||
-            (s.guardian || '').toLowerCase().includes(q)
-          );
-        })
-        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'es'));
-
+      const q = document.getElementById('studentSearch').value.trim().toLowerCase(), gf = document.getElementById('studentGroupFilter').value || 'all', sf = document.getElementById('studentStatusFilter').value;
+      const list = state.students.filter(s => {
+        const act = s.active !== false;
+        if (sf === 'active' && !act) return false;
+        if (sf === 'inactive' && act) return false;
+        if (sf === 'scholarship' && (!act || !s.scholarship)) return false;
+        if (!matchesGroupFilter(s, gf)) return false;
+        return !q || (s.fullName||'').toLowerCase().includes(q) || (s.guardian||'').toLowerCase().includes(q);
+      }).sort((a,b) => (a.fullName||'').localeCompare(b.fullName||'','es'));
       const tbody = document.getElementById('studentsTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No hay niños para mostrar con ese filtro.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(s => {
-        const age = calcAge(s.birthDate);
-        const ms = getMedicalStatus(s.medicalExpiry);
-        return `
-          <tr>
-            <td>
-              <strong>${escapeHtml(s.fullName)}</strong>
-              ${s.scholarship ? '<span class="badge badge-purple" style="margin-left:6px;">🎓 Becado</span>' : ''}
-              ${s.active === false ? '<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>' : ''}
-              ${s.notes ? `<div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(s.notes)}</div>` : ''}
-            </td>
-            <td>${getGroupBadgeHtml(s.group)}</td>
-            <td><strong>${age !== null ? age + ' años' : '-'}</strong></td>
-            <td>${formatDateAR(s.birthDate)}</td>
-            <td>
-              <div>${formatDateAR(s.medicalExpiry)}</div>
-              <span class="badge ${ms.badge}">${ms.label}</span>
-            </td>
-            <td>
-              <small style="color:var(--muted);">${escapeHtml(s.guardian || '-')}${s.phone ? '<br>' + escapeHtml(s.phone) : ''}</small>
-            </td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️ Editar</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button>
-              </div>
-            </td>
-          </tr>
-        `;
+      if (list.length === 0) { tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No hay niños para mostrar con ese filtro.</td></tr>`; return; }
+      tbody.innerHTML = list.map(s => {
+        const age = calcAge(s.birthDate), ms = getMedicalStatus(s.medicalExpiry);
+        return `<tr><td><strong>${escapeHtml(s.fullName)}</strong>${s.scholarship?'<span class="badge badge-purple" style="margin-left:6px;">🎓 Becado</span>':''}${s.active===false?'<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>':''}${s.notes?`<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(s.notes)}</div>`:''}</td><td>${getGroupBadgeHtml(s.group)}</td><td><strong>${age!==null?age+' años':'-'}</strong></td><td>${formatDateAR(s.birthDate)}</td><td><div>${formatDateAR(s.medicalExpiry)}</div><span class="badge ${ms.badge}">${ms.label}</span></td><td><small style="color:var(--muted);">${escapeHtml(s.guardian||'-')}${s.phone?'<br>'+escapeHtml(s.phone):''}</small></td><td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️ Editar</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></td></tr>`;
       }).join('');
     }
 
     function openStudentModal(id = null) {
-      document.getElementById('studentForm').reset();
-      document.getElementById('stId').value = id || '';
-      document.getElementById('stAgePreview').textContent = '';
-
+      document.getElementById('studentForm').reset(); document.getElementById('stId').value = id || ''; document.getElementById('stAgePreview').textContent = '';
       if (id) {
-        const s = state.students.find(x => x.id === id);
-        if (!s) return;
+        const s = state.students.find(x => x.id === id); if (!s) return;
         document.getElementById('studentModalTitle').textContent = 'Editar Niño';
         document.getElementById('stName').value = s.fullName || '';
         document.getElementById('stGroup').value = (s.group === '1' || s.group === '2') ? s.group : '1';
@@ -1867,374 +826,141 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
         updateModalAgePreview();
       } else {
         document.getElementById('studentModalTitle').textContent = 'Nuevo Niño';
-        document.getElementById('stGroup').value = '1';
-        document.getElementById('stActive').value = 'true';
-        document.getElementById('stScholarship').checked = false;
+        document.getElementById('stGroup').value = '1'; document.getElementById('stActive').value = 'true'; document.getElementById('stScholarship').checked = false;
       }
-
       document.getElementById('studentModal').classList.add('open');
     }
 
-    function updateModalAgePreview() {
-      const dob = document.getElementById('stDob').value;
-      const age = calcAge(dob);
-      document.getElementById('stAgePreview').textContent = age !== null ? `Edad actual: ${age} años` : '';
-    }
+    function updateModalAgePreview() { const a = calcAge(document.getElementById('stDob').value); document.getElementById('stAgePreview').textContent = a !== null ? `Edad actual: ${a} años` : ''; }
 
     function saveStudent(e) {
       e.preventDefault();
       const id = document.getElementById('stId').value;
       const data = {
         id: id || 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        fullName: document.getElementById('stName').value.trim(),
-        group: document.getElementById('stGroup').value,
-        birthDate: document.getElementById('stDob').value,
-        medicalExpiry: document.getElementById('stMed').value,
-        active: document.getElementById('stActive').value === 'true',
-        scholarship: document.getElementById('stScholarship').checked,
-        guardian: document.getElementById('stGuardian').value.trim(),
-        phone: document.getElementById('stPhone').value.trim(),
-        notes: document.getElementById('stNotes').value.trim()
+        fullName: document.getElementById('stName').value.trim(), group: document.getElementById('stGroup').value,
+        birthDate: document.getElementById('stDob').value, medicalExpiry: document.getElementById('stMed').value,
+        active: document.getElementById('stActive').value === 'true', scholarship: document.getElementById('stScholarship').checked,
+        guardian: document.getElementById('stGuardian').value.trim(), phone: document.getElementById('stPhone').value.trim(), notes: document.getElementById('stNotes').value.trim()
       };
-
-      if (id) {
-        const idx = state.students.findIndex(x => x.id === id);
-        if (idx >= 0) state.students[idx] = data;
-      } else {
-        state.students.push(data);
-      }
-
-      saveState();
-      closeModal('studentModal');
-      renderAll();
+      if (id) { const idx = state.students.findIndex(x => x.id === id); if (idx >= 0) state.students[idx] = data; }
+      else state.students.push(data);
+      saveState(); closeModal('studentModal'); renderAll();
     }
 
     function deleteStudent(id) {
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
+      const s = state.students.find(x => x.id === id); if (!s) return;
       if (!confirm(`¿Seguro que querés eliminar a "${s.fullName}"? También se borrará su historial de pagos.`)) return;
-
       state.students = state.students.filter(x => x.id !== id);
-      Object.keys(state.payments).forEach(k => {
-        if (k.startsWith(id + '_')) delete state.payments[k];
-      });
-      saveState();
-      renderAll();
+      Object.keys(state.payments).forEach(k => { if (k.startsWith(id + '_')) delete state.payments[k]; });
+      saveState(); renderAll();
     }
 
     function setPaymentView(view) {
       paymentView = view;
       document.getElementById('btnViewMonthly').className = view === 'monthly' ? 'btn btn-sm btn-blue' : 'btn btn-sm btn-outline';
       document.getElementById('btnViewAnnual').className = view === 'annual' ? 'btn btn-sm btn-blue' : 'btn btn-sm btn-outline';
-      document.getElementById('payMonthWrap').style.display = view === 'monthly' ? 'flex' : 'none';
-      document.getElementById('payStatusWrap').style.display = view === 'monthly' ? 'flex' : 'none';
-      document.getElementById('payMethodWrap').style.display = view === 'monthly' ? 'flex' : 'none';
+      ['payMonthWrap', 'payStatusWrap', 'payMethodWrap'].forEach(id => document.getElementById(id).style.display = view === 'monthly' ? 'flex' : 'none');
       document.getElementById('payTotalBox').style.display = view === 'monthly' ? 'block' : 'none';
       document.getElementById('paySummaryBar').style.display = view === 'monthly' ? 'flex' : 'none';
       renderPayments();
     }
 
     function renderPayments() {
-      const year = Number(document.getElementById('payYearSelect').value);
-      const month = Number(document.getElementById('payMonthSelect').value);
-      const groupFilter = document.getElementById('payGroupFilter').value || 'all';
-      const statusFilter = document.getElementById('payStatusFilter').value || 'all';
-      const methodFilter = document.getElementById('payMethodFilter').value || 'all';
+      const year = Number(document.getElementById('payYearSelect').value), month = Number(document.getElementById('payMonthSelect').value);
+      const gf = document.getElementById('payGroupFilter').value || 'all', sf = document.getElementById('payStatusFilter').value || 'all', mf = document.getElementById('payMethodFilter').value || 'all';
       const q = document.getElementById('paySearch').value.trim().toLowerCase();
+      const base = state.students.filter(s => s.active !== false && matchesGroupFilter(s, gf) && (!q || (s.fullName||'').toLowerCase().includes(q))).sort((a,b) => (a.fullName||'').localeCompare(b.fullName||'','es'));
+      const cont = document.getElementById('paymentsContainer');
 
-      const baseStudents = state.students
-        .filter(s => s.active !== false)
-        .filter(s => matchesGroupFilter(s, groupFilter))
-        .filter(s => !q || (s.fullName || '').toLowerCase().includes(q))
-        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'es'));
-
-      const container = document.getElementById('paymentsContainer');
-
-      if (baseStudents.length === 0) {
-        document.getElementById('payMonthTotal').textContent = '$0';
-        document.getElementById('paySummaryBar').innerHTML = '';
-        container.innerHTML = `<div class="empty-state">No hay niños activos que coincidan con ese filtro.</div>`;
-        return;
-      }
+      if (base.length === 0) { document.getElementById('payMonthTotal').textContent = '$0'; document.getElementById('paySummaryBar').innerHTML = ''; cont.innerHTML = `<div class="empty-state">No hay niños activos con ese filtro.</div>`; return; }
 
       if (paymentView === 'monthly') {
-        let paidTotalCount = 0;
-        let scholTotalCount = 0;
-        let pendingTotalCount = 0;
-        let sumBrou = 0;
-        let sumItau = 0;
-        let sumEfectivo = 0;
-
-        baseStudents.forEach(s => {
+        let pCnt = 0, sCnt = 0, pendCnt = 0, sBrou = 0, sItau = 0, sEfec = 0;
+        base.forEach(s => {
           const fee = getMonthFeeStatus(s, year, month);
           if (fee.status === 'paid') {
-            paidTotalCount++;
-            const amt = Number(fee.pay.amount || 0);
-            const m = normalizeMethod(fee.pay.method);
-            if (m === 'brou') sumBrou += amt;
-            else if (m === 'itau') sumItau += amt;
-            else if (m === 'efectivo') sumEfectivo += amt;
-          } else if (fee.status === 'scholarship') {
-            scholTotalCount++;
-          } else {
-            pendingTotalCount++;
-          }
+            pCnt++; const amt = Number(fee.pay.amount || 0), m = normalizeMethod(fee.pay.method);
+            if (m === 'brou') sBrou += amt; else if (m === 'itau') sItau += amt; else if (m === 'efectivo') sEfec += amt;
+          } else if (fee.status === 'scholarship') sCnt++; else pendCnt++;
         });
-
-        const filteredList = baseStudents.filter(s => {
+        const list = base.filter(s => {
           const fee = getMonthFeeStatus(s, year, month);
-          if (statusFilter !== 'all' && fee.status !== statusFilter) return false;
-          if (methodFilter !== 'all') {
-            if (fee.status !== 'paid' || normalizeMethod(fee.pay.method) !== methodFilter) return false;
-          }
+          if (sf !== 'all' && fee.status !== sf) return false;
+          if (mf !== 'all' && (fee.status !== 'paid' || normalizeMethod(fee.pay.method) !== mf)) return false;
           return true;
         });
-
         let viewTotal = 0;
-        filteredList.forEach(s => {
-          const fee = getMonthFeeStatus(s, year, month);
-          if (fee.status === 'paid') viewTotal += Number(fee.pay.amount || 0);
-        });
-
+        list.forEach(s => { const fee = getMonthFeeStatus(s, year, month); if (fee.status === 'paid') viewTotal += Number(fee.pay.amount || 0); });
         document.getElementById('payMonthTotal').textContent = formatMoney(viewTotal);
         document.getElementById('paySummaryBar').innerHTML = `
-          <div class="summary-row">
-            <span>Total en grupo: <strong>${baseStudents.length}</strong></span>
-            <span class="badge badge-green">✅ Pagados: ${paidTotalCount}</span>
-            <span class="badge badge-purple">🎓 Becados: ${scholTotalCount}</span>
-            <span class="badge badge-red">⏳ Pendientes: ${pendingTotalCount}</span>
-          </div>
-          <div class="summary-row">
-            <span>Por cuenta:</span>
-            <span class="badge badge-blue">Brou: ${formatMoney(sumBrou)}</span>
-            <span class="badge badge-orange">Itaú: ${formatMoney(sumItau)}</span>
-            <span class="badge badge-green">Efectivo: ${formatMoney(sumEfectivo)}</span>
-          </div>
-        `;
-
-        if (filteredList.length === 0) {
-          container.innerHTML = `<div class="empty-state">No hay alumnos que coincidan con los filtros elegidos en este mes.</div>`;
-          return;
-        }
-
-        const rows = filteredList.map(s => {
+          <div class="summary-row"><span>Total en grupo: <strong>${base.length}</strong></span><span class="badge badge-green">✅ Pagados: ${pCnt}</span><span class="badge badge-purple">🎓 Becados: ${sCnt}</span><span class="badge badge-red">⏳ Pendientes: ${pendCnt}</span></div>
+          <div class="summary-row"><span>Por cuenta:</span><span class="badge badge-blue">Brou: ${formatMoney(sBrou)}</span><span class="badge badge-orange">Itaú: ${formatMoney(sItau)}</span><span class="badge badge-green">Efectivo: ${formatMoney(sEfec)}</span></div>`;
+        if (list.length === 0) { cont.innerHTML = `<div class="empty-state">No hay alumnos con esos filtros en este mes.</div>`; return; }
+        cont.innerHTML = `<table><thead><tr><th>Niño</th><th>Grupo</th><th>Estado (${MONTHS[month-1]})</th><th>Cuenta / Medio</th><th>Monto</th><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody>${list.map(s => {
           const fee = getMonthFeeStatus(s, year, month);
-          let statusBadge = '<span class="badge badge-red">Pendiente</span>';
-          let methodBadge = '-';
-          let amountTxt = '-';
-          let dateTxt = '-';
-          let noteTxt = '';
-          let btnCls = 'btn-primary';
-          let btnTxt = '💵 Cobrar';
-
-          if (fee.status === 'paid') {
-            statusBadge = '<span class="badge badge-green">Pagado</span>';
-            methodBadge = getMethodBadgeHtml(fee.pay.method);
-            amountTxt = formatMoney(fee.pay.amount);
-            dateTxt = formatDateAR(fee.pay.date);
-            noteTxt = fee.pay.note || '';
-            btnCls = 'btn-outline';
-            btnTxt = '✏️ Editar';
-          } else if (fee.status === 'scholarship') {
-            statusBadge = '<span class="badge badge-purple">🎓 Becado</span>';
-            methodBadge = '<span class="badge badge-gray">Exonerado</span>';
-            amountTxt = '$0';
-            dateTxt = fee.pay ? formatDateAR(fee.pay.date) : 'Beca fija';
-            noteTxt = fee.pay ? (fee.pay.note || 'Exonerado') : 'Beca fija mensual';
-            btnCls = 'btn-outline';
-            btnTxt = '✏️ Editar';
-          }
-
-          return `
-            <tr>
-              <td><strong>${escapeHtml(s.fullName)}</strong></td>
-              <td>${getGroupBadgeHtml(s.group)}</td>
-              <td>${statusBadge}</td>
-              <td>${methodBadge}</td>
-              <td><strong>${amountTxt}</strong></td>
-              <td>${dateTxt}</td>
-              <td><small style="color:var(--muted);">${escapeHtml(noteTxt)}</small></td>
-              <td>
-                <button class="btn btn-sm ${btnCls}" onclick="openPaymentModal('${s.id}', ${year}, ${month})">${btnTxt}</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        container.innerHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>Niño</th>
-                <th>Grupo</th>
-                <th>Estado (${MONTHS[month - 1]})</th>
-                <th>Cuenta / Medio</th>
-                <th>Monto</th>
-                <th>Fecha</th>
-                <th>Detalle</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
+          let sb = '<span class="badge badge-red">Pendiente</span>', mb = '-', amt = '-', dt = '-', nt = '', bc = 'btn-primary', bt = '💵 Cobrar';
+          if (fee.status === 'paid') { sb = '<span class="badge badge-green">Pagado</span>'; mb = getMethodBadgeHtml(fee.pay.method); amt = formatMoney(fee.pay.amount); dt = formatDateAR(fee.pay.date); nt = fee.pay.note||''; bc = 'btn-outline'; bt = '✏️ Editar'; }
+          else if (fee.status === 'scholarship') { sb = '<span class="badge badge-purple">🎓 Becado</span>'; mb = '<span class="badge badge-gray">Exonerado</span>'; amt = '$0'; dt = fee.pay ? formatDateAR(fee.pay.date) : 'Beca fija'; nt = fee.pay ? (fee.pay.note||'Exonerado') : 'Beca fija mensual'; bc = 'btn-outline'; bt = '✏️ Editar'; }
+          return `<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${sb}</td><td>${mb}</td><td><strong>${amt}</strong></td><td>${dt}</td><td><small style="color:var(--muted);">${escapeHtml(nt)}</small></td><td><button class="btn btn-sm ${bc}" onclick="openPaymentModal('${s.id}',${year},${month})">${bt}</button></td></tr>`;
+        }).join('')}</tbody></table>`;
       } else {
-        const shortMonths = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-        const rows = baseStudents.map(s => {
-          const cells = shortMonths.map((_, idx) => {
-            const m = idx + 1;
-            const fee = getMonthFeeStatus(s, year, m);
-            let cellHtml = `<div class="pay-pill pay-no">Pend.</div>`;
-            let title = 'Pendiente — Clic para cobrar o marcar beca';
-            if (fee.status === 'paid') {
-              const mCode = normalizeMethod(fee.pay.method);
-              const pillCls = mCode === 'brou' ? 'pay-brou' : (mCode === 'itau' ? 'pay-itau' : 'pay-yes');
-              const mShort = mCode === 'brou' ? 'Brou' : (mCode === 'itau' ? 'Itaú' : (mCode === 'efectivo' ? 'Efec' : ''));
-              cellHtml = `<div class="pay-pill ${pillCls}">${formatMoney(fee.pay.amount)}<br><span style="font-size:0.63rem;font-weight:600;">${formatDateAR(fee.pay.date).slice(0,5)}${mShort ? ' • ' + mShort : ''}</span></div>`;
-              title = `Pagado ${formatMoney(fee.pay.amount)} (${getMethodLabel(mCode)}) el ${formatDateAR(fee.pay.date)}`;
-            } else if (fee.status === 'scholarship') {
-              cellHtml = `<div class="pay-pill pay-becado">🎓 Bec.<br><span style="font-size:0.65rem;font-weight:500;">$0</span></div>`;
-              title = 'Niño becado (exonerado $0)';
-            }
-            return `<td class="month-cell" onclick="openPaymentModal('${s.id}', ${year}, ${m})" title="${title}">${cellHtml}</td>`;
-          }).join('');
-          return `
-            <tr>
-              <td style="white-space:nowrap;">
-                <strong>${escapeHtml(s.fullName)}</strong> ${s.scholarship ? '🎓' : ''}<br>
-                ${getGroupBadgeHtml(s.group)}
-              </td>
-              ${cells}
-            </tr>
-          `;
-        }).join('');
-
-        container.innerHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>Niño (${year})</th>
-                ${shortMonths.map(m => `<th style="text-align:center;">${m}</th>`).join('')}
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
+        const sm = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+        cont.innerHTML = `<table><thead><tr><th>Niño (${year})</th>${sm.map(m => `<th style="text-align:center;">${m}</th>`).join('')}</tr></thead><tbody>${base.map(s => `<tr><td style="white-space:nowrap;"><strong>${escapeHtml(s.fullName)}</strong> ${s.scholarship?'🎓':''}<br>${getGroupBadgeHtml(s.group)}</td>${sm.map((_, idx) => {
+          const m = idx + 1, fee = getMonthFeeStatus(s, year, m);
+          let ch = '<div class="pay-pill pay-no">Pend.</div>', ti = 'Pendiente';
+          if (fee.status === 'paid') {
+            const mc = normalizeMethod(fee.pay.method), pc = mc === 'brou' ? 'pay-brou' : (mc === 'itau' ? 'pay-itau' : 'pay-yes'), ms = mc === 'brou' ? 'Brou' : (mc === 'itau' ? 'Itaú' : (mc === 'efectivo' ? 'Efec' : ''));
+            ch = `<div class="pay-pill ${pc}">${formatMoney(fee.pay.amount)}<br><span style="font-size:0.63rem;font-weight:600;">${formatDateAR(fee.pay.date).slice(0,5)}${ms?' • '+ms:''}</span></div>`;
+            ti = `Pagado ${formatMoney(fee.pay.amount)} (${getMethodLabel(mc)})`;
+          } else if (fee.status === 'scholarship') { ch = `<div class="pay-pill pay-becado">🎓 Bec.<br><span style="font-size:0.65rem;font-weight:500;">$0</span></div>`; ti = 'Becado ($0)'; }
+          return `<td class="month-cell" onclick="openPaymentModal('${s.id}',${year},${m})" title="${ti}">${ch}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table>`;
       }
     }
 
-    function updateMethodUI() {
-      document.querySelectorAll('.method-opt').forEach(label => {
-        const input = label.querySelector('input');
-        label.classList.toggle('selected', input.checked);
-      });
-    }
-
-    function setSelectedPaymentMethod(val) {
-      const m = normalizeMethod(val);
-      const target = ['brou', 'itau', 'efectivo'].includes(m) ? m : 'efectivo';
-      document.querySelectorAll('input[name="pmMethod"]').forEach(r => {
-        r.checked = (r.value === target);
-      });
-      updateMethodUI();
-    }
-
-    function getSelectedPaymentMethod() {
-      const checked = document.querySelector('input[name="pmMethod"]:checked');
-      return checked ? checked.value : 'efectivo';
-    }
+    function updateMethodUI() { document.querySelectorAll('.method-opt').forEach(l => l.classList.toggle('selected', l.querySelector('input').checked)); }
+    function setSelectedPaymentMethod(val) { const m = normalizeMethod(val), t = ['brou','itau','efectivo'].includes(m) ? m : 'efectivo'; document.querySelectorAll('input[name="pmMethod"]').forEach(r => r.checked = (r.value === t)); updateMethodUI(); }
+    function getSelectedPaymentMethod() { const c = document.querySelector('input[name="pmMethod"]:checked'); return c ? c.value : 'efectivo'; }
 
     function openPaymentModal(studentId, year, month) {
-      const s = state.students.find(x => x.id === studentId);
-      if (!s) return;
-      const existing = state.payments[paymentKey(studentId, year, month)];
-
-      document.getElementById('pmStudentId').value = studentId;
-      document.getElementById('pmYear').value = year;
-      document.getElementById('pmMonth').value = month;
+      const s = state.students.find(x => x.id === studentId); if (!s) return;
+      const ex = state.payments[paymentKey(studentId, year, month)];
+      document.getElementById('pmStudentId').value = studentId; document.getElementById('pmYear').value = year; document.getElementById('pmMonth').value = month;
       document.getElementById('pmStudentName').textContent = `${s.fullName} (${getGroupLabel(s.group)})`;
-      document.getElementById('pmPeriodLabel').textContent = `Cuota: ${MONTHS[month - 1]} ${year}`;
-
-      const isSchol = existing ? !!existing.scholarship : !!s.scholarship;
+      document.getElementById('pmPeriodLabel').textContent = `Cuota: ${MONTHS[month-1]} ${year}`;
+      const isSchol = ex ? !!ex.scholarship : !!s.scholarship;
       document.getElementById('pmScholarship').checked = isSchol;
       document.getElementById('pmScholarshipAll').checked = !!s.scholarship;
-
-      setSelectedPaymentMethod(existing ? existing.method : 'efectivo');
-
-      document.getElementById('pmAmount').value = isSchol ? 0 : (existing ? existing.amount : (state.config.defaultFee ?? 1500));
-      document.getElementById('pmDate').value = existing ? existing.date : getTodayISO();
-      document.getElementById('pmNote').value = existing ? (existing.note || '') : '';
-      document.getElementById('pmDeleteBtn').style.display = (existing || s.scholarship) ? 'inline-flex' : 'none';
-
+      setSelectedPaymentMethod(ex ? ex.method : 'efectivo');
+      document.getElementById('pmAmount').value = isSchol ? 0 : (ex ? ex.amount : (state.config.defaultFee ?? 1500));
+      document.getElementById('pmDate').value = ex ? ex.date : getTodayISO();
+      document.getElementById('pmNote').value = ex ? (ex.note || '') : '';
+      document.getElementById('pmDeleteBtn').style.display = (ex || s.scholarship) ? 'inline-flex' : 'none';
       togglePaymentScholarship(true);
       document.getElementById('paymentModal').classList.add('open');
     }
 
-    function togglePaymentScholarship(keepAmount = false) {
-      const isSchol = document.getElementById('pmScholarship').checked;
-      const amtInput = document.getElementById('pmAmount');
-      const allWrap = document.getElementById('pmScholarshipAllWrap');
-      const methodWrap = document.getElementById('pmMethodWrap');
-      const hint = document.getElementById('pmAmountHint');
-
-      if (isSchol) {
-        amtInput.value = 0;
-        amtInput.readOnly = true;
-        allWrap.style.display = 'flex';
-        methodWrap.style.display = 'none';
-        hint.textContent = 'Costo anulado por beca ($0).';
-      } else {
-        amtInput.readOnly = false;
-        allWrap.style.display = 'none';
-        methodWrap.style.display = 'flex';
-        document.getElementById('pmScholarshipAll').checked = false;
-        if (!keepAmount && Number(amtInput.value) === 0) {
-          amtInput.value = state.config.defaultFee ?? 1500;
-        }
-        hint.textContent = 'Editable si ingresó a mitad de mes.';
-      }
+    function togglePaymentScholarship(keep = false) {
+      const isS = document.getElementById('pmScholarship').checked, amt = document.getElementById('pmAmount'), aw = document.getElementById('pmScholarshipAllWrap'), mw = document.getElementById('pmMethodWrap'), h = document.getElementById('pmAmountHint');
+      if (isS) { amt.value = 0; amt.readOnly = true; aw.style.display = 'flex'; mw.style.display = 'none'; h.textContent = 'Costo anulado por beca ($0).'; }
+      else { amt.readOnly = false; aw.style.display = 'none'; mw.style.display = 'flex'; document.getElementById('pmScholarshipAll').checked = false; if (!keep && Number(amt.value) === 0) amt.value = state.config.defaultFee ?? 1500; h.textContent = 'Editable si ingresó a mitad de mes.'; }
     }
 
     function savePayment(e) {
       e.preventDefault();
-      const studentId = document.getElementById('pmStudentId').value;
-      const year = Number(document.getElementById('pmYear').value);
-      const month = Number(document.getElementById('pmMonth').value);
-      const isSchol = document.getElementById('pmScholarship').checked;
-      const isFixed = isSchol && document.getElementById('pmScholarshipAll').checked;
-
-      const sIdx = state.students.findIndex(x => x.id === studentId);
-      if (sIdx >= 0) {
-        state.students[sIdx].scholarship = isFixed;
-      }
-
-      state.payments[paymentKey(studentId, year, month)] = {
-        amount: isSchol ? 0 : Number(document.getElementById('pmAmount').value),
-        date: document.getElementById('pmDate').value,
-        note: document.getElementById('pmNote').value.trim(),
-        scholarship: isSchol,
-        method: isSchol ? '' : getSelectedPaymentMethod()
-      };
-
-      saveState();
-      closeModal('paymentModal');
-      renderAll();
+      const id = document.getElementById('pmStudentId').value, y = Number(document.getElementById('pmYear').value), m = Number(document.getElementById('pmMonth').value);
+      const isS = document.getElementById('pmScholarship').checked, isFix = isS && document.getElementById('pmScholarshipAll').checked;
+      const idx = state.students.findIndex(x => x.id === id); if (idx >= 0) state.students[idx].scholarship = isFix;
+      state.payments[paymentKey(id, y, m)] = { amount: isS ? 0 : Number(document.getElementById('pmAmount').value), date: document.getElementById('pmDate').value, note: document.getElementById('pmNote').value.trim(), scholarship: isS, method: isS ? '' : getSelectedPaymentMethod() };
+      saveState(); closeModal('paymentModal'); renderAll();
     }
 
     function deletePayment() {
-      const studentId = document.getElementById('pmStudentId').value;
-      const year = Number(document.getElementById('pmYear').value);
-      const month = Number(document.getElementById('pmMonth').value);
-
-      delete state.payments[paymentKey(studentId, year, month)];
-      const s = state.students.find(x => x.id === studentId);
-      if (s && s.scholarship) {
-        s.scholarship = false;
-      }
-
-      saveState();
-      closeModal('paymentModal');
-      renderAll();
+      const id = document.getElementById('pmStudentId').value, y = Number(document.getElementById('pmYear').value), m = Number(document.getElementById('pmMonth').value);
+      delete state.payments[paymentKey(id, y, m)];
+      const s = state.students.find(x => x.id === id); if (s && s.scholarship) s.scholarship = false;
+      saveState(); closeModal('paymentModal'); renderAll();
     }
 
     const REPORT_COLUMNS = {
@@ -2243,242 +969,114 @@ Te lo dejo acá abajo bien limpio para que lo copies directo desde la esquina de
       age: { label: 'Edad', get: s => { const a = calcAge(s.birthDate); return a !== null ? `${a} años` : '-'; } },
       birthDate: { label: 'Fecha de Nacimiento', get: s => formatDateAR(s.birthDate) },
       medicalExpiry: { label: 'Venc. Aptitud Física', get: s => formatDateAR(s.medicalExpiry) },
-      medicalStatus: {
-        label: 'Estado Aptitud',
-        get: s => getMedicalStatus(s.medicalExpiry).label,
-        html: s => { const m = getMedicalStatus(s.medicalExpiry); return `<span class="badge ${m.badge}">${m.label}</span>`; }
-      },
+      medicalStatus: { label: 'Estado Aptitud', get: s => getMedicalStatus(s.medicalExpiry).label, html: s => { const m = getMedicalStatus(s.medicalExpiry); return `<span class="badge ${m.badge}">${m.label}</span>`; } },
       guardian: { label: 'Tutor / Teléfono', get: s => [s.guardian, s.phone].filter(Boolean).join(' - ') || '-' },
       currentFee: {
         label: 'Cuota Mes Actual',
-        get: s => {
-          const now = new Date();
-          const fee = getMonthFeeStatus(s, now.getFullYear(), now.getMonth() + 1);
-          if (fee.status === 'paid') return `Pagado (${formatMoney(fee.pay.amount)})`;
-          if (fee.status === 'scholarship') return 'Becado ($0)';
-          return 'Pendiente';
-        },
-        html: s => {
-          const now = new Date();
-          const fee = getMonthFeeStatus(s, now.getFullYear(), now.getMonth() + 1);
-          if (fee.status === 'paid') return `<span class="badge badge-green">Pagado (${formatMoney(fee.pay.amount)})</span>`;
-          if (fee.status === 'scholarship') return `<span class="badge badge-purple">🎓 Becado ($0)</span>`;
-          return `<span class="badge badge-red">Pendiente</span>`;
-        }
+        get: s => { const n = new Date(), f = getMonthFeeStatus(s, n.getFullYear(), n.getMonth()+1); return f.status==='paid'?`Pagado (${formatMoney(f.pay.amount)})`:(f.status==='scholarship'?'Becado ($0)':'Pendiente'); },
+        html: s => { const n = new Date(), f = getMonthFeeStatus(s, n.getFullYear(), n.getMonth()+1); return f.status==='paid'?`<span class="badge badge-green">Pagado (${formatMoney(f.pay.amount)})</span>`:(f.status==='scholarship'?'<span class="badge badge-purple">🎓 Becado ($0)</span>':'<span class="badge badge-red">Pendiente</span>'); }
       },
       paymentMethod: {
         label: 'Cuenta / Medio',
-        get: s => {
-          const now = new Date();
-          const fee = getMonthFeeStatus(s, now.getFullYear(), now.getMonth() + 1);
-          if (fee.status === 'paid') return getMethodLabel(fee.pay.method);
-          if (fee.status === 'scholarship') return 'Exonerado';
-          return '-';
-        },
-        html: s => {
-          const now = new Date();
-          const fee = getMonthFeeStatus(s, now.getFullYear(), now.getMonth() + 1);
-          if (fee.status === 'paid') return getMethodBadgeHtml(fee.pay.method);
-          if (fee.status === 'scholarship') return `<span class="badge badge-gray">Exonerado</span>`;
-          return '-';
-        }
+        get: s => { const n = new Date(), f = getMonthFeeStatus(s, n.getFullYear(), n.getMonth()+1); return f.status==='paid'?getMethodLabel(f.pay.method):(f.status==='scholarship'?'Exonerado':'-'); },
+        html: s => { const n = new Date(), f = getMonthFeeStatus(s, n.getFullYear(), n.getMonth()+1); return f.status==='paid'?getMethodBadgeHtml(f.pay.method):(f.status==='scholarship'?'<span class="badge badge-gray">Exonerado</span>':'-'); }
       }
     };
 
     function getFilteredReportData() {
-      const selectedCols = Array.from(document.querySelectorAll('#reportColumnsBox input:checked')).map(cb => cb.value);
-      const groupFilter = document.getElementById('repGroupFilter').value || 'all';
-      const feeFilter = document.getElementById('repFeeFilter').value || 'all';
-      const methodFilter = document.getElementById('repMethodFilter').value || 'all';
-      const sort = document.getElementById('repSort').value;
-      const minAge = document.getElementById('repMinAge').value !== '' ? Number(document.getElementById('repMinAge').value) : null;
-      const maxAge = document.getElementById('repMaxAge').value !== '' ? Number(document.getElementById('repMaxAge').value) : null;
-      const medFilter = document.getElementById('repMedFilter').value;
-      const activeFilter = document.getElementById('repActiveFilter').value;
-
-      const now = new Date();
-      const curY = now.getFullYear();
-      const curM = now.getMonth() + 1;
-
-      let list = state.students.filter(s => {
-        if (activeFilter === 'active' && s.active === false) return false;
-        if (!matchesGroupFilter(s, groupFilter)) return false;
-
+      const cols = Array.from(document.querySelectorAll('#reportColumnsBox input:checked')).map(c => c.value);
+      const gf = document.getElementById('repGroupFilter').value || 'all', ff = document.getElementById('repFeeFilter').value || 'all', mf = document.getElementById('repMethodFilter').value || 'all', sort = document.getElementById('repSort').value;
+      const minA = document.getElementById('repMinAge').value !== '' ? Number(document.getElementById('repMinAge').value) : null, maxA = document.getElementById('repMaxAge').value !== '' ? Number(document.getElementById('repMaxAge').value) : null;
+      const medF = document.getElementById('repMedFilter').value, actF = document.getElementById('repActiveFilter').value;
+      const now = new Date(), curY = now.getFullYear(), curM = now.getMonth() + 1;
+      const list = state.students.filter(s => {
+        if (actF === 'active' && s.active === false) return false;
+        if (!matchesGroupFilter(s, gf)) return false;
         const fee = getMonthFeeStatus(s, curY, curM);
-        if (feeFilter !== 'all' && fee.status !== feeFilter) return false;
-        if (methodFilter !== 'all') {
-          if (fee.status !== 'paid' || normalizeMethod(fee.pay.method) !== methodFilter) return false;
-        }
-
+        if (ff !== 'all' && fee.status !== ff) return false;
+        if (mf !== 'all' && (fee.status !== 'paid' || normalizeMethod(fee.pay.method) !== mf)) return false;
         const age = calcAge(s.birthDate);
-        if (minAge !== null && (age === null || age < minAge)) return false;
-        if (maxAge !== null && (age === null || age > maxAge)) return false;
-        if (medFilter !== 'all' && getMedicalStatus(s.medicalExpiry).code !== medFilter) return false;
+        if (minA !== null && (age === null || age < minA)) return false;
+        if (maxA !== null && (age === null || age > maxA)) return false;
+        if (medF !== 'all' && getMedicalStatus(s.medicalExpiry).code !== medF) return false;
         return true;
-      });
-
-      list.sort((a, b) => {
-        if (sort === 'name_asc') return (a.fullName || '').localeCompare(b.fullName || '', 'es');
-        if (sort === 'name_desc') return (b.fullName || '').localeCompare(a.fullName || '', 'es');
-        if (sort === 'age_asc') return (calcAge(a.birthDate) ?? 999) - (calcAge(b.birthDate) ?? 999);
-        if (sort === 'age_desc') return (calcAge(b.birthDate) ?? -1) - (calcAge(a.birthDate) ?? -1);
-        if (sort === 'dob_asc') return (a.birthDate || '9999').localeCompare(b.birthDate || '9999');
-        if (sort === 'dob_desc') return (b.birthDate || '').localeCompare(a.birthDate || '');
-        if (sort === 'med_asc') return (a.medicalExpiry || '9999').localeCompare(b.medicalExpiry || '9999');
+      }).sort((a, b) => {
+        if (sort === 'name_asc') return (a.fullName||'').localeCompare(b.fullName||'','es');
+        if (sort === 'name_desc') return (b.fullName||'').localeCompare(a.fullName||'','es');
+        if (sort === 'age_asc') return (calcAge(a.birthDate)??999) - (calcAge(b.birthDate)??999);
+        if (sort === 'age_desc') return (calcAge(b.birthDate)??-1) - (calcAge(a.birthDate)??-1);
+        if (sort === 'dob_asc') return (a.birthDate||'9999').localeCompare(b.birthDate||'9999');
+        if (sort === 'dob_desc') return (b.birthDate||'').localeCompare(a.birthDate||'');
+        if (sort === 'med_asc') return (a.medicalExpiry||'9999').localeCompare(b.medicalExpiry||'9999');
         return 0;
       });
-
-      return { selectedCols, list };
+      return { selectedCols: cols, list };
     }
 
     function renderReport() {
-      const { selectedCols, list } = getFilteredReportData();
-      const thead = document.getElementById('reportHead');
-      const tbody = document.getElementById('reportBody');
-
+      const { selectedCols, list } = getFilteredReportData(), thead = document.getElementById('reportHead'), tbody = document.getElementById('reportBody');
       document.getElementById('printSubtitle').textContent = `Listado de Alumnos (${list.length}) — Emitido el ${formatDateAR(getTodayISO())}`;
       document.getElementById('reportCount').textContent = `Mostrando ${list.length} niño(s)`;
-
-      if (selectedCols.length === 0) {
-        thead.innerHTML = '';
-        tbody.innerHTML = `<tr><td class="empty-state">Seleccioná al menos un parámetro arriba para armar el listado.</td></tr>`;
-        return;
-      }
-
+      if (selectedCols.length === 0) { thead.innerHTML = ''; tbody.innerHTML = `<tr><td class="empty-state">Seleccioná al menos un parámetro arriba.</td></tr>`; return; }
       thead.innerHTML = `<tr>${selectedCols.map(c => `<th>${REPORT_COLUMNS[c].label}</th>`).join('')}</tr>`;
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${selectedCols.length}" class="empty-state">No hay niños que coincidan con esos filtros.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map(s => `
-        <tr>
-          ${selectedCols.map(c => {
-            const col = REPORT_COLUMNS[c];
-            return `<td>${col.html ? col.html(s) : escapeHtml(col.get(s))}</td>`;
-          }).join('')}
-        </tr>
-      `).join('');
+      if (list.length === 0) { tbody.innerHTML = `<tr><td colspan="${selectedCols.length}" class="empty-state">No hay niños que coincidan con esos filtros.</td></tr>`; return; }
+      tbody.innerHTML = list.map(s => `<tr>${selectedCols.map(c => `<td>${REPORT_COLUMNS[c].html ? REPORT_COLUMNS[c].html(s) : escapeHtml(REPORT_COLUMNS[c].get(s))}</td>`).join('')}</tr>`).join('');
     }
 
     function exportReportCSV() {
       const { selectedCols, list } = getFilteredReportData();
-      if (selectedCols.length === 0 || list.length === 0) {
-        alert('No hay datos para exportar.');
-        return;
-      }
-
-      const escCSV = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
-      const header = selectedCols.map(c => escCSV(REPORT_COLUMNS[c].label)).join(',');
-      const rows = list.map(s => selectedCols.map(c => escCSV(REPORT_COLUMNS[c].get(s))).join(','));
-      const csvContent = '\uFEFF' + [header, ...rows].join('\n');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `listado-quiero-futbol-${getTodayISO()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      if (!selectedCols.length || !list.length) return alert('No hay datos para exportar.');
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [selectedCols.map(c => esc(REPORT_COLUMNS[c].label)).join(','), ...list.map(s => selectedCols.map(c => esc(REPORT_COLUMNS[c].get(s))).join(','))].join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `listado-quiero-futbol-${getTodayISO()}.csv`; a.click();
     }
 
     function handleLogoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = ev => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 280;
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-
-          state.config.logoDataUrl = canvas.toDataURL('image/png');
-          saveState();
-          applyBranding();
-          showToast('✅ Escudo actualizado.');
+          const max = 280; let w = img.width, h = img.height;
+          if (w > max || h > max) { if (w > h) { h = Math.round(h*max/w); w = max; } else { w = Math.round(w*max/h); h = max; } }
+          const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+          state.config.logoDataUrl = c.toDataURL('image/png'); saveState(); applyBranding(); showToast('✅ Escudo actualizado.');
         };
         img.src = ev.target.result;
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(f);
     }
 
-    function resetDefaultLogo() {
-      state.config.logoDataUrl = null;
-      saveState();
-      applyBranding();
-      showToast('Escudo restaurado.');
-    }
-
+    function resetDefaultLogo() { state.config.logoDataUrl = null; saveState(); applyBranding(); showToast('Escudo restaurado.'); }
     function saveConfig() {
       state.config.schoolName = document.getElementById('cfgSchoolName').value.trim() || 'Quiero Fútbol';
       state.config.defaultFee = Number(document.getElementById('cfgDefaultFee').value) || 0;
-      state.config.groups = [
-        document.getElementById('cfgGroup1').value.trim() || 'Grupo 1 (Menores)',
-        document.getElementById('cfgGroup2').value.trim() || 'Grupo 2 (Mayores)'
-      ];
-      saveState();
-      applyBranding();
-      renderAll();
-      showToast('✅ Configuración guardada.');
+      state.config.groups = [document.getElementById('cfgGroup1').value.trim() || 'Grupo 1 (Menores)', document.getElementById('cfgGroup2').value.trim() || 'Grupo 2 (Mayores)'];
+      saveState(); applyBranding(); renderAll(); showToast('✅ Configuración guardada.');
     }
-
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `respaldo-quiero-futbol-${getTodayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `respaldo-quiero-futbol-${getTodayISO()}.json`; a.click();
     }
-
     function importBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
         try {
-          const imported = JSON.parse(ev.target.result);
-          if (!imported.students || !imported.payments) throw new Error('Formato inválido');
+          const imp = JSON.parse(ev.target.result);
+          if (!imp.students || !imp.payments) throw new Error();
           if (!confirm('Esto reemplazará los datos actuales por los del respaldo. ¿Continuar?')) return;
-          state = imported;
-          if (!state.config.groups || state.config.groups.length < 2) {
-            state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
-          }
-          saveState();
-          applyBranding();
-          renderAll();
-          showToast('✅ Respaldo restaurado.');
-        } catch (err) {
-          alert('❌ El archivo no es un respaldo válido.');
-        }
+          state = imp; if (!state.config.groups || state.config.groups.length < 2) state.config.groups = ['Grupo 1 (Menores)', 'Grupo 2 (Mayores)'];
+          saveState(); applyBranding(); renderAll(); showToast('✅ Respaldo restaurado.');
+        } catch (err) { alert('❌ El archivo no es un respaldo válido.'); }
       };
-      reader.readAsText(file);
-      e.target.value = '';
+      r.readAsText(f); e.target.value = '';
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-      backdrop.addEventListener('click', e => {
-        if (e.target === backdrop) backdrop.classList.remove('open');
-      });
-    });
+    document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
 
     initApp();
   </script>
 </body>
 </html>
-```
