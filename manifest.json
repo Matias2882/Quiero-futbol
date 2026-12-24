@@ -1,0 +1,32 @@
+{
+  "name": "Quiero Fútbol - Control de Escuelita",
+  "short_name": "Quiero Fútbol",
+  "description": "Control de niños, grupos por edad, aptitud física y cuotas de Quiero Fútbol.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a308f",
+  "theme_color": "#0a308f",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
