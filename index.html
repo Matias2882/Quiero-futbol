@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Quiero Fútbol - Control de Escuelita</title>
+  <title>Quiero Fútbol</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0a308f" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,95 +13,61 @@
   <meta name="apple-mobile-web-app-title" content="Quiero Fútbol" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <style>
-    :root{--blue-dark:#062166;--blue:#0a308f;--blue-light:#e8eefc;--orange:#ff5e00;--orange-dark:#d94d00;--orange-light:#fff0e6;--bg:#f3f5f9;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#dce3ee;--green:#16a34a;--green-bg:#dcfce7;--amber:#d97706;--amber-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;--purple:#6d28d9;--purple-bg:#ede9fe;--radius:12px;--shadow:0 4px 14px rgba(6,33,102,.08)}
+    :root{--bd:#062166;--b:#0a308f;--bl:#e8eefc;--o:#ff5e00;--od:#d94d00;--ol:#fff0e6;--bg:#f3f5f9;--c:#fff;--t:#1e293b;--m:#64748b;--br:#dce3ee;--g:#16a34a;--gb:#dcfce7;--ab:#fef3c7;--a:#d97706;--r:#dc2626;--rb:#fee2e2;--p:#6d28d9;--pb:#ede9fe;--rad:12px;--sh:0 4px 14px rgba(6,33,102,.08)}
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:max(70px,env(safe-area-inset-bottom))}
-    header{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 70%,#1443b8 100%);color:#fff;padding:max(14px,env(safe-area-inset-top)) 20px 14px;border-bottom:4px solid var(--orange);box-shadow:0 4px 12px rgba(0,0,0,.12);position:sticky;top:0;z-index:50}
-    .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .header-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:260px}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--t);line-height:1.45;padding-bottom:max(70px,env(safe-area-inset-bottom))}
+    header{background:linear-gradient(135deg,var(--bd),var(--b) 70%,#1443b8);color:#fff;padding:max(14px,env(safe-area-inset-top)) 20px 14px;border-bottom:4px solid var(--o);box-shadow:0 4px 12px rgba(0,0,0,.12);position:sticky;top:0;z-index:50}
+    .hi{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .htr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:260px}
     .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
-    .brand-logo{width:50px;height:50px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.1);padding:3px;border:2px solid var(--orange);flex-shrink:0}
+    .brand-logo{width:50px;height:50px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.1);padding:3px;border:2px solid var(--o);flex-shrink:0}
     .brand h1{font-size:1.25rem;font-weight:800}.brand span{display:block;font-size:.72rem;color:#ffd4ba;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
     .sync-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:.84rem;cursor:pointer;white-space:nowrap}
-    .sync-btn.pending{background:var(--orange);border-color:#fff;animation:pulse 1.8s infinite}.sync-btn.synced{border-color:#86efac}.sync-btn:disabled{opacity:.7;cursor:wait}
+    .sync-btn.pending{background:var(--o);border-color:#fff;animation:pulse 1.8s infinite}.sync-btn.synced{border-color:#86efac}.sync-btn:disabled{opacity:.7;cursor:wait}
     @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,94,0,.5)}50%{box-shadow:0 0 0 6px rgba(255,94,0,0)}}
-    .toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(90px);background:var(--blue-dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:.88rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);border:2px solid var(--orange);z-index:200;transition:transform .25s ease;max-width:90vw;text-align:center}
+    .toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(90px);background:var(--bd);color:#fff;padding:10px 18px;border-radius:999px;font-size:.88rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);border:2px solid var(--o);z-index:200;transition:transform .25s ease;max-width:90vw;text-align:center}
     .toast.show{transform:translateX(-50%) translateY(0)}
-    .install-banner{background:linear-gradient(90deg,var(--orange-light),#fff);border:1.5px solid var(--orange);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .install-banner.show{display:flex}
+    .install-banner{background:linear-gradient(90deg,var(--ol),#fff);border:1.5px solid var(--o);border-radius:var(--rad);padding:12px 16px;margin-bottom:16px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.install-banner.show{display:flex}
     nav{display:flex;gap:6px;flex-wrap:wrap}
-    .nav-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:8px;font-weight:600;font-size:.88rem;cursor:pointer}
-    .nav-btn.active{background:var(--orange);border-color:var(--orange);box-shadow:0 2px 8px rgba(255,94,0,.4)}
-    main{max-width:1200px;margin:20px auto;padding:0 16px}
-    .section{display:none}.section.active{display:block;animation:fadeIn .2s ease}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px;border:1px solid var(--border)}
-    .card-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--bg)}
-    .card-title{font-size:1.15rem;font-weight:700;color:var(--blue-dark);display:flex;align-items:center;gap:8px}
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:18px}
-    .kpi{background:var(--card);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow);border-left:5px solid var(--blue)}
-    .kpi.orange{border-left-color:var(--orange)}.kpi.green{border-left-color:var(--green)}.kpi.red{border-left-color:var(--red)}.kpi.purple{border-left-color:var(--purple)}
-    .kpi-label{font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase}.kpi-value{font-size:1.55rem;font-weight:800;color:var(--blue-dark);margin-top:4px}.kpi-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+    .nav-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:8px;font-weight:600;font-size:.88rem;cursor:pointer}.nav-btn.active{background:var(--o);border-color:var(--o);box-shadow:0 2px 8px rgba(255,94,0,.4)}
+    main{max-width:1200px;margin:20px auto;padding:0 16px}.section{display:none}.section.active{display:block;animation:fi .2s ease}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .card{background:var(--c);border-radius:var(--rad);box-shadow:var(--sh);padding:20px;margin-bottom:18px;border:1px solid var(--br)}
+    .ch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--bg)}.ct{font-size:1.15rem;font-weight:700;color:var(--bd)}
+    .kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+    .kpi{background:var(--c);border-radius:var(--rad);padding:15px 16px;box-shadow:var(--sh);border-left:5px solid var(--b)}
+    .kpi.orange{border-left-color:var(--o)}.kpi.green{border-left-color:var(--g)}.kpi.red{border-left-color:var(--r)}.kpi.purple{border-left-color:var(--p)}
+    .kl{font-size:.78rem;color:var(--m);font-weight:600;text-transform:uppercase}.kv{font-size:1.55rem;font-weight:800;color:var(--bd);margin-top:4px}.ks{font-size:.78rem;color:var(--m);margin-top:2px}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:8px;border:none;font-weight:600;font-size:.9rem;cursor:pointer}
-    .btn-primary{background:var(--orange);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-green{background:var(--green);color:#fff}
-    .btn-outline{background:#fff;color:var(--blue);border:1.5px solid var(--border)}.btn-danger{background:var(--red-bg);color:var(--red)}.btn-sm{padding:5px 10px;font-size:.8rem;border-radius:6px}
-    .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-    .chip{background:var(--blue-light);color:var(--blue-dark);border:1.5px solid #bfdbfe;padding:5px 11px;border-radius:999px;font-size:.82rem;font-weight:700;cursor:pointer}
-    .chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
-    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-    .form-group{display:flex;flex-direction:column;gap:5px;min-width:0}.form-group label{font-size:.83rem;font-weight:600;color:var(--blue-dark)}
+    .btn-primary{background:var(--o);color:#fff}.btn-blue{background:var(--b);color:#fff}.btn-green{background:var(--g);color:#fff}.btn-outline{background:#fff;color:var(--b);border:1.5px solid var(--br)}.btn-danger{background:var(--rb);color:var(--r)}.btn-sm{padding:5px 10px;font-size:.8rem;border-radius:6px}
+    .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chip{background:var(--bl);color:var(--bd);border:1.5px solid #bfdbfe;padding:5px 11px;border-radius:999px;font-size:.82rem;font-weight:700;cursor:pointer}.chip.active{background:var(--o);color:#fff;border-color:var(--o)}
+    .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.fgrp{display:flex;flex-direction:column;gap:5px;min-width:0}.fgrp label{font-size:.83rem;font-weight:600;color:var(--bd)}
     .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}.row-2>*{min-width:0}
-    input,select,textarea{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.93rem;font-family:inherit;background:#fff;color:var(--text);width:100%;max-width:100%;min-width:0;display:block}
-    input[readonly]{background:#f1f5f9;color:var(--muted)}
-    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,94,0,.15)}
-    .table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
-    table{width:100%;border-collapse:collapse;font-size:.9rem}
-    th{background:var(--blue-dark);color:#fff;text-align:left;padding:10px 12px;font-weight:600;white-space:nowrap}
-    td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
-    tr:last-child td{border-bottom:none}tbody tr:hover{background:#f8fafc}
+    input,select,textarea{padding:9px 11px;border:1.5px solid var(--br);border-radius:8px;font-size:.93rem;font-family:inherit;background:#fff;color:var(--t);width:100%;max-width:100%;min-width:0;display:block}
+    input[readonly]{background:#f1f5f9;color:var(--m)}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--o);box-shadow:0 0 0 3px rgba(255,94,0,.15)}
+    .tw{overflow-x:auto;border-radius:8px;border:1px solid var(--br)}table{width:100%;border-collapse:collapse;font-size:.9rem}th{background:var(--bd);color:#fff;text-align:left;padding:10px 12px;font-weight:600;white-space:nowrap}td{padding:10px 12px;border-bottom:1px solid var(--br);vertical-align:middle}tr:last-child td{border-bottom:none}tbody tr:hover{background:#f8fafc}
     .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap}
-    .badge-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}.badge-amber{background:var(--amber-bg);color:var(--amber)}
-    .badge-red{background:var(--red-bg);color:var(--red)}.badge-gray{background:#e2e8f0;color:#475569}.badge-blue{background:var(--blue-light);color:var(--blue);border:1px solid #c7d7fe}
-    .badge-orange{background:var(--orange-light);color:var(--orange-dark);border:1px solid #ffd2b8}.badge-purple{background:var(--purple-bg);color:var(--purple);border:1px solid #ddd6fe}
-    .summary-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:10px 14px;background:var(--bg);border-radius:8px;font-size:.88rem;font-weight:600}
-    .summary-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
-    .toolbar .form-group input,.toolbar .form-group select{width:auto;min-width:100%}
-    .checkbox-grid{display:flex;flex-wrap:wrap;gap:10px 18px;background:var(--bg);padding:12px 14px;border-radius:8px;margin-bottom:16px}
-    .check-item{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer}.check-item input{width:17px;height:17px;accent-color:var(--orange);cursor:pointer;flex-shrink:0}
-    .schol-box{background:var(--purple-bg);border:1.5px solid #c4b5fd;border-radius:10px;padding:11px 13px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
-    .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .method-opt{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:9px;font-weight:700;font-size:.88rem;cursor:pointer;border:2px solid var(--border);background:#fff;user-select:none}
-    .method-opt input{display:none}
-    .method-opt.opt-brou{color:var(--blue);border-color:#bfdbfe;background:var(--blue-light)}.method-opt.opt-brou.selected{background:var(--blue);color:#fff;border-color:var(--blue-dark)}
-    .method-opt.opt-itau{color:var(--orange-dark);border-color:#fed7aa;background:var(--orange-light)}.method-opt.opt-itau.selected{background:var(--orange);color:#fff;border-color:var(--orange-dark)}
-    .method-opt.opt-efectivo{color:var(--green);border-color:#bbf7d0;background:var(--green-bg)}.method-opt.opt-efectivo.selected{background:var(--green);color:#fff;border-color:#15803d}
-    .month-cell{text-align:center;cursor:pointer;min-width:76px}.month-cell:hover{background:var(--orange-light)!important}
-    .pay-pill{display:inline-block;padding:4px 5px;border-radius:6px;font-size:.74rem;font-weight:700;width:100%}
-    .pay-yes{background:var(--green-bg);color:var(--green);border:1px solid #86efac}.pay-brou{background:var(--blue-light);color:var(--blue);border:1px solid #93c5fd}
-    .pay-itau{background:var(--orange-light);color:var(--orange-dark);border:1px solid #fdba74}.pay-no{background:#fff1f2;color:#e11d48;border:1px dashed #fda4af}
-    .pay-becado{background:var(--purple-bg);color:var(--purple);border:1px solid #c4b5fd}
-    .subtabs{display:flex;gap:8px;flex-wrap:wrap}
-    .exp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
-    .exp-tab-btn{padding:12px;border-radius:10px;border:2px solid var(--border);background:#fff;color:var(--blue-dark);font-weight:800;font-size:.96rem;cursor:pointer}
-    .exp-tab-btn.active{background:var(--blue-dark);color:#fff;border-color:var(--orange)}
-    .modal-backdrop{position:fixed;inset:0;background:rgba(6,33,102,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.modal-backdrop.open{display:flex}
-    .modal{background:#fff;border-radius:var(--radius);max-width:620px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.25);border-top:5px solid var(--orange)}
-    .modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.modal-header h3{color:var(--blue-dark);font-size:1.15rem}
-    .modal-body{padding:20px}.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-    .empty-state{text-align:center;padding:30px 16px;color:var(--muted)}.print-header{display:none}
-    @media print{
-      header,.no-print,nav,.install-banner,.toast{display:none!important}body{background:#fff;padding:0}main{margin:0;max-width:100%;padding:0}.card{box-shadow:none;border:none;padding:0}.section{display:none!important}.section.active{display:block!important}
-      .print-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--orange)}.print-header img{width:55px;height:55px;object-fit:contain}
-      th{background:#0a308f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    }
-    @media (max-width:680px){.header-inner{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}.form-grid{grid-template-columns:1fr}}
+    .bg-g{background:var(--gb);color:var(--g);border:1px solid #bbf7d0}.bg-a{background:var(--ab);color:var(--a)}.bg-r{background:var(--rb);color:var(--r)}.bg-gr{background:#e2e8f0;color:#475569}.bg-b{background:var(--bl);color:var(--b);border:1px solid #c7d7fe}.bg-o{background:var(--ol);color:var(--od);border:1px solid #ffd2b8}.bg-p{background:var(--pb);color:var(--p);border:1px solid #ddd6fe}
+    .sbar{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:10px 14px;background:var(--bg);border-radius:8px;font-size:.88rem;font-weight:600}.srow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+    .tb{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}.tb .fgrp input,.tb .fgrp select{width:auto;min-width:100%}
+    .cgrid{display:flex;flex-wrap:wrap;gap:10px 18px;background:var(--bg);padding:12px 14px;border-radius:8px;margin-bottom:16px}.ci{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer}.ci input{width:17px;height:17px;accent-color:var(--o);cursor:pointer;flex-shrink:0}
+    .sbox{background:var(--pb);border:1.5px solid #c4b5fd;border-radius:10px;padding:11px 13px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}.cbox{background:var(--bl);border:1.5px solid #bfdbfe;border-radius:10px;padding:11px 13px}
+    .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mo{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:9px;font-weight:700;font-size:.88rem;cursor:pointer;border:2px solid var(--br);background:#fff;user-select:none}.mo input{display:none}
+    .mo.ob{color:var(--b);border-color:#bfdbfe;background:var(--bl)}.mo.ob.sel{background:var(--b);color:#fff;border-color:var(--bd)}
+    .mo.oi{color:var(--od);border-color:#fed7aa;background:var(--ol)}.mo.oi.sel{background:var(--o);color:#fff;border-color:var(--od)}
+    .mo.oe{color:var(--g);border-color:#bbf7d0;background:var(--gb)}.mo.oe.sel{background:var(--g);color:#fff;border-color:#15803d}
+    .mc{text-align:center;cursor:pointer;min-width:76px}.mc:hover{background:var(--ol)!important}.pp{display:inline-block;padding:4px 5px;border-radius:6px;font-size:.74rem;font-weight:700;width:100%}.py{background:var(--gb);color:var(--g);border:1px solid #86efac}.pb{background:var(--bl);color:var(--b);border:1px solid #93c5fd}.pi{background:var(--ol);color:var(--od);border:1px solid #fdba74}.pn{background:#fff1f2;color:#e11d48;border:1px dashed #fda4af}.pbc{background:var(--pb);color:var(--p);border:1px solid #c4b5fd}
+    .etabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.etb{padding:12px;border-radius:10px;border:2px solid var(--br);background:#fff;color:var(--bd);font-weight:800;font-size:.96rem;cursor:pointer}.etb.active{background:var(--bd);color:#fff;border-color:var(--o)}
+    .mb{position:fixed;inset:0;background:rgba(6,33,102,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.mb.open{display:flex}.modal{background:#fff;border-radius:var(--rad);max-width:620px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.25);border-top:5px solid var(--o)}
+    .mh{padding:16px 20px;border-bottom:1px solid var(--br);display:flex;justify-content:space-between;align-items:center}.mh h3{color:var(--bd);font-size:1.15rem}.mbody{padding:20px}.mf{padding:14px 20px;border-top:1px solid var(--br);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+    .es{text-align:center;padding:30px 16px;color:var(--m)}.ph{display:none}.pw{max-width:620px;margin:20px auto;padding:0 16px}
+    @media print{header,.np,nav,.install-banner,.toast{display:none!important}body{background:#fff;padding:0}main{margin:0;max-width:100%;padding:0}.card{box-shadow:none;border:none;padding:0}.section{display:none!important}.section.active{display:block!important}.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--o)}.ph img{width:55px;height:55px;object-fit:contain}th{background:#0a308f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    @media (max-width:680px){.hi{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}.fg{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="header-top-row">
+  <header id="appHeader">
+    <div class="hi">
+      <div class="htr">
         <div class="brand" onclick="switchTab('config')"><img id="headerLogo" class="brand-logo" alt="Escudo" /><div><h1 id="headerSchoolName">Quiero Fútbol</h1><span id="syncStatusSub">Control de Escuelita</span></div></div>
         <button id="syncBtn" class="sync-btn" onclick="syncNow()">🔄 Actualizar</button>
       </div>
@@ -115,148 +81,180 @@
       </nav>
     </div>
   </header>
-  <main>
+
+  <div id="parentRegisterView" class="pw" style="display:none;">
+    <div class="card" style="border-top:5px solid var(--o);">
+      <div style="text-align:center;margin-bottom:18px;">
+        <img id="prLogo" style="width:90px;height:90px;object-fit:contain;border-radius:12px;border:3px solid var(--o);padding:4px;background:#fff;" alt="Escudo" />
+        <h2 id="prSchoolName" style="color:var(--bd);margin-top:8px;">Escuelita Quiero Fútbol</h2>
+        <p style="font-size:.9rem;color:var(--m);">Ficha de inscripción para padres</p>
+      </div>
+      <form id="prForm" onsubmit="submitParentRegistration(event)">
+        <div class="fg">
+          <div class="fgrp" style="grid-column:1/-1;"><label>Nombre completo del niño/a *</label><input type="text" id="prName" required placeholder="Ej: Mateo Rodríguez Silva" /></div>
+          <div class="fgrp"><label>Fecha de nacimiento (opcional)</label><input type="date" id="prDob" /></div>
+          <div class="fgrp"><label>Vencimiento de aptitud física</label><input type="date" id="prMed" /></div>
+          <div class="fgrp"><label>Mutualista</label><input type="text" id="prMutualista" placeholder="Ej: CASMU, Médica, ASSE..." /></div>
+          <div class="fgrp"><label>Emergencia médica</label><input type="text" id="prEmergencia" placeholder="Ej: UCM, SEMM, SUAT..." /></div>
+          <div class="fgrp"><label>Nombre de padre, madre o tutor *</label><input type="text" id="prGuardian" required placeholder="Ej: Laura Silva" /></div>
+          <div class="fgrp"><label>Teléfono de contacto *</label><input type="tel" id="prPhone" required placeholder="Ej: 099 123 456" /></div>
+          <div class="fgrp"><label>Otro adulto de contacto (opcional)</label><input type="text" id="prGuardian2" placeholder="Nombre completo" /></div>
+          <div class="fgrp"><label>Teléfono otro adulto (opcional)</label><input type="tel" id="prPhone2" placeholder="Ej: 098 654 321" /></div>
+          <div class="fgrp" style="grid-column:1/-1;"><label>Observaciones</label><textarea id="prNotes" rows="2" placeholder="Alergias, comentarios..."></textarea></div>
+          <div class="fgrp" style="grid-column:1/-1;"><label class="ci cbox"><input type="checkbox" id="prImageConsent" /><span style="color:var(--bd);">📸 Autorizo el consentimiento de derecho de imagen para el uso de fotos y videos solamente para las redes sociales de la escuelita.</span></label></div>
+        </div>
+        <button type="submit" id="prSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:16px;padding:12px;font-size:1rem;">✅ Enviar Ficha del Niño</button>
+      </form>
+      <div id="prSuccess" style="display:none;text-align:center;padding:20px 10px;">
+        <div style="font-size:2.4rem;">⚽🎉</div><h3 style="color:var(--g);margin:8px 0;">¡Inscripción enviada con éxito!</h3>
+        <p id="prChildNameDone" style="color:var(--m);margin-bottom:16px;"></p>
+        <button class="btn btn-blue" onclick="resetParentForm()">+ Inscribir otro niño/a</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="appMain">
     <div id="installBanner" class="install-banner">
-      <div><strong style="color:var(--blue-dark);">📲 Instalá Quiero Fútbol en tu dispositivo</strong><div id="installBannerText" style="font-size:.84rem;color:var(--muted);">Usala como una app independiente en tu Android o iPad.</div></div>
-      <div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" id="installActionBtn" onclick="triggerInstall()">Instalar App</button><button class="btn btn-outline btn-sm" onclick="dismissInstallBanner()">Luego</button></div>
+      <div><strong style="color:var(--bd);">📲 Instalá Quiero Fútbol</strong><div id="installBannerText" style="font-size:.84rem;color:var(--m);">Usala como una app independiente.</div></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="triggerInstall()">Instalar</button><button class="btn btn-outline btn-sm" onclick="dismissInstallBanner()">Luego</button></div>
     </div>
 
     <section id="tab-dashboard" class="section active">
-      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="kg" id="kpiGrid"></div>
       <div class="card">
-        <div class="card-header"><div class="card-title" id="dashPendingTitle">⏳ Pendientes de Pago</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><select id="dashPendingGroupFilter" onchange="renderDashboard()" style="padding:6px 10px;font-size:.85rem;"></select><button class="btn btn-outline btn-sm" onclick="goToPendingPayments()">Ver en Pagos</button></div></div>
+        <div class="ch"><div class="ct">✏️ Editar Niños Rápido</div><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div>
+        <div class="fgrp" style="margin-bottom:12px;"><input type="text" id="dashStudentSearch" placeholder="🔎 Buscá un niño para editar sus datos o asignarle grupo..." oninput="renderDashboard()" /></div>
+        <div id="dashQuickStudentsContainer"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct" id="dashPendingTitle">⏳ Pendientes de Pago</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><select id="dashPendingGroupFilter" onchange="renderDashboard()" style="padding:6px 10px;font-size:.85rem;"></select><button class="btn btn-outline btn-sm" onclick="goToPendingPayments()">Ver en Pagos</button></div></div>
         <div id="pendingPaymentsContainer"></div>
       </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title">⚠️ Alertas de Aptitud Física (≤30 días)</div><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Agregar Niño</button></div>
-        <div id="medicalAlertsContainer"></div>
-      </div>
+      <div class="card"><div class="ch"><div class="ct">⚠️ Alertas Aptitud Física (≤30 días)</div></div><div id="medicalAlertsContainer"></div></div>
     </section>
 
     <section id="tab-students" class="section">
       <div class="card">
-        <div class="card-header"><div class="card-title">⚽ Registro de Niños</div><button class="btn btn-primary" onclick="openStudentModal()">+ Nuevo Niño</button></div>
-        <div class="toolbar">
-          <div class="form-group" style="flex:1;min-width:210px;"><label>Buscar por nombre o tutor</label><input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" /></div>
-          <div class="form-group"><label>Grupo</label><select id="studentGroupFilter" onchange="renderStudents()"></select></div>
-          <div class="form-group"><label>Estado</label><select id="studentStatusFilter" onchange="renderStudents()"><option value="active">Solo Activos</option><option value="scholarship">🎓 Solo Becados</option><option value="inactive">Inactivos</option><option value="all">Todos</option></select></div>
+        <div class="ch"><div class="ct">⚽ Registro de Niños</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-green btn-sm" onclick="copyParentLink()">🔗 Link para Padres</button><button class="btn btn-primary" onclick="openStudentModal()">+ Nuevo Niño</button></div></div>
+        <div class="tb">
+          <div class="fgrp" style="flex:1;min-width:210px;"><label>Buscar por nombre o padre, madre o tutor</label><input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" /></div>
+          <div class="fgrp"><label>Grupo</label><select id="studentGroupFilter" onchange="renderStudents()"></select></div>
+          <div class="fgrp"><label>Estado</label><select id="studentStatusFilter" onchange="renderStudents()"><option value="active">Activos</option><option value="scholarship">🎓 Becados</option><option value="inactive">Inactivos</option><option value="all">Todos</option></select></div>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Nombre Completo</th><th>Grupo</th><th>Edad</th><th>Nac. / Ingreso</th><th>Aptitud Física</th><th>Contacto</th><th>Acciones</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div>
+        <div class="tw"><table><thead><tr><th>Nombre</th><th>Grupo</th><th>Edad</th><th>Nac. / Ingreso</th><th>Aptitud / Salud</th><th>Padre, madre o tutor / Imagen</th><th>Acciones</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div>
       </div>
     </section>
 
     <section id="tab-payments" class="section">
       <div class="card">
-        <div class="card-header"><div class="card-title">💳 Control de Cuotas Mensuales</div><div class="subtabs"><button class="btn btn-sm btn-blue" id="btnViewMonthly" onclick="setPaymentView('monthly')">Vista por Mes</button><button class="btn btn-sm btn-outline" id="btnViewAnnual" onclick="setPaymentView('annual')">Grilla Anual</button></div></div>
-        <div class="toolbar">
-          <div class="form-group" id="payMonthWrap"><label>Mes</label><select id="payMonthSelect" onchange="renderPayments()"></select></div>
-          <div class="form-group"><label>Año</label><select id="payYearSelect" onchange="renderPayments()"></select></div>
-          <div class="form-group"><label>Grupo</label><select id="payGroupFilter" onchange="renderPayments()"></select></div>
-          <div class="form-group" id="payStatusWrap"><label>Estado</label><select id="payStatusFilter" onchange="renderPayments()"><option value="all">Todos</option><option value="pending">⏳ Pendientes</option><option value="paid">✅ Pagados</option><option value="scholarship">🎓 Becados</option></select></div>
-          <div class="form-group" id="payMethodWrap"><label>Cuenta</label><select id="payMethodFilter" onchange="renderPayments()"><option value="all">Todas</option><option value="brou">🔵 Brou</option><option value="itau">🟠 Itaú</option><option value="efectivo">🟢 Efectivo</option></select></div>
-          <div class="form-group" style="flex:1;min-width:150px;"><label>Filtrar niño</label><input type="text" id="paySearch" placeholder="Buscar..." oninput="renderPayments()" /></div>
-          <div class="form-group" id="payTotalBox" style="margin-left:auto;text-align:right;"><label>Recaudado (vista)</label><div id="payMonthTotal" style="font-size:1.3rem;font-weight:800;color:var(--green);">$0</div></div>
+        <div class="ch"><div class="ct">💳 Cuotas Mensuales</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-blue" id="btnViewMonthly" onclick="setPaymentView('monthly')">Por Mes</button><button class="btn btn-sm btn-outline" id="btnViewAnnual" onclick="setPaymentView('annual')">Grilla Anual</button></div></div>
+        <div class="tb">
+          <div class="fgrp" id="payMonthWrap"><label>Mes</label><select id="payMonthSelect" onchange="renderPayments()"></select></div>
+          <div class="fgrp"><label>Año</label><select id="payYearSelect" onchange="renderPayments()"></select></div>
+          <div class="fgrp"><label>Grupo</label><select id="payGroupFilter" onchange="renderPayments()"></select></div>
+          <div class="fgrp" id="payStatusWrap"><label>Estado</label><select id="payStatusFilter" onchange="renderPayments()"><option value="all">Todos</option><option value="pending">⏳ Pendientes</option><option value="paid">✅ Pagados</option><option value="scholarship">🎓 Becados</option></select></div>
+          <div class="fgrp" id="payMethodWrap"><label>Cuenta</label><select id="payMethodFilter" onchange="renderPayments()"><option value="all">Todas</option><option value="brou">🔵 Brou</option><option value="itau">🟠 Itaú</option><option value="efectivo">🟢 Efectivo</option></select></div>
+          <div class="fgrp" style="flex:1;min-width:150px;"><label>Filtrar niño</label><input type="text" id="paySearch" placeholder="Buscar..." oninput="renderPayments()" /></div>
+          <div class="fgrp" id="payTotalBox" style="margin-left:auto;text-align:right;"><label>Recaudado</label><div id="payMonthTotal" style="font-size:1.3rem;font-weight:800;color:var(--g);">$0</div></div>
         </div>
-        <div id="paySummaryBar" class="summary-bar"></div>
-        <div class="table-wrap" id="paymentsContainer"></div>
+        <div id="paySummaryBar" class="sbar"></div>
+        <div class="tw" id="paymentsContainer"></div>
       </div>
     </section>
 
     <section id="tab-expenses" class="section">
-      <div class="exp-tabs">
-        <button id="expBtnField" class="exp-tab-btn active" onclick="setExpenseView('field')">🏟️ Cancha</button>
-        <button id="expBtnCoaches" class="exp-tab-btn" onclick="setExpenseView('coaches')">🏃 Entrenadores</button>
-      </div>
+      <div class="etabs"><button id="expBtnField" class="etb active" onclick="setExpenseView('field')">🏟️ Cancha</button><button id="expBtnCoaches" class="etb" onclick="setExpenseView('coaches')">🏃 Entrenadores</button></div>
       <div id="expFieldView" class="card">
-        <div class="card-header"><div class="card-title">🏟️ Horas y Costo de Cancha</div><button id="fieldPaidToggleBtn" class="btn btn-sm btn-outline" onclick="toggleFieldMonthPaid()"></button></div>
-        <div class="toolbar"><div class="form-group"><label>Mes</label><select id="fieldMonthSelect" onchange="renderField()"></select></div><div class="form-group"><label>Año</label><select id="fieldYearSelect" onchange="renderField()"></select></div></div>
-        <div class="kpi-grid" id="fieldKpiGrid" style="margin-bottom:16px;"></div>
-        <form id="fieldForm" onsubmit="saveFieldLog(event)" style="background:var(--bg);padding:16px;border-radius:10px;margin-bottom:18px;border:1px solid var(--border);">
-          <input type="hidden" id="flEditId" />
-          <div style="font-weight:700;color:var(--blue-dark);margin-bottom:10px;" id="flFormTitle">⏱️ Registrar horas usadas</div>
-          <div class="form-grid">
-            <div class="form-group"><label>Fecha *</label><input type="date" id="flDate" required /></div>
-            <div class="form-group"><label>Horas usadas *</label><input type="number" id="flHours" min="0.25" step="0.25" value="1" required oninput="updateFieldPreview()" /><div class="chip-row"><button type="button" class="chip" onclick="setFieldHours(1)">1h</button><button type="button" class="chip" onclick="setFieldHours(1.5)">1.5h</button><button type="button" class="chip" onclick="setFieldHours(2)">2h</button><button type="button" class="chip" onclick="setFieldHours(2.5)">2.5h</button><button type="button" class="chip" onclick="setFieldHours(3)">3h</button></div></div>
-            <div class="form-group"><label>Valor por hora ($) *</label><input type="number" id="flRate" min="0" step="50" required oninput="updateFieldPreview()" /></div>
-            <div class="form-group"><label>Detalle (opcional)</label><input type="text" id="flNote" placeholder="Ej: Grupo 1 y 2..." /></div>
+        <div class="ch"><div class="ct">🏟️ Horas de Cancha</div><button id="fieldPaidToggleBtn" class="btn btn-sm btn-outline" onclick="toggleFieldMonthPaid()"></button></div>
+        <div class="tb"><div class="fgrp"><label>Mes</label><select id="fieldMonthSelect" onchange="renderField()"></select></div><div class="fgrp"><label>Año</label><select id="fieldYearSelect" onchange="renderField()"></select></div></div>
+        <div class="kg" id="fieldKpiGrid" style="margin-bottom:16px;"></div>
+        <form id="fieldForm" onsubmit="saveFieldLog(event)" style="background:var(--bg);padding:16px;border-radius:10px;margin-bottom:18px;border:1px solid var(--br);">
+          <input type="hidden" id="flEditId" /><div style="font-weight:700;color:var(--bd);margin-bottom:10px;" id="flFormTitle">⏱️ Registrar horas</div>
+          <div class="fg">
+            <div class="fgrp"><label>Fecha *</label><input type="date" id="flDate" required /></div>
+            <div class="fgrp"><label>Horas *</label><input type="number" id="flHours" min="0.25" step="0.25" value="1" required oninput="updateFieldPreview()" /><div class="chip-row"><button type="button" class="chip" onclick="setFieldHours(1)">1h</button><button type="button" class="chip" onclick="setFieldHours(1.5)">1.5h</button><button type="button" class="chip" onclick="setFieldHours(2)">2h</button><button type="button" class="chip" onclick="setFieldHours(2.5)">2.5h</button><button type="button" class="chip" onclick="setFieldHours(3)">3h</button></div></div>
+            <div class="fgrp"><label>Valor/hora ($) *</label><input type="number" id="flRate" min="0" step="50" required oninput="updateFieldPreview()" /></div>
+            <div class="fgrp"><label>Detalle</label><input type="text" id="flNote" placeholder="Grupo 1 y 2..." /></div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;">
-            <div id="flPreview" style="font-weight:800;color:var(--orange-dark);font-size:.95rem;"></div>
-            <div style="display:flex;gap:8px;"><button type="button" id="flCancelBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetFieldForm()">Cancelar</button><button type="submit" id="flSubmitBtn" class="btn btn-primary">+ Agregar Horas</button></div>
-          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;"><div id="flPreview" style="font-weight:800;color:var(--od);"></div><div style="display:flex;gap:8px;"><button type="button" id="flCancelBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetFieldForm()">Cancelar</button><button type="submit" id="flSubmitBtn" class="btn btn-primary">+ Agregar Horas</button></div></div>
         </form>
-        <div class="table-wrap" id="fieldTableContainer"></div>
+        <div class="tw" id="fieldTableContainer"></div>
       </div>
 
       <div id="expCoachesView" class="card" style="display:none;">
-        <div class="card-header"><div class="card-title">🏃 Pago a Entrenadores</div><button class="btn btn-outline btn-sm" onclick="copyPrevMonthCoaches()">📋 Traer del mes anterior</button></div>
-        <div class="toolbar"><div class="form-group"><label>Mes</label><select id="coachMonthSelect" onchange="renderCoaches()"></select></div><div class="form-group"><label>Año</label><select id="coachYearSelect" onchange="renderCoaches()"></select></div></div>
-        <div class="kpi-grid" id="coachKpiGrid" style="margin-bottom:16px;"></div>
-        <form id="coachForm" onsubmit="saveCoachLog(event)" style="background:var(--bg);padding:16px;border-radius:10px;margin-bottom:18px;border:1px solid var(--border);">
-          <input type="hidden" id="trEditId" />
-          <div style="font-weight:700;color:var(--blue-dark);margin-bottom:10px;" id="trFormTitle">💵 Registrar / Modificar pago a entrenador</div>
-          <div class="form-grid">
-            <div class="form-group"><label>Nombre del Entrenador *</label><input type="text" id="trName" list="coachNamesList" required placeholder="Ej: Profe Martín" /><datalist id="coachNamesList"></datalist></div>
-            <div class="form-group"><label>Fecha *</label><input type="date" id="trDate" required /></div>
-            <div class="form-group"><label>Monto ($) *</label><input type="number" id="trAmount" min="0" step="1" required placeholder="Ej: 8000" /></div>
-            <div class="form-group"><label>Estado</label><select id="trPaid" onchange="toggleCoachPaidFields()"><option value="true">✅ Pagado</option><option value="false">⏳ Pendiente</option></select></div>
-            <div class="form-group" id="trMethodWrap" style="grid-column:1/-1;"><label>Cuenta / Medio</label><div class="method-grid"><label class="method-opt opt-brou"><input type="radio" name="trMethod" value="brou" onchange="updateCoachMethodUI()" /><span>Brou</span></label><label class="method-opt opt-itau"><input type="radio" name="trMethod" value="itau" onchange="updateCoachMethodUI()" /><span>Itaú</span></label><label class="method-opt opt-efectivo"><input type="radio" name="trMethod" value="efectivo" onchange="updateCoachMethodUI()" /><span>Efectivo</span></label></div></div>
-            <div class="form-group" style="grid-column:1/-1;"><label>Detalle (opcional)</label><input type="text" id="trNote" placeholder="Ej: Sueldo mes, 8 prácticas..." /></div>
+        <div class="ch"><div class="ct">🏃 Pago a Entrenadores</div><button class="btn btn-outline btn-sm" onclick="copyPrevMonthCoaches()">📋 Traer del mes anterior</button></div>
+        <div class="tb"><div class="fgrp"><label>Mes</label><select id="coachMonthSelect" onchange="renderCoaches()"></select></div><div class="fgrp"><label>Año</label><select id="coachYearSelect" onchange="renderCoaches()"></select></div></div>
+        <div class="kg" id="coachKpiGrid" style="margin-bottom:16px;"></div>
+        <form id="coachForm" onsubmit="saveCoachLog(event)" style="background:var(--bg);padding:16px;border-radius:10px;margin-bottom:18px;border:1px solid var(--br);">
+          <input type="hidden" id="trEditId" /><div style="font-weight:700;color:var(--bd);margin-bottom:10px;" id="trFormTitle">💵 Registrar / Modificar pago</div>
+          <div class="fg">
+            <div class="fgrp"><label>Entrenador *</label><input type="text" id="trName" list="coachNamesList" required placeholder="Profe..." /><datalist id="coachNamesList"></datalist></div>
+            <div class="fgrp"><label>Fecha *</label><input type="date" id="trDate" required /></div>
+            <div class="fgrp"><label>Monto ($) *</label><input type="number" id="trAmount" min="0" step="1" required /></div>
+            <div class="fgrp"><label>Estado</label><select id="trPaid" onchange="toggleCoachPaidFields()"><option value="true">✅ Pagado</option><option value="false">⏳ Pendiente</option></select></div>
+            <div class="fgrp" id="trMethodWrap" style="grid-column:1/-1;"><label>Cuenta</label><div class="mg"><label class="mo ob"><input type="radio" name="trMethod" value="brou" onchange="updateCoachMethodUI()" /><span>Brou</span></label><label class="mo oi"><input type="radio" name="trMethod" value="itau" onchange="updateCoachMethodUI()" /><span>Itaú</span></label><label class="mo oe"><input type="radio" name="trMethod" value="efectivo" onchange="updateCoachMethodUI()" /><span>Efectivo</span></label></div></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label>Detalle</label><input type="text" id="trNote" placeholder="Sueldo mes..." /></div>
           </div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button type="button" id="trCancelBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetCoachForm()">Cancelar</button><button type="submit" id="trSubmitBtn" class="btn btn-primary">+ Guardar Pago Entrenador</button></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button type="button" id="trCancelBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetCoachForm()">Cancelar</button><button type="submit" id="trSubmitBtn" class="btn btn-primary">+ Guardar Pago</button></div>
         </form>
-        <div class="table-wrap" id="coachTableContainer"></div>
+        <div class="tw" id="coachTableContainer"></div>
       </div>
     </section>
 
     <section id="tab-reports" class="section">
       <div class="card">
-        <div class="print-header"><img id="printLogo" alt="Escudo" /><div><h2 id="printSchoolName" style="color:var(--blue-dark);">Quiero Fútbol</h2><div id="printSubtitle" style="font-size:.9rem;color:var(--muted);">Listado de Alumnos</div></div></div>
-        <div class="card-header no-print"><div class="card-title">📋 Listados Personalizables</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="exportReportCSV()">📥 Excel (CSV)</button><button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button></div></div>
-        <div class="no-print">
-          <div class="checkbox-grid" id="reportColumnsBox">
-            <label class="check-item"><input type="checkbox" value="fullName" checked onchange="renderReport()"> Nombre</label>
-            <label class="check-item"><input type="checkbox" value="group" checked onchange="renderReport()"> Grupo</label>
-            <label class="check-item"><input type="checkbox" value="age" checked onchange="renderReport()"> Edad</label>
-            <label class="check-item"><input type="checkbox" value="birthDate" checked onchange="renderReport()"> F. Nac.</label>
-            <label class="check-item"><input type="checkbox" value="joinDate" checked onchange="renderReport()"> Ingreso</label>
-            <label class="check-item"><input type="checkbox" value="medicalExpiry" checked onchange="renderReport()"> Venc. Aptitud</label>
-            <label class="check-item"><input type="checkbox" value="medicalStatus" onchange="renderReport()"> Estado Aptitud</label>
-            <label class="check-item"><input type="checkbox" value="guardian" onchange="renderReport()"> Tutor / Tel.</label>
-            <label class="check-item"><input type="checkbox" value="currentFee" onchange="renderReport()"> Cuota Mes</label>
-            <label class="check-item"><input type="checkbox" value="paymentMethod" onchange="renderReport()"> Cuenta</label>
+        <div class="ph"><img id="printLogo" alt="Escudo" /><div><h2 id="printSchoolName" style="color:var(--bd);">Quiero Fútbol</h2><div id="printSubtitle" style="font-size:.9rem;color:var(--m);">Listado</div></div></div>
+        <div class="ch np"><div class="ct">📋 Listados Personalizables</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="exportReportCSV()">📥 Excel</button><button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ PDF / Imprimir</button></div></div>
+        <div class="np">
+          <div class="cgrid" id="reportColumnsBox">
+            <label class="ci"><input type="checkbox" value="fullName" checked onchange="renderReport()"> Nombre</label>
+            <label class="ci"><input type="checkbox" value="group" checked onchange="renderReport()"> Grupo</label>
+            <label class="ci"><input type="checkbox" value="age" checked onchange="renderReport()"> Edad</label>
+            <label class="ci"><input type="checkbox" value="birthDate" checked onchange="renderReport()"> F. Nac.</label>
+            <label class="ci"><input type="checkbox" value="joinDate" checked onchange="renderReport()"> Ingreso</label>
+            <label class="ci"><input type="checkbox" value="medicalExpiry" checked onchange="renderReport()"> Venc. Aptitud</label>
+            <label class="ci"><input type="checkbox" value="healthInfo" onchange="renderReport()"> Mutualista/Emerg.</label>
+            <label class="ci"><input type="checkbox" value="guardian" onchange="renderReport()"> Padre/Madre/Tutor</label>
+            <label class="ci"><input type="checkbox" value="guardian2" onchange="renderReport()"> Otro adulto</label>
+            <label class="ci"><input type="checkbox" value="imageConsent" onchange="renderReport()"> Der. Imagen</label>
+            <label class="ci"><input type="checkbox" value="currentFee" onchange="renderReport()"> Cuota Mes</label>
+            <label class="ci"><input type="checkbox" value="paymentMethod" onchange="renderReport()"> Cuenta</label>
           </div>
-          <div class="toolbar">
-            <div class="form-group"><label>Grupo</label><select id="repGroupFilter" onchange="renderReport()"></select></div>
-            <div class="form-group"><label>Cuota mes</label><select id="repFeeFilter" onchange="renderReport()"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="paid">Pagadas</option><option value="scholarship">Becados</option></select></div>
-            <div class="form-group"><label>Cuenta</label><select id="repMethodFilter" onchange="renderReport()"><option value="all">Todas</option><option value="brou">Brou</option><option value="itau">Itaú</option><option value="efectivo">Efectivo</option></select></div>
-            <div class="form-group"><label>Ordenar</label><select id="repSort" onchange="renderReport()"><option value="name_asc">Nombre A-Z</option><option value="name_desc">Nombre Z-A</option><option value="age_asc">Edad menor</option><option value="age_desc">Edad mayor</option><option value="dob_asc">F. Nac.</option><option value="join_desc">Ingreso reciente</option><option value="join_asc">Ingreso antiguo</option><option value="med_asc">Venc. Aptitud</option></select></div>
-            <div class="form-group" style="width:80px;"><label>Edad mín</label><input type="number" id="repMinAge" min="0" max="25" oninput="renderReport()" /></div>
-            <div class="form-group" style="width:80px;"><label>Edad máx</label><input type="number" id="repMaxAge" min="0" max="25" oninput="renderReport()" /></div>
-            <div class="form-group"><label>Aptitud</label><select id="repMedFilter" onchange="renderReport()"><option value="all">Todas</option><option value="valid">Vigente</option><option value="expiring">Por vencer</option><option value="expired">Vencida</option><option value="none">Sin cargar</option></select></div>
-            <div class="form-group"><label>Alumnos</label><select id="repActiveFilter" onchange="renderReport()"><option value="active">Activos</option><option value="all">Todos</option></select></div>
+          <div class="tb">
+            <div class="fgrp"><label>Grupo</label><select id="repGroupFilter" onchange="renderReport()"></select></div>
+            <div class="fgrp"><label>Cuota</label><select id="repFeeFilter" onchange="renderReport()"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="paid">Pagadas</option><option value="scholarship">Becados</option></select></div>
+            <div class="fgrp"><label>Cuenta</label><select id="repMethodFilter" onchange="renderReport()"><option value="all">Todas</option><option value="brou">Brou</option><option value="itau">Itaú</option><option value="efectivo">Efectivo</option></select></div>
+            <div class="fgrp"><label>Ordenar</label><select id="repSort" onchange="renderReport()"><option value="name_asc">Nombre A-Z</option><option value="name_desc">Nombre Z-A</option><option value="age_asc">Edad menor</option><option value="age_desc">Edad mayor</option><option value="dob_asc">F. Nac.</option><option value="join_desc">Ingreso reciente</option><option value="join_asc">Ingreso antiguo</option><option value="med_asc">Venc. Aptitud</option></select></div>
+            <div class="fgrp" style="width:75px;"><label>Edad mín</label><input type="number" id="repMinAge" min="0" max="25" oninput="renderReport()" /></div>
+            <div class="fgrp" style="width:75px;"><label>Edad máx</label><input type="number" id="repMaxAge" min="0" max="25" oninput="renderReport()" /></div>
+            <div class="fgrp"><label>Aptitud</label><select id="repMedFilter" onchange="renderReport()"><option value="all">Todas</option><option value="valid">Vigente</option><option value="expiring">Por vencer</option><option value="expired">Vencida</option><option value="none">Sin cargar</option></select></div>
+            <div class="fgrp"><label>Alumnos</label><select id="repActiveFilter" onchange="renderReport()"><option value="active">Activos</option><option value="all">Todos</option></select></div>
           </div>
         </div>
-        <div id="reportCount" style="font-size:.85rem;color:var(--muted);margin-bottom:8px;font-weight:600;"></div>
-        <div class="table-wrap"><table><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div>
+        <div id="reportCount" style="font-size:.85rem;color:var(--m);margin-bottom:8px;font-weight:600;"></div>
+        <div class="tw"><table><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div>
       </div>
     </section>
 
     <section id="tab-config" class="section">
-      <div class="card" style="border-left:5px solid var(--orange);">
-        <div class="card-header"><div class="card-title">☁️ Sincronización Android y iPad</div><span id="cfgCloudBadge" class="badge badge-gray">Sin configurar</span></div>
-        <div class="form-grid">
-          <div class="form-group" style="grid-column:1/-1;"><label>Link de Sincronización (Google Apps Script /exec)</label><input type="url" id="cfgSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-          <div class="form-group"><label>Clave / PIN</label><input type="text" id="cfgSyncPin" placeholder="quiero2026" /></div>
-          <div class="form-group" style="justify-content:flex-end;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="saveSyncConfig()">🔗 Conectar</button><button class="btn btn-outline" onclick="forcePushCloud()">⬆️ Subir a nube</button></div></div>
+      <div class="card" style="border-left:5px solid var(--g);">
+        <div class="ch"><div class="ct">🔗 Link de Inscripción para Padres</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="cfgParentLinkPreview" readonly style="flex:1;min-width:220px;font-size:.82rem;" /><button class="btn btn-green" onclick="copyParentLink()">📋 Copiar Link para Padres</button></div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--o);">
+        <div class="ch"><div class="ct">☁️ Sincronización Android y iPad</div><span id="cfgCloudBadge" class="badge bg-gr">Sin configurar</span></div>
+        <div class="fg">
+          <div class="fgrp" style="grid-column:1/-1;"><label>Link Google Script (/exec)</label><input type="url" id="cfgSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+          <div class="fgrp"><label>Clave / PIN</label><input type="text" id="cfgSyncPin" placeholder="quiero2026" /></div>
+          <div class="fgrp" style="justify-content:flex-end;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="saveSyncConfig()">🔗 Conectar</button><button class="btn btn-outline" onclick="forcePushCloud()">⬆️ Subir a nube</button></div></div>
         </div>
-        <div id="cfgSyncInfo" style="margin-top:10px;font-size:.82rem;color:var(--muted);"></div>
+        <div id="cfgSyncInfo" style="margin-top:10px;font-size:.82rem;color:var(--m);"></div>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-title">🛡️ Escudo, Grupos y Configuración</div></div>
-        <div class="form-grid" style="align-items:start;">
+        <div class="ch"><div class="ct">🛡️ Escudo, Grupos y Configuración</div></div>
+        <div class="fg" style="align-items:start;">
           <div style="text-align:center;background:var(--bg);padding:20px;border-radius:12px;">
-            <img id="configLogoPreview" style="width:140px;height:140px;object-fit:contain;border-radius:12px;border:3px solid var(--orange);background:#fff;padding:6px;" alt="Escudo" />
+            <img id="configLogoPreview" style="width:140px;height:140px;object-fit:contain;border-radius:12px;border:3px solid var(--o);background:#fff;padding:6px;" alt="Escudo" />
             <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center;">
               <label class="btn btn-primary" style="cursor:pointer;">📷 Cambiar Escudo<input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" /></label>
               <button class="btn btn-outline btn-sm" onclick="resetDefaultLogo()">Escudo por defecto</button>
@@ -264,12 +262,12 @@
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <div class="form-group"><label>Nombre de la Escuelita</label><input type="text" id="cfgSchoolName" /></div>
-            <div class="form-grid"><div class="form-group"><label>Grupo 1</label><input type="text" id="cfgGroup1" /></div><div class="form-group"><label>Grupo 2</label><input type="text" id="cfgGroup2" /></div></div>
-            <div class="form-grid"><div class="form-group"><label>Cuota mensual sugerida ($)</label><input type="number" id="cfgDefaultFee" min="0" step="50" /></div><div class="form-group"><label>Hora de cancha ($)</label><input type="number" id="cfgFieldCost" min="0" step="50" /></div></div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-blue" onclick="saveConfig()">💾 Guardar Configuración</button><button class="btn btn-outline" onclick="openModal('iosHelpModal')">📱 Cómo instalar</button></div>
-            <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;">
-            <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ Descargar Respaldo (.json)</button><label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆️ Restaurar Respaldo<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label></div>
+            <div class="fgrp"><label>Nombre Escuelita</label><input type="text" id="cfgSchoolName" /></div>
+            <div class="fg"><div class="fgrp"><label>Grupo 1</label><input type="text" id="cfgGroup1" /></div><div class="fgrp"><label>Grupo 2</label><input type="text" id="cfgGroup2" /></div></div>
+            <div class="fg"><div class="fgrp"><label>Cuota sugerida ($)</label><input type="number" id="cfgDefaultFee" min="0" step="50" /></div><div class="fgrp"><label>Hora cancha ($)</label><input type="number" id="cfgFieldCost" min="0" step="50" /></div></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-blue" onclick="saveConfig()">💾 Guardar</button><button class="btn btn-outline" onclick="openModal('iosHelpModal')">📱 Cómo instalar</button></div>
+            <hr style="border:none;border-top:1px solid var(--br);margin:6px 0;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ Respaldo (.json)</button><label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆️ Restaurar<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label></div>
           </div>
         </div>
       </div>
@@ -278,361 +276,62 @@
 
   <div id="toast" class="toast"></div>
 
-  <div class="modal-backdrop" id="studentModal">
+  <div class="mb" id="studentModal">
     <div class="modal">
-      <div class="modal-header"><h3 id="studentModalTitle">Nuevo Niño</h3><button class="btn btn-outline btn-sm" onclick="closeModal('studentModal')">✕</button></div>
+      <div class="mh"><h3 id="studentModalTitle">Nuevo Niño</h3><button class="btn btn-outline btn-sm" onclick="closeModal('studentModal')">✕</button></div>
       <form id="studentForm" onsubmit="saveStudent(event)">
-        <div class="modal-body">
+        <div class="mbody">
           <input type="hidden" id="stId" />
-          <div class="form-grid">
-            <div class="form-group" style="grid-column:1/-1;"><label>Nombre Completo *</label><input type="text" id="stName" required placeholder="Ej: Mateo Rodríguez" /></div>
-            <div class="form-group"><label>Grupo (manual) *</label><select id="stGroup" required></select></div>
-            <div class="form-group"><label>Estado</label><select id="stActive"><option value="true">Activo</option><option value="false">Inactivo</option></select></div>
-            <div class="form-group" style="grid-column:1/-1;"><label class="check-item" style="background:var(--purple-bg);padding:10px 12px;border-radius:8px;border:1px solid #c4b5fd;"><input type="checkbox" id="stScholarship" /><span style="color:var(--purple);">🎓 Niño Becado (exonerado de cuota — $0)</span></label></div>
-            <div class="form-group" style="grid-column:1/-1;"><label>Fecha de Ingreso (Mes y Año)</label><div class="row-2"><select id="stJoinMonth"></select><select id="stJoinYear"></select></div></div>
-            <div class="form-group"><label>Fecha de Nacimiento (opcional)</label><input type="date" id="stDob" onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--blue);font-weight:700;"></small></div>
-            <div class="form-group"><label>Venc. Aptitud Física</label><input type="date" id="stMed" /></div>
-            <div class="form-group"><label>Tutor</label><input type="text" id="stGuardian" /></div>
-            <div class="form-group"><label>Teléfono</label><input type="tel" id="stPhone" /></div>
-            <div class="form-group" style="grid-column:1/-1;"><label>Observaciones</label><textarea id="stNotes" rows="2"></textarea></div>
+          <div class="fg">
+            <div class="fgrp" style="grid-column:1/-1;"><label>Nombre Completo *</label><input type="text" id="stName" required placeholder="Ej: Mateo Rodríguez" /></div>
+            <div class="fgrp"><label>Grupo (manual)</label><select id="stGroup"></select></div>
+            <div class="fgrp"><label>Estado</label><select id="stActive"><option value="true">Activo</option><option value="false">Inactivo</option></select></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label class="ci sbox" style="margin:0;"><input type="checkbox" id="stScholarship" /><span style="color:var(--p);">🎓 Niño Becado (exonerado — $0)</span></label></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label>Fecha de Ingreso (Mes y Año)</label><div class="row-2"><select id="stJoinMonth"></select><select id="stJoinYear"></select></div></div>
+            <div class="fgrp"><label>Fecha de Nacimiento (opcional)</label><input type="date" id="stDob" onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--b);font-weight:700;"></small></div>
+            <div class="fgrp"><label>Venc. Aptitud Física</label><input type="date" id="stMed" /></div>
+            <div class="fgrp"><label>Mutualista</label><input type="text" id="stMutualista" /></div>
+            <div class="fgrp"><label>Emergencia médica</label><input type="text" id="stEmergencia" /></div>
+            <div class="fgrp"><label>Padre, madre o tutor</label><input type="text" id="stGuardian" /></div>
+            <div class="fgrp"><label>Teléfono</label><input type="tel" id="stPhone" /></div>
+            <div class="fgrp"><label>Otro adulto contacto (opcional)</label><input type="text" id="stGuardian2" /></div>
+            <div class="fgrp"><label>Teléfono otro adulto (opcional)</label><input type="tel" id="stPhone2" /></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label class="ci cbox"><input type="checkbox" id="stImageConsent" /><span style="color:var(--bd);">📸 Consentimiento de derecho de imagen (fotos/videos solo para redes de la escuelita)</span></label></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label>Observaciones</label><textarea id="stNotes" rows="2"></textarea></div>
           </div>
         </div>
-        <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div>
+        <div class="mf"><button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div>
       </form>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="paymentModal">
+  <div class="mb" id="paymentModal">
     <div class="modal" style="max-width:460px;">
-      <div class="modal-header"><h3 id="payModalTitle">Registrar Cuota</h3><button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button></div>
+      <div class="mh"><h3 id="payModalTitle">Registrar Cuota</h3><button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button></div>
       <form onsubmit="savePayment(event)">
-        <div class="modal-body">
+        <div class="mbody">
           <input type="hidden" id="pmStudentId" /><input type="hidden" id="pmYear" /><input type="hidden" id="pmMonth" />
-          <div style="background:var(--blue-light);padding:10px 14px;border-radius:8px;margin-bottom:14px;"><div id="pmStudentName" style="font-weight:800;color:var(--blue-dark);"></div><div id="pmPeriodLabel" style="font-size:.85rem;color:var(--blue);font-weight:600;"></div></div>
-          <div class="schol-box">
-            <label class="check-item" style="color:var(--purple);"><input type="checkbox" id="pmScholarship" onchange="togglePaymentScholarship()" /><span>🎓 Niño Becado (Anular costo - $0)</span></label>
-            <label class="check-item" id="pmScholarshipAllWrap" style="display:none;font-size:.82rem;color:var(--blue-dark);padding-left:24px;"><input type="checkbox" id="pmScholarshipAll" /><span>Dejar becado fijo todos los meses</span></label>
-          </div>
-          <div class="form-group" id="pmMethodWrap" style="margin-bottom:14px;"><label>Cuenta / Medio *</label><div class="method-grid"><label class="method-opt opt-brou"><input type="radio" name="pmMethod" value="brou" onchange="updateMethodUI()" /><span>Brou</span></label><label class="method-opt opt-itau"><input type="radio" name="pmMethod" value="itau" onchange="updateMethodUI()" /><span>Itaú</span></label><label class="method-opt opt-efectivo"><input type="radio" name="pmMethod" value="efectivo" onchange="updateMethodUI()" /><span>Efectivo</span></label></div></div>
-          <div class="form-grid">
-            <div class="form-group"><label>Monto ($) *</label><input type="number" id="pmAmount" min="0" step="1" required /><small id="pmAmountHint" style="color:var(--muted);">Editable.</small></div>
-            <div class="form-group"><label>Fecha *</label><input type="date" id="pmDate" required /></div>
-            <div class="form-group" style="grid-column:1/-1;"><label>Nota</label><input type="text" id="pmNote" /></div>
-          </div>
+          <div style="background:var(--bl);padding:10px 14px;border-radius:8px;margin-bottom:14px;"><div id="pmStudentName" style="font-weight:800;color:var(--bd);"></div><div id="pmPeriodLabel" style="font-size:.85rem;color:var(--b);font-weight:600;"></div></div>
+          <div class="sbox"><label class="ci" style="color:var(--p);"><input type="checkbox" id="pmScholarship" onchange="togglePaymentScholarship()" /><span>🎓 Niño Becado (Anular costo - $0)</span></label><label class="ci" id="pmScholarshipAllWrap" style="display:none;font-size:.82rem;color:var(--bd);padding-left:24px;"><input type="checkbox" id="pmScholarshipAll" /><span>Becado fijo todos los meses</span></label></div>
+          <div class="fgrp" id="pmMethodWrap" style="margin-bottom:14px;"><label>Cuenta / Medio *</label><div class="mg"><label class="mo ob"><input type="radio" name="pmMethod" value="brou" onchange="updateMethodUI()" /><span>Brou</span></label><label class="mo oi"><input type="radio" name="pmMethod" value="itau" onchange="updateMethodUI()" /><span>Itaú</span></label><label class="mo oe"><input type="radio" name="pmMethod" value="efectivo" onchange="updateMethodUI()" /><span>Efectivo</span></label></div></div>
+          <div class="fg"><div class="fgrp"><label>Monto ($) *</label><input type="number" id="pmAmount" min="0" step="1" required /><small id="pmAmountHint" style="color:var(--m);">Editable.</small></div><div class="fgrp"><label>Fecha *</label><input type="date" id="pmDate" required /></div><div class="fgrp" style="grid-column:1/-1;"><label>Nota</label><input type="text" id="pmNote" /></div></div>
         </div>
-        <div class="modal-footer"><button type="button" id="pmDeleteBtn" class="btn btn-danger" style="margin-right:auto;" onclick="deletePayment()">Marcar Impago</button><button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div>
+        <div class="mf"><button type="button" id="pmDeleteBtn" class="btn btn-danger" style="margin-right:auto;" onclick="deletePayment()">Marcar Impago</button><button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div>
       </form>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="iosHelpModal">
+  <div class="mb" id="iosHelpModal">
     <div class="modal" style="max-width:460px;">
-      <div class="modal-header"><h3>📲 Cómo instalar</h3><button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button></div>
-      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-        <div style="background:var(--blue-light);padding:12px;border-radius:8px;"><strong>🍏 iPad (Safari):</strong> Compartir ⬆️ → <strong>Agregar a inicio</strong> → Agregar.</div>
-        <div style="background:var(--orange-light);padding:12px;border-radius:8px;"><strong>🤖 Android (Chrome):</strong> Menú ⋮ → <strong>Instalar aplicación</strong>.</div>
+      <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid var(--br);display:flex;justify-content:space-between;align-items:center;"><h3 style="color:var(--bd);">📲 Cómo instalar</h3><button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button></div>
+      <div class="mbody" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--bl);padding:12px;border-radius:8px;"><strong>🍏 iPad (Safari):</strong> Compartir ⬆️ → <strong>Agregar a inicio</strong> → Agregar.</div>
+        <div style="background:var(--ol);padding:12px;border-radius:8px;"><strong>🤖 Android (Chrome):</strong> Menú ⋮ → <strong>Instalar aplicación</strong>.</div>
       </div>
-      <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('iosHelpModal')">Entendido</button></div>
+      <div class="mf"><button class="btn btn-primary" onclick="closeModal('iosHelpModal')">Entendido</button></div>
     </div>
   </div>
 
-  <script>
-    const DEFAULT_LOGO_SVG=`data:image/svg+xml;utf8,`+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><path d="M120 8 L220 45 L220 135 C220 198 172 238 120 254 C68 238 20 198 20 135 L20 45 Z" fill="#0a308f" stroke="#ff5e00" stroke-width="5"/><g fill="#ff5e00"><polygon points="120,24 128,64 112,64"/><polygon points="155,34 146,72 134,66"/><polygon points="186,55 162,84 152,75"/><polygon points="205,86 172,102 167,90"/><polygon points="85,34 94,72 106,66"/><polygon points="54,55 78,84 88,75"/><polygon points="35,86 68,102 73,90"/></g><circle cx="120" cy="122" r="56" fill="#fff" stroke="#111827" stroke-width="4"/><polygon points="120,104 136,116 130,135 110,135 104,116" fill="#111827"/><polygon points="120,66 135,76 128,90 112,90 105,76" fill="#111827"/><polygon points="168,105 174,122 158,132 150,115" fill="#111827"/><polygon points="72,105 66,122 82,132 90,115" fill="#111827"/><polygon points="145,168 160,154 144,145 133,160" fill="#111827"/><polygon points="95,168 80,154 96,145 107,160" fill="#111827"/><path d="M10 176 L230 176 L218 197 L230 218 L10 218 L22 197 Z" fill="#ff5e00" stroke="#062166" stroke-width="3"/><text x="120" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#111827">ESCUELITA</text><text x="120" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="#111827">QUIERO FÚTBOL</text></svg>`);
-    const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-    const SHORT_M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    const STORAGE_KEY='quiero_futbol_app_v1', SYNC_CFG_KEY='quiero_futbol_sync_cfg_v1';
-    let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[]};
-    let syncMeta={url:'',pin:'quiero2026',lastSyncedAt:0,dirty:false}, paymentView='monthly', expenseView='field', deferredInstallPrompt=null, toastTimer=null;
-
-    function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3200)}
-    if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;if(!localStorage.getItem('qf_hide_install'))document.getElementById('installBanner').classList.add('show')});
-    function checkIosInstallBanner(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),st=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(ios&&!st&&!localStorage.getItem('qf_hide_install')){document.getElementById('installBannerText').textContent='En iPad tocá "Instalar App" para agregarla al inicio.';document.getElementById('installBanner').classList.add('show')}}
-    async function triggerInstall(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();const{outcome}=await deferredInstallPrompt.userChoice;if(outcome==='accepted')document.getElementById('installBanner').classList.remove('show');deferredInstallPrompt=null}else openModal('iosHelpModal')}
-    function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');document.getElementById('installBanner').classList.remove('show')}
-    function downloadPwaIcons(){const img=new Image();img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||DEFAULT_LOGO_SVG}
-
-    function loadSyncMeta(){try{const r=localStorage.getItem(SYNC_CFG_KEY);if(r)syncMeta={...syncMeta,...JSON.parse(r)}}catch(e){}}
-    function saveSyncMeta(){localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncMeta));updateSyncUI()}
-    function updateSyncUI(){
-      const b=document.getElementById('syncBtn'),s=document.getElementById('syncStatusSub'),bg=document.getElementById('cfgCloudBadge'),nf=document.getElementById('cfgSyncInfo');
-      document.getElementById('cfgSyncUrl').value=syncMeta.url||'';document.getElementById('cfgSyncPin').value=syncMeta.pin||'';
-      if(!syncMeta.url){b.className='sync-btn';b.textContent='🔄 Actualizar';s.textContent='Control de Escuelita';if(bg){bg.className='badge badge-gray';bg.textContent='Sin configurar'}if(nf)nf.textContent='Configurá el link arriba.';return}
-      const lt=syncMeta.lastSyncedAt?new Date(syncMeta.lastSyncedAt).toLocaleString('es-UY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Nunca';
-      if(syncMeta.dirty){b.className='sync-btn pending';b.textContent='🔄 Actualizar •';s.textContent='Cambios sin subir';if(bg){bg.className='badge badge-amber';bg.textContent='Pendiente'}}
-      else{b.className='sync-btn synced';b.textContent='🔄 Actualizar';s.textContent=syncMeta.lastSyncedAt?`Sync: ${lt}`:'Conectado';if(bg){bg.className='badge badge-green';bg.textContent='Conectado'}}
-      if(nf)nf.textContent=`Última sincronización: ${lt}`;
-    }
-    async function cloudFetchGet(){const sep=syncMeta.url.includes('?')?'&':'?',r=await fetch(`${syncMeta.url}${sep}pin=${encodeURIComponent(syncMeta.pin)}&t=${Date.now()}`),j=await r.json();if(j.ok===false)throw new Error(j.error||'PIN inválido');return j}
-    async function cloudFetchPost(p){const r=await fetch(syncMeta.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:syncMeta.pin,updatedAt:p.updatedAt,data:p})}),j=await r.json();if(j.ok===false)throw new Error(j.error||'Error al subir');return j}
-    async function checkSwUpdate(){try{if(!('serviceWorker'in navigator))return false;const r=await navigator.serviceWorker.getRegistration();if(!r)return false;await r.update();if(r.waiting){r.waiting.postMessage('SKIP_WAITING');return true}}catch(e){}return false}
-    async function syncNow(silent=false){
-      const b=document.getElementById('syncBtn');
-      if(!syncMeta.url){if(await checkSwUpdate()){showToast('🚀 Nueva versión, recargando...');setTimeout(()=>location.reload(),900);return}if(!silent){switchTab('config');showToast('Pegá tu Link de Sincronización en Ajustes.')}return}
-      if(!navigator.onLine){if(!silent)showToast('📵 Sin internet.');return}
-      b.disabled=true;b.textContent='⏳ Actualizando...';
-      try{
-        const c=await cloudFetchGet(),ct=Number(c.updatedAt||0),hasC=c&&c.data&&Array.isArray(c.data.students);
-        if(syncMeta.dirty){
-          if(hasC&&ct>syncMeta.lastSyncedAt){if(confirm('Hay cambios en la nube y locales.\n• ACEPTAR: descargar nube.\n• CANCELAR: subir este equipo.')){applyCloudState(c.data,ct);showToast('✅ Actualizado desde la nube.')}else{await pushLocalToCloud();showToast('✅ Subido a la nube.')}}
-          else{await pushLocalToCloud();if(!silent)showToast('✅ Cambios subidos.')}
-        }else{
-          if(hasC&&ct>(state.updatedAt||0)){applyCloudState(c.data,ct);showToast('✅ ¡Actualizado!')}
-          else if(!hasC&&(state.students.length||state.fieldLogs.length||state.coachLogs.length)){await pushLocalToCloud();showToast('✅ Subido a la nube.')}
-          else{syncMeta.lastSyncedAt=Date.now();saveSyncMeta();if(!silent)showToast('✅ Ya tenés lo último.')}
-        }
-        if(await checkSwUpdate()){showToast('🚀 Nueva versión, recargando...');setTimeout(()=>location.reload(),1000)}
-      }catch(err){if(!silent)alert('❌ Error al sincronizar: '+err.message)}finally{b.disabled=false;updateSyncUI()}
-    }
-    function normalizeState(p){
-      const c={schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)'],...(p.config||{})};
-      if(!Array.isArray(c.groups)||c.groups.length<2)c.groups=['Grupo 1 (Menores)','Grupo 2 (Mayores)'];if(c.fieldHourCost==null)c.fieldHourCost=1600;
-      return{updatedAt:p.updatedAt||0,config:c,students:Array.isArray(p.students)?p.students:[],payments:p.payments||{},fieldLogs:Array.isArray(p.fieldLogs)?p.fieldLogs:[],fieldPaid:p.fieldPaid||{},coachLogs:Array.isArray(p.coachLogs)?p.coachLogs:[]};
-    }
-    function applyCloudState(d,t){state=normalizeState({...d,updatedAt:t||Date.now()});localStorage.setItem(STORAGE_KEY,JSON.stringify(state));syncMeta.lastSyncedAt=t||Date.now();syncMeta.dirty=false;saveSyncMeta();applyBranding();resetFieldForm();resetCoachForm();renderAll()}
-    async function pushLocalToCloud(){if(!state.updatedAt)state.updatedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));await cloudFetchPost(state);syncMeta.lastSyncedAt=state.updatedAt;syncMeta.dirty=false;saveSyncMeta()}
-    async function autoPushIfConfigured(){if(!syncMeta.url||!navigator.onLine)return;try{await pushLocalToCloud();showToast('☁️ Guardado en la nube')}catch(e){updateSyncUI()}}
-    async function saveSyncConfig(){syncMeta.url=document.getElementById('cfgSyncUrl').value.trim();syncMeta.pin=document.getElementById('cfgSyncPin').value.trim();saveSyncMeta();if(!syncMeta.url)return showToast('Nube desactivada.');await syncNow(false)}
-    async function forcePushCloud(){syncMeta.url=document.getElementById('cfgSyncUrl').value.trim();syncMeta.pin=document.getElementById('cfgSyncPin').value.trim();if(!syncMeta.url)return alert('Pegá el Link primero.');if(!confirm('¿Subir todos los datos actuales a la nube?'))return;try{state.updatedAt=Date.now();await pushLocalToCloud();showToast('☁️ Subido a la nube.')}catch(e){alert('❌ Error: '+e.message)}}
-
-    function loadState(){try{const r=localStorage.getItem(STORAGE_KEY);if(r)state=normalizeState(JSON.parse(r))}catch(e){}}
-    function saveState(){state.updatedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));if(syncMeta.url){syncMeta.dirty=true;saveSyncMeta();autoPushIfConfigured()}}
-    function initApp(){loadSyncMeta();loadState();populatePeriodSelectors();applyBranding();resetFieldForm();resetCoachForm();updateSyncUI();renderAll();checkIosInstallBanner();if(syncMeta.url&&navigator.onLine)setTimeout(()=>syncNow(true),400)}
-
-    function populatePeriodSelectors(){
-      const n=new Date(),cm=n.getMonth()+1,cy=n.getFullYear(),om=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
-      let yh='';for(let y=cy-2;y<=cy+2;y++)yh+=`<option value="${y}">${y}</option>`;
-      ['payMonthSelect','fieldMonthSelect','coachMonthSelect'].forEach(id=>{const e=document.getElementById(id);e.innerHTML=om;e.value=String(cm)});
-      ['payYearSelect','fieldYearSelect','coachYearSelect'].forEach(id=>{const e=document.getElementById(id);e.innerHTML=yh;e.value=String(cy)});
-      document.getElementById('stJoinMonth').innerHTML='<option value="">Mes...</option>'+SHORT_M.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
-      let jy='<option value="">Año...</option>';for(let y=cy+1;y>=cy-8;y--)jy+=`<option value="${y}">${y}</option>`;
-      document.getElementById('stJoinYear').innerHTML=jy;
-    }
-    function populateGroupSelects(){
-      const g1=state.config.groups[0]||'Grupo 1',g2=state.config.groups[1]||'Grupo 2';
-      ['dashPendingGroupFilter','studentGroupFilter','payGroupFilter','repGroupFilter'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const p=e.value||'all';e.innerHTML=`<option value="all">Todos los grupos</option><option value="1">${escapeHtml(g1)}</option><option value="2">${escapeHtml(g2)}</option><option value="none">Sin asignar</option>`;e.value=['all','1','2','none'].includes(p)?p:'all'});
-      const sg=document.getElementById('stGroup');if(sg){const p=sg.value||'1';sg.innerHTML=`<option value="1">${escapeHtml(g1)}</option><option value="2">${escapeHtml(g2)}</option>`;sg.value=(p==='1'||p==='2')?p:'1'}
-    }
-    function applyBranding(){
-      const l=state.config.logoDataUrl||DEFAULT_LOGO_SVG,n=state.config.schoolName||'Quiero Fútbol';
-      ['headerLogo','configLogoPreview','printLogo'].forEach(id=>document.getElementById(id).src=l);
-      document.getElementById('headerSchoolName').textContent=n;document.getElementById('printSchoolName').textContent=n;document.title=`${n} - Control`;
-      document.getElementById('cfgSchoolName').value=n;document.getElementById('cfgDefaultFee').value=state.config.defaultFee??1500;
-      document.getElementById('cfgFieldCost').value=state.config.fieldHourCost??1600;
-      document.getElementById('cfgGroup1').value=state.config.groups[0]||'Grupo 1 (Menores)';document.getElementById('cfgGroup2').value=state.config.groups[1]||'Grupo 2 (Mayores)';
-      populateGroupSelects();
-    }
-    function renderAll(){renderDashboard();renderStudents();renderPayments();renderField();renderCoaches();renderReport()}
-
-    function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-    function getGroupLabel(v){return v==='1'?(state.config.groups[0]||'Grupo 1'):(v==='2'?(state.config.groups[1]||'Grupo 2'):'Sin asignar')}
-    function getGroupBadgeHtml(v){return`<span class="badge ${v==='1'?'badge-blue':(v==='2'?'badge-orange':'badge-gray')}">${escapeHtml(getGroupLabel(v))}</span>`}
-    function normalizeMethod(m){return m==='italia'?'itau':(m||'')}
-    function getMethodLabel(m){const x=normalizeMethod(m);return x==='brou'?'Brou':(x==='itau'?'Itaú':(x==='efectivo'?'Efectivo':'-'))}
-    function getMethodBadgeHtml(m){const x=normalizeMethod(m);return x==='brou'?'<span class="badge badge-blue">Brou</span>':(x==='itau'?'<span class="badge badge-orange">Itaú</span>':(x==='efectivo'?'<span class="badge badge-green">Efectivo</span>':'<span class="badge badge-gray">Sin indicar</span>'))}
-    function matchesGroupFilter(s,f){return f==='all'?true:(f==='none'?(s.group!=='1'&&s.group!=='2'):s.group===f)}
-    function parseLocalDate(s){if(!s)return null;const p=s.split('-').map(Number);return p.length===3?new Date(p[0],p[1]-1,p[2]):null}
-    function formatDateAR(s){if(!s)return'-';const p=s.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:s}
-    function formatJoinDate(ym){if(!ym)return'-';const p=ym.split('-');if(p.length!==2)return ym;return`${SHORT_M[Number(p[1])-1]||p[1]}/${p[0]}`}
-    function getTodayISO(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-    function calcAge(dob){const b=parseLocalDate(dob);if(!b)return null;const t=new Date();let a=t.getFullYear()-b.getFullYear();const m=t.getMonth()-b.getMonth();if(m<0||(m===0&&t.getDate()<b.getDate()))a--;return a}
-    function getMedicalStatus(e){if(!e)return{code:'none',label:'Sin cargar',badge:'badge-gray',days:null};const x=parseLocalDate(e),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=Math.round((x-t)/86400000);if(d<0)return{code:'expired',label:`Vencida (${Math.abs(d)}d)`,badge:'badge-red',days:d};if(d<=30)return{code:'expiring',label:d===0?'Vence hoy':`Vence en ${d}d`,badge:'badge-amber',days:d};return{code:'valid',label:'Vigente',badge:'badge-green',days:d}}
-    function formatMoney(n){const v=Math.round(Number(n||0));return(v<0?'-$':'$')+Math.abs(v).toLocaleString('es-UY')}
-    function paymentKey(id,y,m){return`${id}_${y}_${m}`}
-    function getMonthFeeStatus(s,y,m){const p=state.payments[paymentKey(s.id,y,m)];if(p)return p.scholarship?{status:'scholarship',pay:p,fixed:!!s.scholarship}:{status:'paid',pay:p,fixed:false};return s.scholarship?{status:'scholarship',pay:null,fixed:true}:{status:'pending',pay:null,fixed:false}}
-    function getMonthCollectedTotal(y,m){let t=0;state.students.filter(s=>s.active!==false).forEach(s=>{const f=getMonthFeeStatus(s,y,m);if(f.status==='paid')t+=Number(f.pay.amount||0)});return t}
-    function getMonthFieldStats(y,m){const p=`${y}-${String(m).padStart(2,'0')}`,logs=state.fieldLogs.filter(l=>(l.date||'').startsWith(p)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));let h=0,c=0;logs.forEach(l=>{const hr=Number(l.hours||0);h+=hr;c+=Math.round(hr*Number(l.rate||0))});return{logs,hours:Math.round(h*100)/100,cost:c,paidInfo:state.fieldPaid[`${y}_${m}`]||null}}
-    function getMonthCoachStats(y,m){const p=`${y}-${String(m).padStart(2,'0')}`,logs=state.coachLogs.filter(l=>(l.date||'').startsWith(p)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));let tot=0,pt=0,pe=0;logs.forEach(l=>{const a=Number(l.amount||0);tot+=a;if(l.paid)pt+=a;else pe+=a});return{logs,total:tot,paidTotal:pt,pendingTotal:pe}}
-
-    function switchTab(id){
-      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-      document.getElementById(`tab-${id}`).classList.add('active');
-      const btn=document.querySelector(`.nav-btn[data-tab="${id}"]`);if(btn)btn.classList.add('active');
-      if(id==='dashboard')renderDashboard();if(id==='expenses'){renderField();renderCoaches()}if(id==='reports')renderReport();
-    }
-    function setExpenseView(v){expenseView=v;document.getElementById('expBtnField').classList.toggle('active',v==='field');document.getElementById('expBtnCoaches').classList.toggle('active',v==='coaches');document.getElementById('expFieldView').style.display=v==='field'?'block':'none';document.getElementById('expCoachesView').style.display=v==='coaches'?'block':'none';if(v==='field')renderField();else renderCoaches()}
-    function openExpensesTab(v){switchTab('expenses');setExpenseView(v)}
-    function goToPendingPayments(){const n=new Date();document.getElementById('payMonthSelect').value=String(n.getMonth()+1);document.getElementById('payYearSelect').value=String(n.getFullYear());document.getElementById('payStatusFilter').value='pending';document.getElementById('payMethodFilter').value='all';document.getElementById('payGroupFilter').value=document.getElementById('dashPendingGroupFilter').value||'all';setPaymentView('monthly');switchTab('payments')}
-
-    function renderDashboard(){
-      const active=state.students.filter(s=>s.active!==false),now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
-      let paid=0,schol=0,coll=0,sB=0,sI=0,sE=0,g1=0,g2=0;const med=[],pend=[];
-      active.forEach(s=>{
-        if(s.group==='1')g1++;if(s.group==='2')g2++;
-        const f=getMonthFeeStatus(s,cy,cm);
-        if(f.status==='paid'){paid++;const a=Number(f.pay.amount||0);coll+=a;const m=normalizeMethod(f.pay.method);if(m==='brou')sB+=a;else if(m==='itau')sI+=a;else if(m==='efectivo')sE+=a}
-        else if(f.status==='scholarship')schol++;else pend.push(s);
-        const ms=getMedicalStatus(s.medicalExpiry);if(ms.code!=='valid')med.push({student:s,status:ms});
-      });
-      const fs=getMonthFieldStats(cy,cm),cs=getMonthCoachStats(cy,cm),net=coll-fs.cost-cs.total;
-      document.getElementById('kpiGrid').innerHTML=`
-        <div class="kpi"><div class="kpi-label">Niños Activos</div><div class="kpi-value">${active.length}</div><div class="kpi-sub">G1: ${g1} • G2: ${g2} • Becados: ${schol}</div></div>
-        <div class="kpi green"><div class="kpi-label">Recaudado (${MONTHS[cm-1]})</div><div class="kpi-value">${formatMoney(coll)}</div><div class="kpi-sub">${paid}/${active.length-schol} • Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div>
-        <div class="kpi orange" style="cursor:pointer" onclick="openExpensesTab('field')"><div class="kpi-label">Cancha (${MONTHS[cm-1]})</div><div class="kpi-value">${formatMoney(fs.cost)}</div><div class="kpi-sub">${fs.hours} hs usadas</div></div>
-        <div class="kpi purple" style="cursor:pointer" onclick="openExpensesTab('coaches')"><div class="kpi-label">Entrenadores (${MONTHS[cm-1]})</div><div class="kpi-value">${formatMoney(cs.total)}</div><div class="kpi-sub">Pago: ${formatMoney(cs.paidTotal)} • Pend: ${formatMoney(cs.pendingTotal)}</div></div>
-        <div class="kpi ${net>=0?'green':'red'}"><div class="kpi-label">Saldo Neto</div><div class="kpi-value">${formatMoney(net)}</div><div class="kpi-sub">Cuotas − Cancha − Profes</div></div>
-        <div class="kpi red"><div class="kpi-label">Cuotas Pendientes</div><div class="kpi-value">${pend.length}</div><div class="kpi-sub">${pend.length===0?'¡Al día!':'Sin pago'} • Aptitud: ${med.filter(a=>a.status.code!=='none').length}</div></div>`;
-
-      document.getElementById('dashPendingTitle').textContent=`⏳ Pendientes de Pago — ${MONTHS[cm-1]} ${cy}`;
-      const dg=document.getElementById('dashPendingGroupFilter').value||'all',fp=pend.filter(s=>matchesGroupFilter(s,dg)).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es')),pc=document.getElementById('pendingPaymentsContainer');
-      if(!active.length)pc.innerHTML=`<div class="empty-state">Todavía no cargaste niños.</div>`;
-      else if(!fp.length)pc.innerHTML=`<div class="empty-state" style="color:var(--green);font-weight:600;">✅ No hay pendientes en este filtro.</div>`;
-      else pc.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Contacto</th><th>Acción</th></tr></thead><tbody>${fp.map(s=>`<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td><small style="color:var(--muted);">${escapeHtml(s.guardian||'')} ${s.phone?'• '+escapeHtml(s.phone):''}</small></td><td><button class="btn btn-primary btn-sm" onclick="openPaymentModal('${s.id}',${cy},${cm})">💵 Cobrar</button></td></tr>`).join('')}</tbody></table></div>`;
-
-      const mc=document.getElementById('medicalAlertsContainer');
-      if(!active.length){mc.innerHTML=`<div class="empty-state">Tocá <strong>"+ Agregar Niño"</strong> para empezar.</div>`;return}
-      if(!med.length){mc.innerHTML=`<div class="empty-state" style="color:var(--green);font-weight:600;">✅ Todos con aptitud física vigente.</div>`;return}
-      med.sort((a,b)=>(a.status.days??9999)-(b.status.days??9999));
-      mc.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Edad</th><th>Vencimiento</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${med.map(({student:s,status:st})=>{const ag=calcAge(s.birthDate);return`<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${ag!==null?ag+' años':'-'}</td><td>${formatDateAR(s.medicalExpiry)}</td><td><span class="badge ${st.badge}">${st.label}</span></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">Actualizar</button></td></tr>`}).join('')}</tbody></table></div>`;
-    }
-
-    function renderStudents(){
-      const q=document.getElementById('studentSearch').value.trim().toLowerCase(),gf=document.getElementById('studentGroupFilter').value||'all',sf=document.getElementById('studentStatusFilter').value;
-      const list=state.students.filter(s=>{const a=s.active!==false;if(sf==='active'&&!a)return false;if(sf==='inactive'&&a)return false;if(sf==='scholarship'&&(!a||!s.scholarship))return false;if(!matchesGroupFilter(s,gf))return false;return!q||(s.fullName||'').toLowerCase().includes(q)||(s.guardian||'').toLowerCase().includes(q)}).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
-      const tb=document.getElementById('studentsTableBody');
-      if(!list.length){tb.innerHTML=`<tr><td colspan="7" class="empty-state">No hay niños con ese filtro.</td></tr>`;return}
-      tb.innerHTML=list.map(s=>{const ag=calcAge(s.birthDate),ms=getMedicalStatus(s.medicalExpiry);return`<tr><td><strong>${escapeHtml(s.fullName)}</strong>${s.scholarship?'<span class="badge badge-purple" style="margin-left:6px;">🎓 Becado</span>':''}${s.active===false?'<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>':''}${s.notes?`<div style="font-size:.78rem;color:var(--muted);">${escapeHtml(s.notes)}</div>`:''}</td><td>${getGroupBadgeHtml(s.group)}</td><td><strong>${ag!==null?ag+' años':'-'}</strong></td><td><div>Nac: ${formatDateAR(s.birthDate)}</div><small style="color:var(--blue);">Ing: ${formatJoinDate(s.joinDate)}</small></td><td><div>${formatDateAR(s.medicalExpiry)}</div><span class="badge ${ms.badge}">${ms.label}</span></td><td><small style="color:var(--muted);">${escapeHtml(s.guardian||'-')}${s.phone?'<br>'+escapeHtml(s.phone):''}</small></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></td></tr>`}).join('');
-    }
-    function openStudentModal(id=null){
-      document.getElementById('studentForm').reset();document.getElementById('stId').value=id||'';document.getElementById('stAgePreview').textContent='';
-      if(id){
-        const s=state.students.find(x=>x.id===id);if(!s)return;
-        document.getElementById('studentModalTitle').textContent='Editar Niño';document.getElementById('stName').value=s.fullName||'';document.getElementById('stGroup').value=(s.group==='1'||s.group==='2')?s.group:'1';
-        const jp=(s.joinDate||'').split('-');document.getElementById('stJoinYear').value=jp[0]||'';document.getElementById('stJoinMonth').value=jp[1]||'';
-        document.getElementById('stDob').value=s.birthDate||'';document.getElementById('stMed').value=s.medicalExpiry||'';document.getElementById('stActive').value=s.active===false?'false':'true';document.getElementById('stScholarship').checked=!!s.scholarship;document.getElementById('stGuardian').value=s.guardian||'';document.getElementById('stPhone').value=s.phone||'';document.getElementById('stNotes').value=s.notes||'';updateModalAgePreview();
-      }else{
-        const n=new Date();document.getElementById('studentModalTitle').textContent='Nuevo Niño';document.getElementById('stGroup').value='1';document.getElementById('stActive').value='true';document.getElementById('stScholarship').checked=false;
-        document.getElementById('stJoinMonth').value=String(n.getMonth()+1).padStart(2,'0');document.getElementById('stJoinYear').value=String(n.getFullYear());
-      }
-      document.getElementById('studentModal').classList.add('open');
-    }
-    function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob').value);document.getElementById('stAgePreview').textContent=a!==null?`Edad actual: ${a} años`:''}
-    function saveStudent(e){
-      e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value;
-      const d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),notes:document.getElementById('stNotes').value.trim()};
-      if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);
-      saveState();closeModal('studentModal');renderAll();
-    }
-    function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}" y sus pagos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});saveState();renderAll()}
-
-    function setPaymentView(v){paymentView=v;document.getElementById('btnViewMonthly').className=v==='monthly'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';document.getElementById('btnViewAnnual').className=v==='annual'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';['payMonthWrap','payStatusWrap','payMethodWrap'].forEach(i=>document.getElementById(i).style.display=v==='monthly'?'flex':'none');document.getElementById('payTotalBox').style.display=v==='monthly'?'block':'none';document.getElementById('paySummaryBar').style.display=v==='monthly'?'flex':'none';renderPayments()}
-    function renderPayments(){
-      const y=Number(document.getElementById('payYearSelect').value),m=Number(document.getElementById('payMonthSelect').value),gf=document.getElementById('payGroupFilter').value||'all',sf=document.getElementById('payStatusFilter').value||'all',mf=document.getElementById('payMethodFilter').value||'all',q=document.getElementById('paySearch').value.trim().toLowerCase();
-      const base=state.students.filter(s=>s.active!==false&&matchesGroupFilter(s,gf)&&(!q||(s.fullName||'').toLowerCase().includes(q))).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es')),cont=document.getElementById('paymentsContainer');
-      if(!base.length){document.getElementById('payMonthTotal').textContent='$0';document.getElementById('paySummaryBar').innerHTML='';cont.innerHTML=`<div class="empty-state">No hay niños activos.</div>`;return}
-      if(paymentView==='monthly'){
-        let pC=0,sC=0,peC=0,sB=0,sI=0,sE=0;
-        base.forEach(s=>{const f=getMonthFeeStatus(s,y,m);if(f.status==='paid'){pC++;const a=Number(f.pay.amount||0),mc=normalizeMethod(f.pay.method);if(mc==='brou')sB+=a;else if(mc==='itau')sI+=a;else if(mc==='efectivo')sE+=a}else if(f.status==='scholarship')sC++;else peC++});
-        const list=base.filter(s=>{const f=getMonthFeeStatus(s,y,m);if(sf!=='all'&&f.status!==sf)return false;if(mf!=='all'&&(f.status!=='paid'||normalizeMethod(f.pay.method)!==mf))return false;return true});
-        let vt=0;list.forEach(s=>{const f=getMonthFeeStatus(s,y,m);if(f.status==='paid')vt+=Number(f.pay.amount||0)});
-        document.getElementById('payMonthTotal').textContent=formatMoney(vt);
-        document.getElementById('paySummaryBar').innerHTML=`<div class="summary-row"><span>Total: <strong>${base.length}</strong></span><span class="badge badge-green">✅ Pagados: ${pC}</span><span class="badge badge-purple">🎓 Becados: ${sC}</span><span class="badge badge-red">⏳ Pendientes: ${peC}</span></div><div class="summary-row"><span>Por cuenta:</span><span class="badge badge-blue">Brou: ${formatMoney(sB)}</span><span class="badge badge-orange">Itaú: ${formatMoney(sI)}</span><span class="badge badge-green">Efectivo: ${formatMoney(sE)}</span></div>`;
-        if(!list.length){cont.innerHTML=`<div class="empty-state">No hay alumnos con esos filtros.</div>`;return}
-        cont.innerHTML=`<table><thead><tr><th>Niño</th><th>Grupo</th><th>Estado (${MONTHS[m-1]})</th><th>Cuenta</th><th>Monto</th><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody>${list.map(s=>{
-          const f=getMonthFeeStatus(s,y,m);let sb='<span class="badge badge-red">Pendiente</span>',mb='-',am='-',dt='-',nt='',bc='btn-primary',bt='💵 Cobrar';
-          if(f.status==='paid'){sb='<span class="badge badge-green">Pagado</span>';mb=getMethodBadgeHtml(f.pay.method);am=formatMoney(f.pay.amount);dt=formatDateAR(f.pay.date);nt=f.pay.note||'';bc='btn-outline';bt='✏️ Editar'}
-          else if(f.status==='scholarship'){sb='<span class="badge badge-purple">🎓 Becado</span>';mb='<span class="badge badge-gray">Exonerado</span>';am='$0';dt=f.pay?formatDateAR(f.pay.date):'Beca fija';nt=f.pay?(f.pay.note||'Exonerado'):'Beca fija';bc='btn-outline';bt='✏️ Editar'}
-          return`<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${sb}</td><td>${mb}</td><td><strong>${am}</strong></td><td>${dt}</td><td><small style="color:var(--muted);">${escapeHtml(nt)}</small></td><td><button class="btn btn-sm ${bc}" onclick="openPaymentModal('${s.id}',${y},${m})">${bt}</button></td></tr>`;
-        }).join('')}</tbody></table>`;
-      }else{
-        const sm=SHORT_M;
-        cont.innerHTML=`<table><thead><tr><th>Niño (${y})</th>${sm.map(x=>`<th style="text-align:center;">${x}</th>`).join('')}</tr></thead><tbody>${base.map(s=>`<tr><td style="white-space:nowrap;"><strong>${escapeHtml(s.fullName)}</strong> ${s.scholarship?'🎓':''}<br>${getGroupBadgeHtml(s.group)}</td>${sm.map((_,i)=>{
-          const mo=i+1,f=getMonthFeeStatus(s,y,mo);let ch='<div class="pay-pill pay-no">Pend.</div>';
-          if(f.status==='paid'){const mc=normalizeMethod(f.pay.method),pc=mc==='brou'?'pay-brou':(mc==='itau'?'pay-itau':'pay-yes'),ms=mc==='brou'?'Brou':(mc==='itau'?'Itaú':(mc==='efectivo'?'Efec':''));ch=`<div class="pay-pill ${pc}">${formatMoney(f.pay.amount)}<br><span style="font-size:.63rem;font-weight:600;">${formatDateAR(f.pay.date).slice(0,5)}${ms?' • '+ms:''}</span></div>`}
-          else if(f.status==='scholarship')ch=`<div class="pay-pill pay-becado">🎓 Bec.<br><span style="font-size:.65rem;font-weight:500;">$0</span></div>`;
-          return`<td class="month-cell" onclick="openPaymentModal('${s.id}',${y},${mo})">${ch}</td>`;
-        }).join('')}</tr>`).join('')}</tbody></table>`;
-      }
-    }
-    function updateMethodUI(){document.querySelectorAll('#pmMethodWrap .method-opt').forEach(l=>l.classList.toggle('selected',l.querySelector('input').checked))}
-    function setSelectedPaymentMethod(v){const m=normalizeMethod(v),t=['brou','itau','efectivo'].includes(m)?m:'efectivo';document.querySelectorAll('input[name="pmMethod"]').forEach(r=>r.checked=r.value===t);updateMethodUI()}
-    function getSelectedPaymentMethod(){const c=document.querySelector('input[name="pmMethod"]:checked');return c?c.value:'efectivo'}
-    function openPaymentModal(sid,y,m){
-      const s=state.students.find(x=>x.id===sid);if(!s)return;const ex=state.payments[paymentKey(sid,y,m)],isS=ex?!!ex.scholarship:!!s.scholarship;
-      document.getElementById('pmStudentId').value=sid;document.getElementById('pmYear').value=y;document.getElementById('pmMonth').value=m;
-      document.getElementById('pmStudentName').textContent=`${s.fullName} (${getGroupLabel(s.group)})`;document.getElementById('pmPeriodLabel').textContent=`Cuota: ${MONTHS[m-1]} ${y}`;
-      document.getElementById('pmScholarship').checked=isS;document.getElementById('pmScholarshipAll').checked=!!s.scholarship;setSelectedPaymentMethod(ex?ex.method:'efectivo');
-      document.getElementById('pmAmount').value=isS?0:(ex?ex.amount:(state.config.defaultFee??1500));document.getElementById('pmDate').value=ex?ex.date:getTodayISO();
-      document.getElementById('pmNote').value=ex?(ex.note||''):'';document.getElementById('pmDeleteBtn').style.display=(ex||s.scholarship)?'inline-flex':'none';
-      togglePaymentScholarship(true);document.getElementById('paymentModal').classList.add('open');
-    }
-    function togglePaymentScholarship(k=false){
-      const isS=document.getElementById('pmScholarship').checked,am=document.getElementById('pmAmount'),aw=document.getElementById('pmScholarshipAllWrap'),mw=document.getElementById('pmMethodWrap'),h=document.getElementById('pmAmountHint');
-      if(isS){am.value=0;am.readOnly=true;aw.style.display='flex';mw.style.display='none';h.textContent='Costo anulado ($0).'}
-      else{am.readOnly=false;aw.style.display='none';mw.style.display='flex';document.getElementById('pmScholarshipAll').checked=false;if(!k&&Number(am.value)===0)am.value=state.config.defaultFee??1500;h.textContent='Editable.'}
-    }
-    function savePayment(e){e.preventDefault();const id=document.getElementById('pmStudentId').value,y=Number(document.getElementById('pmYear').value),m=Number(document.getElementById('pmMonth').value),isS=document.getElementById('pmScholarship').checked,fix=isS&&document.getElementById('pmScholarshipAll').checked,i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i].scholarship=fix;state.payments[paymentKey(id,y,m)]={amount:isS?0:Number(document.getElementById('pmAmount').value),date:document.getElementById('pmDate').value,note:document.getElementById('pmNote').value.trim(),scholarship:isS,method:isS?'':getSelectedPaymentMethod()};saveState();closeModal('paymentModal');renderAll()}
-    function deletePayment(){const id=document.getElementById('pmStudentId').value,y=Number(document.getElementById('pmYear').value),m=Number(document.getElementById('pmMonth').value);delete state.payments[paymentKey(id,y,m)];const s=state.students.find(x=>x.id===id);if(s&&s.scholarship)s.scholarship=false;saveState();closeModal('paymentModal');renderAll()}
-
-    function setFieldHours(v){document.getElementById('flHours').value=v;updateFieldPreview()}
-    function updateFieldPreview(){const h=Number(document.getElementById('flHours').value||0),r=Number(document.getElementById('flRate').value||0);document.getElementById('flPreview').textContent=`Costo de esta jornada: ${formatMoney(Math.round(h*r))}`;document.querySelectorAll('#fieldForm .chip').forEach(c=>c.classList.toggle('active',Number(c.textContent.replace('h',''))===h))}
-    function resetFieldForm(){document.getElementById('flEditId').value='';document.getElementById('flFormTitle').textContent='⏱️ Registrar horas usadas';document.getElementById('flDate').value=getTodayISO();document.getElementById('flHours').value=1;document.getElementById('flRate').value=state.config.fieldHourCost??1600;document.getElementById('flNote').value='';document.getElementById('flCancelBtn').style.display='none';document.getElementById('flSubmitBtn').textContent='+ Agregar Horas';updateFieldPreview()}
-    function saveFieldLog(e){e.preventDefault();const eid=document.getElementById('flEditId').value,en={id:eid||'fl_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),date:document.getElementById('flDate').value,hours:Number(document.getElementById('flHours').value),rate:Number(document.getElementById('flRate').value),note:document.getElementById('flNote').value.trim()};if(eid){const i=state.fieldLogs.findIndex(x=>x.id===eid);if(i>=0)state.fieldLogs[i]=en}else state.fieldLogs.push(en);const[y,m]=en.date.split('-').map(Number);if(y&&m){document.getElementById('fieldYearSelect').value=String(y);document.getElementById('fieldMonthSelect').value=String(m)}saveState();resetFieldForm();renderAll();showToast('✅ Horas guardadas.')}
-    function editFieldLog(id){const l=state.fieldLogs.find(x=>x.id===id);if(!l)return;document.getElementById('flEditId').value=l.id;document.getElementById('flFormTitle').textContent='✏️ Editar jornada';document.getElementById('flDate').value=l.date;document.getElementById('flHours').value=l.hours;document.getElementById('flRate').value=l.rate;document.getElementById('flNote').value=l.note||'';document.getElementById('flCancelBtn').style.display='inline-flex';document.getElementById('flSubmitBtn').textContent='Guardar Cambios';updateFieldPreview();document.getElementById('fieldForm').scrollIntoView({behavior:'smooth',block:'center'})}
-    function deleteFieldLog(id){if(!confirm('¿Eliminar registro de cancha?'))return;state.fieldLogs=state.fieldLogs.filter(x=>x.id!==id);saveState();renderAll()}
-    function toggleFieldMonthPaid(){const y=Number(document.getElementById('fieldYearSelect').value),m=Number(document.getElementById('fieldMonthSelect').value),k=`${y}_${m}`;if(state.fieldPaid[k]&&state.fieldPaid[k].paid)delete state.fieldPaid[k];else state.fieldPaid[k]={paid:true,date:getTodayISO()};saveState();renderField()}
-    function renderField(){
-      const y=Number(document.getElementById('fieldYearSelect').value),m=Number(document.getElementById('fieldMonthSelect').value),fs=getMonthFieldStats(y,m),cs=getMonthCoachStats(y,m),coll=getMonthCollectedTotal(y,m),net=coll-fs.cost-cs.total,pb=document.getElementById('fieldPaidToggleBtn');
-      if(fs.paidInfo&&fs.paidInfo.paid){pb.className='btn btn-sm btn-green';pb.textContent=`✅ Cancha Pagada (${formatDateAR(fs.paidInfo.date)})`}else{pb.className='btn btn-sm btn-outline';pb.textContent='⏳ Marcar Cancha Pagada'}
-      document.getElementById('fieldKpiGrid').innerHTML=`<div class="kpi"><div class="kpi-label">Horas (${MONTHS[m-1]})</div><div class="kpi-value">${fs.hours} hs</div><div class="kpi-sub">${fs.logs.length} jornada(s)</div></div><div class="kpi orange"><div class="kpi-label">Costo Cancha</div><div class="kpi-value">${formatMoney(fs.cost)}</div><div class="kpi-sub">Base: ${formatMoney(state.config.fieldHourCost??1600)}/h</div></div><div class="kpi green"><div class="kpi-label">Cuotas</div><div class="kpi-value">${formatMoney(coll)}</div><div class="kpi-sub">Profes: ${formatMoney(cs.total)}</div></div><div class="kpi ${net>=0?'green':'red'}"><div class="kpi-label">Saldo Neto</div><div class="kpi-value">${formatMoney(net)}</div><div class="kpi-sub">Cuotas − Cancha − Profes</div></div>`;
-      const cont=document.getElementById('fieldTableContainer');
-      if(!fs.logs.length){cont.innerHTML=`<div class="empty-state">Sin horas en ${MONTHS[m-1]} ${y}.</div>`;return}
-      cont.innerHTML=`<table><thead><tr><th>Fecha</th><th>Horas</th><th>$/h</th><th>Subtotal</th><th>Detalle</th><th>Acciones</th></tr></thead><tbody>${fs.logs.map(l=>`<tr><td><strong>${formatDateAR(l.date)}</strong></td><td><span class="badge badge-blue">${l.hours} hs</span></td><td>${formatMoney(l.rate)}</td><td><strong>${formatMoney(Math.round(Number(l.hours||0)*Number(l.rate||0)))}</strong></td><td><small style="color:var(--muted);">${escapeHtml(l.note||'-')}</small></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="editFieldLog('${l.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteFieldLog('${l.id}')">🗑️</button></div></td></tr>`).join('')}</tbody></table>`;
-    }
-
-    function updateCoachMethodUI(){document.querySelectorAll('#trMethodWrap .method-opt').forEach(l=>l.classList.toggle('selected',l.querySelector('input').checked))}
-    function setCoachMethod(v){const m=normalizeMethod(v),t=['brou','itau','efectivo'].includes(m)?m:'efectivo';document.querySelectorAll('input[name="trMethod"]').forEach(r=>r.checked=r.value===t);updateCoachMethodUI()}
-    function getCoachMethod(){const c=document.querySelector('input[name="trMethod"]:checked');return c?c.value:'efectivo'}
-    function toggleCoachPaidFields(){document.getElementById('trMethodWrap').style.display=document.getElementById('trPaid').value==='true'?'flex':'none'}
-    function resetCoachForm(){document.getElementById('trEditId').value='';document.getElementById('trFormTitle').textContent='💵 Registrar / Modificar pago a entrenador';document.getElementById('trName').value='';document.getElementById('trDate').value=getTodayISO();document.getElementById('trAmount').value='';document.getElementById('trPaid').value='true';setCoachMethod('efectivo');toggleCoachPaidFields();document.getElementById('trNote').value='';document.getElementById('trCancelBtn').style.display='none';document.getElementById('trSubmitBtn').textContent='+ Guardar Pago Entrenador'}
-    function saveCoachLog(e){e.preventDefault();const eid=document.getElementById('trEditId').value,isP=document.getElementById('trPaid').value==='true',en={id:eid||'tr_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:document.getElementById('trName').value.trim(),date:document.getElementById('trDate').value,amount:Number(document.getElementById('trAmount').value),paid:isP,method:isP?getCoachMethod():'',note:document.getElementById('trNote').value.trim()};if(eid){const i=state.coachLogs.findIndex(x=>x.id===eid);if(i>=0)state.coachLogs[i]=en}else state.coachLogs.push(en);const[y,m]=en.date.split('-').map(Number);if(y&&m){document.getElementById('coachYearSelect').value=String(y);document.getElementById('coachMonthSelect').value=String(m)}saveState();resetCoachForm();renderAll();showToast('✅ Pago de entrenador guardado.')}
-    function editCoachLog(id,fp=false){const l=state.coachLogs.find(x=>x.id===id);if(!l)return;document.getElementById('trEditId').value=l.id;document.getElementById('trFormTitle').textContent='✏️ Modificar pago';document.getElementById('trName').value=l.name||'';document.getElementById('trDate').value=l.date||getTodayISO();document.getElementById('trAmount').value=l.amount??0;const p=fp?true:!!l.paid;document.getElementById('trPaid').value=p?'true':'false';setCoachMethod(l.method||'efectivo');toggleCoachPaidFields();document.getElementById('trNote').value=l.note||'';document.getElementById('trCancelBtn').style.display='inline-flex';document.getElementById('trSubmitBtn').textContent='Guardar Cambios';document.getElementById('coachForm').scrollIntoView({behavior:'smooth',block:'center'})}
-    function deleteCoachLog(id){if(!confirm('¿Eliminar registro de entrenador?'))return;state.coachLogs=state.coachLogs.filter(x=>x.id!==id);saveState();renderAll()}
-    function copyPrevMonthCoaches(){const y=Number(document.getElementById('coachYearSelect').value),m=Number(document.getElementById('coachMonthSelect').value),py=m===1?y-1:y,pm=m===1?12:m-1,pl=getMonthCoachStats(py,pm).logs;if(!pl.length)return alert(`No hay datos en ${MONTHS[pm-1]} ${py}.`);if(!confirm(`¿Copiar ${pl.length} registro(s) de ${MONTHS[pm-1]} como pendientes?`))return;const n=new Date(),dd=(n.getFullYear()===y&&n.getMonth()+1===m)?getTodayISO():`${y}-${String(m).padStart(2,'0')}-01`;pl.forEach((l,i)=>state.coachLogs.push({id:'tr_'+Date.now()+'_'+i+'_'+Math.random().toString(36).slice(2,5),name:l.name,date:dd,amount:Number(l.amount||0),paid:false,method:'',note:l.note||''}));saveState();renderAll();showToast('✅ Copiados como pendientes.')}
-    function renderCoaches(){
-      const un=[...new Set(state.coachLogs.map(l=>l.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-      document.getElementById('coachNamesList').innerHTML=un.map(n=>`<option value="${escapeHtml(n)}">`).join('');
-      const y=Number(document.getElementById('coachYearSelect').value),m=Number(document.getElementById('coachMonthSelect').value),cs=getMonthCoachStats(y,m),fs=getMonthFieldStats(y,m),coll=getMonthCollectedTotal(y,m),net=coll-fs.cost-cs.total;
-      document.getElementById('coachKpiGrid').innerHTML=`<div class="kpi purple"><div class="kpi-label">Total Profes (${MONTHS[m-1]})</div><div class="kpi-value">${formatMoney(cs.total)}</div><div class="kpi-sub">${cs.logs.length} registro(s)</div></div><div class="kpi green"><div class="kpi-label">Ya Pagado</div><div class="kpi-value">${formatMoney(cs.paidTotal)}</div><div class="kpi-sub">Abonado</div></div><div class="kpi red"><div class="kpi-label">Falta Pagar</div><div class="kpi-value">${formatMoney(cs.pendingTotal)}</div><div class="kpi-sub">Pendiente</div></div><div class="kpi ${net>=0?'green':'red'}"><div class="kpi-label">Saldo Neto</div><div class="kpi-value">${formatMoney(net)}</div><div class="kpi-sub">Cuotas − Cancha − Profes</div></div>`;
-      const cont=document.getElementById('coachTableContainer');
-      if(!cs.logs.length){cont.innerHTML=`<div class="empty-state">Sin pagos a entrenadores en ${MONTHS[m-1]} ${y}.</div>`;return}
-      cont.innerHTML=`<table><thead><tr><th>Entrenador</th><th>Fecha</th><th>Estado</th><th>Cuenta</th><th>Monto</th><th>Detalle</th><th>Acciones</th></tr></thead><tbody>${cs.logs.map(l=>`<tr><td><strong>${escapeHtml(l.name)}</strong></td><td>${formatDateAR(l.date)}</td><td>${l.paid?'<span class="badge badge-green">Pagado</span>':'<span class="badge badge-red">Pendiente</span>'}</td><td>${l.paid?getMethodBadgeHtml(l.method):'-'}</td><td><strong>${formatMoney(l.amount)}</strong></td><td><small style="color:var(--muted);">${escapeHtml(l.note||'-')}</small></td><td><div style="display:flex;gap:6px;">${!l.paid?`<button class="btn btn-primary btn-sm" onclick="editCoachLog('${l.id}',true)">💵 Pagar</button>`:''}<button class="btn btn-outline btn-sm" onclick="editCoachLog('${l.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteCoachLog('${l.id}')">🗑️</button></div></td></tr>`).join('')}</tbody></table>`;
-    }
-
-    const REPORT_COLUMNS={
-      fullName:{label:'Nombre Completo',get:s=>s.fullName},group:{label:'Grupo',get:s=>getGroupLabel(s.group),html:s=>getGroupBadgeHtml(s.group)},
-      age:{label:'Edad',get:s=>{const a=calcAge(s.birthDate);return a!==null?`${a} años`:'-'}},birthDate:{label:'Fecha Nac.',get:s=>formatDateAR(s.birthDate)},
-      joinDate:{label:'Ingreso',get:s=>formatJoinDate(s.joinDate)},
-      medicalExpiry:{label:'Venc. Aptitud',get:s=>formatDateAR(s.medicalExpiry)},medicalStatus:{label:'Estado Aptitud',get:s=>getMedicalStatus(s.medicalExpiry).label,html:s=>{const m=getMedicalStatus(s.medicalExpiry);return`<span class="badge ${m.badge}">${m.label}</span>`}},
-      guardian:{label:'Tutor / Tel.',get:s=>[s.guardian,s.phone].filter(Boolean).join(' - ')||'-'},
-      currentFee:{label:'Cuota Mes',get:s=>{const n=new Date(),f=getMonthFeeStatus(s,n.getFullYear(),n.getMonth()+1);return f.status==='paid'?`Pagado (${formatMoney(f.pay.amount)})`:(f.status==='scholarship'?'Becado ($0)':'Pendiente')},html:s=>{const n=new Date(),f=getMonthFeeStatus(s,n.getFullYear(),n.getMonth()+1);return f.status==='paid'?`<span class="badge badge-green">Pagado (${formatMoney(f.pay.amount)})</span>`:(f.status==='scholarship'?'<span class="badge badge-purple">🎓 Becado ($0)</span>':'<span class="badge badge-red">Pendiente</span>')}},
-      paymentMethod:{label:'Cuenta',get:s=>{const n=new Date(),f=getMonthFeeStatus(s,n.getFullYear(),n.getMonth()+1);return f.status==='paid'?getMethodLabel(f.pay.method):(f.status==='scholarship'?'Exonerado':'-')},html:s=>{const n=new Date(),f=getMonthFeeStatus(s,n.getFullYear(),n.getMonth()+1);return f.status==='paid'?getMethodBadgeHtml(f.pay.method):(f.status==='scholarship'?'<span class="badge badge-gray">Exonerado</span>':'-')}}
-    };
-    function getFilteredReportData(){
-      const cols=Array.from(document.querySelectorAll('#reportColumnsBox input:checked')).map(c=>c.value),gf=document.getElementById('repGroupFilter').value||'all',ff=document.getElementById('repFeeFilter').value||'all',mf=document.getElementById('repMethodFilter').value||'all',sort=document.getElementById('repSort').value,minA=document.getElementById('repMinAge').value!==''?Number(document.getElementById('repMinAge').value):null,maxA=document.getElementById('repMaxAge').value!==''?Number(document.getElementById('repMaxAge').value):null,medF=document.getElementById('repMedFilter').value,actF=document.getElementById('repActiveFilter').value,now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
-      const list=state.students.filter(s=>{if(actF==='active'&&s.active===false)return false;if(!matchesGroupFilter(s,gf))return false;const f=getMonthFeeStatus(s,cy,cm);if(ff!=='all'&&f.status!==ff)return false;if(mf!=='all'&&(f.status!=='paid'||normalizeMethod(f.pay.method)!==mf))return false;const ag=calcAge(s.birthDate);if(minA!==null&&(ag===null||ag<minA))return false;if(maxA!==null&&(ag===null||ag>maxA))return false;if(medF!=='all'&&getMedicalStatus(s.medicalExpiry).code!==medF)return false;return true}).sort((a,b)=>{if(sort==='name_asc')return(a.fullName||'').localeCompare(b.fullName||'','es');if(sort==='name_desc')return(b.fullName||'').localeCompare(a.fullName||'','es');if(sort==='age_asc')return(calcAge(a.birthDate)??999)-(calcAge(b.birthDate)??999);if(sort==='age_desc')return(calcAge(b.birthDate)??-1)-(calcAge(a.birthDate)??-1);if(sort==='dob_asc')return(a.birthDate||'9999').localeCompare(b.birthDate||'9999');if(sort==='join_desc')return(b.joinDate||'').localeCompare(a.joinDate||'');if(sort==='join_asc')return(a.joinDate||'9999').localeCompare(b.joinDate||'9999');if(sort==='med_asc')return(a.medicalExpiry||'9999').localeCompare(b.medicalExpiry||'9999');return 0});
-      return{selectedCols:cols,list};
-    }
-    function renderReport(){
-      const{selectedCols,list}=getFilteredReportData(),th=document.getElementById('reportHead'),tb=document.getElementById('reportBody');
-      document.getElementById('printSubtitle').textContent=`Listado (${list.length}) — ${formatDateAR(getTodayISO())}`;document.getElementById('reportCount').textContent=`Mostrando ${list.length} niño(s)`;
-      if(!selectedCols.length){th.innerHTML='';tb.innerHTML=`<tr><td class="empty-state">Elegí al menos un parámetro.</td></tr>`;return}
-      th.innerHTML=`<tr>${selectedCols.map(c=>`<th>${REPORT_COLUMNS[c].label}</th>`).join('')}</tr>`;
-      tb.innerHTML=list.length?list.map(s=>`<tr>${selectedCols.map(c=>`<td>${REPORT_COLUMNS[c].html?REPORT_COLUMNS[c].html(s):escapeHtml(REPORT_COLUMNS[c].get(s))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${selectedCols.length}" class="empty-state">Sin resultados.</td></tr>`;
-    }
-    function exportReportCSV(){const{selectedCols,list}=getFilteredReportData();if(!selectedCols.length||!list.length)return alert('Sin datos.');const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`,csv='\uFEFF'+[selectedCols.map(c=>esc(REPORT_COLUMNS[c].label)).join(','),...list.map(s=>selectedCols.map(c=>esc(REPORT_COLUMNS[c].get(s))).join(','))].join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=`listado-quiero-futbol-${getTodayISO()}.csv`;a.click()}
-
-    function handleLogoUpload(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const i=new Image();i.onload=()=>{const m=280;let w=i.width,h=i.height;if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m}else{w=Math.round(w*m/h);h=m}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);state.config.logoDataUrl=c.toDataURL('image/png');saveState();applyBranding();showToast('✅ Escudo actualizado.')};i.src=ev.target.result};r.readAsDataURL(f)}
-    function resetDefaultLogo(){state.config.logoDataUrl=null;saveState();applyBranding();showToast('Escudo restaurado.')}
-    function saveConfig(){state.config.schoolName=document.getElementById('cfgSchoolName').value.trim()||'Quiero Fútbol';state.config.defaultFee=Number(document.getElementById('cfgDefaultFee').value)||0;state.config.fieldHourCost=Number(document.getElementById('cfgFieldCost').value)||0;state.config.groups=[document.getElementById('cfgGroup1').value.trim()||'Grupo 1 (Menores)',document.getElementById('cfgGroup2').value.trim()||'Grupo 2 (Mayores)'];saveState();applyBranding();if(!document.getElementById('flEditId').value)resetFieldForm();renderAll();showToast('✅ Configuración guardada.')}
-    function exportBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`respaldo-quiero-futbol-${getTodayISO()}.json`;a.click()}
-    function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const imp=JSON.parse(ev.target.result);if(!imp.students||!imp.payments)throw new Error();if(!confirm('¿Reemplazar datos actuales por el respaldo?'))return;state=normalizeState(imp);saveState();applyBranding();resetFieldForm();resetCoachForm();renderAll();showToast('✅ Respaldo restaurado.')}catch(err){alert('❌ Archivo inválido.')}};r.readAsText(f);e.target.value=''}
-    function openModal(id){document.getElementById(id).classList.add('open')}
-    function closeModal(id){document.getElementById(id).classList.remove('open')}
-    document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open')}));
-
-    initApp();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
