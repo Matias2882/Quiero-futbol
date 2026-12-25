@@ -50,7 +50,8 @@
     .chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
     .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
     .form-group{display:flex;flex-direction:column;gap:5px}.form-group label{font-size:.83rem;font-weight:600;color:var(--blue-dark)}
-    input,select,textarea{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.93rem;font-family:inherit;background:#fff;color:var(--text)}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    input,select,textarea{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.93rem;font-family:inherit;background:#fff;color:var(--text);width:100%}
     input[readonly]{background:#f1f5f9;color:var(--muted)}
     input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,94,0,.15)}
     .table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
@@ -65,6 +66,7 @@
     .summary-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:10px 14px;background:var(--bg);border-radius:8px;font-size:.88rem;font-weight:600}
     .summary-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
     .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
+    .toolbar .form-group input,.toolbar .form-group select{width:auto;min-width:100%}
     .checkbox-grid{display:flex;flex-wrap:wrap;gap:10px 18px;background:var(--bg);padding:12px 14px;border-radius:8px;margin-bottom:16px}
     .check-item{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer}.check-item input{width:17px;height:17px;accent-color:var(--orange);cursor:pointer;flex-shrink:0}
     .schol-box{background:var(--purple-bg);border:1.5px solid #c4b5fd;border-radius:10px;padding:11px 13px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
@@ -139,7 +141,7 @@
           <div class="form-group"><label>Grupo</label><select id="studentGroupFilter" onchange="renderStudents()"></select></div>
           <div class="form-group"><label>Estado</label><select id="studentStatusFilter" onchange="renderStudents()"><option value="active">Solo Activos</option><option value="scholarship">🎓 Solo Becados</option><option value="inactive">Inactivos</option><option value="all">Todos</option></select></div>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Nombre Completo</th><th>Grupo</th><th>Edad</th><th>Fecha Nac.</th><th>Aptitud Física</th><th>Contacto</th><th>Acciones</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Nombre Completo</th><th>Grupo</th><th>Edad</th><th>Nac. / Ingreso</th><th>Aptitud Física</th><th>Contacto</th><th>Acciones</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div>
       </div>
     </section>
 
@@ -217,6 +219,7 @@
             <label class="check-item"><input type="checkbox" value="group" checked onchange="renderReport()"> Grupo</label>
             <label class="check-item"><input type="checkbox" value="age" checked onchange="renderReport()"> Edad</label>
             <label class="check-item"><input type="checkbox" value="birthDate" checked onchange="renderReport()"> F. Nac.</label>
+            <label class="check-item"><input type="checkbox" value="joinDate" checked onchange="renderReport()"> Ingreso</label>
             <label class="check-item"><input type="checkbox" value="medicalExpiry" checked onchange="renderReport()"> Venc. Aptitud</label>
             <label class="check-item"><input type="checkbox" value="medicalStatus" onchange="renderReport()"> Estado Aptitud</label>
             <label class="check-item"><input type="checkbox" value="guardian" onchange="renderReport()"> Tutor / Tel.</label>
@@ -227,7 +230,7 @@
             <div class="form-group"><label>Grupo</label><select id="repGroupFilter" onchange="renderReport()"></select></div>
             <div class="form-group"><label>Cuota mes</label><select id="repFeeFilter" onchange="renderReport()"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="paid">Pagadas</option><option value="scholarship">Becados</option></select></div>
             <div class="form-group"><label>Cuenta</label><select id="repMethodFilter" onchange="renderReport()"><option value="all">Todas</option><option value="brou">Brou</option><option value="itau">Itaú</option><option value="efectivo">Efectivo</option></select></div>
-            <div class="form-group"><label>Ordenar</label><select id="repSort" onchange="renderReport()"><option value="name_asc">Nombre A-Z</option><option value="name_desc">Nombre Z-A</option><option value="age_asc">Edad menor</option><option value="age_desc">Edad mayor</option><option value="dob_asc">F. Nac.</option><option value="med_asc">Venc. Aptitud</option></select></div>
+            <div class="form-group"><label>Ordenar</label><select id="repSort" onchange="renderReport()"><option value="name_asc">Nombre A-Z</option><option value="name_desc">Nombre Z-A</option><option value="age_asc">Edad menor</option><option value="age_desc">Edad mayor</option><option value="dob_asc">F. Nac.</option><option value="join_desc">Ingreso reciente</option><option value="join_asc">Ingreso antiguo</option><option value="med_asc">Venc. Aptitud</option></select></div>
             <div class="form-group" style="width:80px;"><label>Edad mín</label><input type="number" id="repMinAge" min="0" max="25" oninput="renderReport()" /></div>
             <div class="form-group" style="width:80px;"><label>Edad máx</label><input type="number" id="repMaxAge" min="0" max="25" oninput="renderReport()" /></div>
             <div class="form-group"><label>Aptitud</label><select id="repMedFilter" onchange="renderReport()"><option value="all">Todas</option><option value="valid">Vigente</option><option value="expiring">Por vencer</option><option value="expired">Vencida</option><option value="none">Sin cargar</option></select></div>
@@ -286,6 +289,7 @@
             <div class="form-group"><label>Grupo (manual) *</label><select id="stGroup" required></select></div>
             <div class="form-group"><label>Estado</label><select id="stActive"><option value="true">Activo</option><option value="false">Inactivo</option></select></div>
             <div class="form-group" style="grid-column:1/-1;"><label class="check-item" style="background:var(--purple-bg);padding:10px 12px;border-radius:8px;border:1px solid #c4b5fd;"><input type="checkbox" id="stScholarship" /><span style="color:var(--purple);">🎓 Niño Becado (exonerado de cuota — $0)</span></label></div>
+            <div class="form-group"><label>Fecha de Ingreso (Mes y Año)</label><div class="row-2"><select id="stJoinMonth"></select><select id="stJoinYear"></select></div></div>
             <div class="form-group"><label>Fecha de Nacimiento (opcional)</label><input type="date" id="stDob" onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--blue);font-weight:700;"></small></div>
             <div class="form-group"><label>Venc. Aptitud Física</label><input type="date" id="stMed" /></div>
             <div class="form-group"><label>Tutor</label><input type="text" id="stGuardian" /></div>
@@ -335,6 +339,7 @@
   <script>
     const DEFAULT_LOGO_SVG=`data:image/svg+xml;utf8,`+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><path d="M120 8 L220 45 L220 135 C220 198 172 238 120 254 C68 238 20 198 20 135 L20 45 Z" fill="#0a308f" stroke="#ff5e00" stroke-width="5"/><g fill="#ff5e00"><polygon points="120,24 128,64 112,64"/><polygon points="155,34 146,72 134,66"/><polygon points="186,55 162,84 152,75"/><polygon points="205,86 172,102 167,90"/><polygon points="85,34 94,72 106,66"/><polygon points="54,55 78,84 88,75"/><polygon points="35,86 68,102 73,90"/></g><circle cx="120" cy="122" r="56" fill="#fff" stroke="#111827" stroke-width="4"/><polygon points="120,104 136,116 130,135 110,135 104,116" fill="#111827"/><polygon points="120,66 135,76 128,90 112,90 105,76" fill="#111827"/><polygon points="168,105 174,122 158,132 150,115" fill="#111827"/><polygon points="72,105 66,122 82,132 90,115" fill="#111827"/><polygon points="145,168 160,154 144,145 133,160" fill="#111827"/><polygon points="95,168 80,154 96,145 107,160" fill="#111827"/><path d="M10 176 L230 176 L218 197 L230 218 L10 218 L22 197 Z" fill="#ff5e00" stroke="#062166" stroke-width="3"/><text x="120" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#111827">ESCUELITA</text><text x="120" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="#111827">QUIERO FÚTBOL</text></svg>`);
     const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const SHORT_M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
     const STORAGE_KEY='quiero_futbol_app_v1', SYNC_CFG_KEY='quiero_futbol_sync_cfg_v1';
     let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[]};
     let syncMeta={url:'',pin:'quiero2026',lastSyncedAt:0,dirty:false}, paymentView='monthly', expenseView='field', deferredInstallPrompt=null, toastTimer=null;
@@ -399,6 +404,9 @@
       let yh='';for(let y=cy-2;y<=cy+2;y++)yh+=`<option value="${y}">${y}</option>`;
       ['payMonthSelect','fieldMonthSelect','coachMonthSelect'].forEach(id=>{const e=document.getElementById(id);e.innerHTML=om;e.value=String(cm)});
       ['payYearSelect','fieldYearSelect','coachYearSelect'].forEach(id=>{const e=document.getElementById(id);e.innerHTML=yh;e.value=String(cy)});
+      document.getElementById('stJoinMonth').innerHTML='<option value="">Mes...</option>'+SHORT_M.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+      let jy='<option value="">Año...</option>';for(let y=cy+1;y>=cy-8;y--)jy+=`<option value="${y}">${y}</option>`;
+      document.getElementById('stJoinYear').innerHTML=jy;
     }
     function populateGroupSelects(){
       const g1=state.config.groups[0]||'Grupo 1',g2=state.config.groups[1]||'Grupo 2';
@@ -425,6 +433,7 @@
     function matchesGroupFilter(s,f){return f==='all'?true:(f==='none'?(s.group!=='1'&&s.group!=='2'):s.group===f)}
     function parseLocalDate(s){if(!s)return null;const p=s.split('-').map(Number);return p.length===3?new Date(p[0],p[1]-1,p[2]):null}
     function formatDateAR(s){if(!s)return'-';const p=s.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:s}
+    function formatJoinDate(ym){if(!ym)return'-';const p=ym.split('-');if(p.length!==2)return ym;return`${SHORT_M[Number(p[1])-1]||p[1]}/${p[0]}`}
     function getTodayISO(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
     function calcAge(dob){const b=parseLocalDate(dob);if(!b)return null;const t=new Date();let a=t.getFullYear()-b.getFullYear();const m=t.getMonth()-b.getMonth();if(m<0||(m===0&&t.getDate()<b.getDate()))a--;return a}
     function getMedicalStatus(e){if(!e)return{code:'none',label:'Sin cargar',badge:'badge-gray',days:null};const x=parseLocalDate(e),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=Math.round((x-t)/86400000);if(d<0)return{code:'expired',label:`Vencida (${Math.abs(d)}d)`,badge:'badge-red',days:d};if(d<=30)return{code:'expiring',label:d===0?'Vence hoy':`Vence en ${d}d`,badge:'badge-amber',days:d};return{code:'valid',label:'Vigente',badge:'badge-green',days:d}}
@@ -483,18 +492,25 @@
       const list=state.students.filter(s=>{const a=s.active!==false;if(sf==='active'&&!a)return false;if(sf==='inactive'&&a)return false;if(sf==='scholarship'&&(!a||!s.scholarship))return false;if(!matchesGroupFilter(s,gf))return false;return!q||(s.fullName||'').toLowerCase().includes(q)||(s.guardian||'').toLowerCase().includes(q)}).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
       const tb=document.getElementById('studentsTableBody');
       if(!list.length){tb.innerHTML=`<tr><td colspan="7" class="empty-state">No hay niños con ese filtro.</td></tr>`;return}
-      tb.innerHTML=list.map(s=>{const ag=calcAge(s.birthDate),ms=getMedicalStatus(s.medicalExpiry);return`<tr><td><strong>${escapeHtml(s.fullName)}</strong>${s.scholarship?'<span class="badge badge-purple" style="margin-left:6px;">🎓 Becado</span>':''}${s.active===false?'<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>':''}${s.notes?`<div style="font-size:.78rem;color:var(--muted);">${escapeHtml(s.notes)}</div>`:''}</td><td>${getGroupBadgeHtml(s.group)}</td><td><strong>${ag!==null?ag+' años':'-'}</strong></td><td>${formatDateAR(s.birthDate)}</td><td><div>${formatDateAR(s.medicalExpiry)}</div><span class="badge ${ms.badge}">${ms.label}</span></td><td><small style="color:var(--muted);">${escapeHtml(s.guardian||'-')}${s.phone?'<br>'+escapeHtml(s.phone):''}</small></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></td></tr>`}).join('');
+      tb.innerHTML=list.map(s=>{const ag=calcAge(s.birthDate),ms=getMedicalStatus(s.medicalExpiry);return`<tr><td><strong>${escapeHtml(s.fullName)}</strong>${s.scholarship?'<span class="badge badge-purple" style="margin-left:6px;">🎓 Becado</span>':''}${s.active===false?'<span class="badge badge-gray" style="margin-left:6px;">Inactivo</span>':''}${s.notes?`<div style="font-size:.78rem;color:var(--muted);">${escapeHtml(s.notes)}</div>`:''}</td><td>${getGroupBadgeHtml(s.group)}</td><td><strong>${ag!==null?ag+' años':'-'}</strong></td><td><div>Nac: ${formatDateAR(s.birthDate)}</div><small style="color:var(--blue);">Ing: ${formatJoinDate(s.joinDate)}</small></td><td><div>${formatDateAR(s.medicalExpiry)}</div><span class="badge ${ms.badge}">${ms.label}</span></td><td><small style="color:var(--muted);">${escapeHtml(s.guardian||'-')}${s.phone?'<br>'+escapeHtml(s.phone):''}</small></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></td></tr>`}).join('');
     }
     function openStudentModal(id=null){
       document.getElementById('studentForm').reset();document.getElementById('stId').value=id||'';document.getElementById('stAgePreview').textContent='';
-      if(id){const s=state.students.find(x=>x.id===id);if(!s)return;document.getElementById('studentModalTitle').textContent='Editar Niño';document.getElementById('stName').value=s.fullName||'';document.getElementById('stGroup').value=(s.group==='1'||s.group==='2')?s.group:'1';document.getElementById('stDob').value=s.birthDate||'';document.getElementById('stMed').value=s.medicalExpiry||'';document.getElementById('stActive').value=s.active===false?'false':'true';document.getElementById('stScholarship').checked=!!s.scholarship;document.getElementById('stGuardian').value=s.guardian||'';document.getElementById('stPhone').value=s.phone||'';document.getElementById('stNotes').value=s.notes||'';updateModalAgePreview()}
-      else{document.getElementById('studentModalTitle').textContent='Nuevo Niño';document.getElementById('stGroup').value='1';document.getElementById('stActive').value='true';document.getElementById('stScholarship').checked=false}
+      if(id){
+        const s=state.students.find(x=>x.id===id);if(!s)return;
+        document.getElementById('studentModalTitle').textContent='Editar Niño';document.getElementById('stName').value=s.fullName||'';document.getElementById('stGroup').value=(s.group==='1'||s.group==='2')?s.group:'1';
+        const jp=(s.joinDate||'').split('-');document.getElementById('stJoinYear').value=jp[0]||'';document.getElementById('stJoinMonth').value=jp[1]||'';
+        document.getElementById('stDob').value=s.birthDate||'';document.getElementById('stMed').value=s.medicalExpiry||'';document.getElementById('stActive').value=s.active===false?'false':'true';document.getElementById('stScholarship').checked=!!s.scholarship;document.getElementById('stGuardian').value=s.guardian||'';document.getElementById('stPhone').value=s.phone||'';document.getElementById('stNotes').value=s.notes||'';updateModalAgePreview();
+      }else{
+        const n=new Date();document.getElementById('studentModalTitle').textContent='Nuevo Niño';document.getElementById('stGroup').value='1';document.getElementById('stActive').value='true';document.getElementById('stScholarship').checked=false;
+        document.getElementById('stJoinMonth').value=String(n.getMonth()+1).padStart(2,'0');document.getElementById('stJoinYear').value=String(n.getFullYear());
+      }
       document.getElementById('studentModal').classList.add('open');
     }
     function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob').value);document.getElementById('stAgePreview').textContent=a!==null?`Edad actual: ${a} años`:''}
     function saveStudent(e){
-      e.preventDefault();const id=document.getElementById('stId').value;
-      const d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),notes:document.getElementById('stNotes').value.trim()};
+      e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value;
+      const d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),notes:document.getElementById('stNotes').value.trim()};
       if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);
       saveState();closeModal('studentModal');renderAll();
     }
@@ -520,7 +536,7 @@
           return`<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td>${sb}</td><td>${mb}</td><td><strong>${am}</strong></td><td>${dt}</td><td><small style="color:var(--muted);">${escapeHtml(nt)}</small></td><td><button class="btn btn-sm ${bc}" onclick="openPaymentModal('${s.id}',${y},${m})">${bt}</button></td></tr>`;
         }).join('')}</tbody></table>`;
       }else{
-        const sm=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+        const sm=SHORT_M;
         cont.innerHTML=`<table><thead><tr><th>Niño (${y})</th>${sm.map(x=>`<th style="text-align:center;">${x}</th>`).join('')}</tr></thead><tbody>${base.map(s=>`<tr><td style="white-space:nowrap;"><strong>${escapeHtml(s.fullName)}</strong> ${s.scholarship?'🎓':''}<br>${getGroupBadgeHtml(s.group)}</td>${sm.map((_,i)=>{
           const mo=i+1,f=getMonthFeeStatus(s,y,mo);let ch='<div class="pay-pill pay-no">Pend.</div>';
           if(f.status==='paid'){const mc=normalizeMethod(f.pay.method),pc=mc==='brou'?'pay-brou':(mc==='itau'?'pay-itau':'pay-yes'),ms=mc==='brou'?'Brou':(mc==='itau'?'Itaú':(mc==='efectivo'?'Efec':''));ch=`<div class="pay-pill ${pc}">${formatMoney(f.pay.amount)}<br><span style="font-size:.63rem;font-weight:600;">${formatDateAR(f.pay.date).slice(0,5)}${ms?' • '+ms:''}</span></div>`}
@@ -587,6 +603,7 @@
     const REPORT_COLUMNS={
       fullName:{label:'Nombre Completo',get:s=>s.fullName},group:{label:'Grupo',get:s=>getGroupLabel(s.group),html:s=>getGroupBadgeHtml(s.group)},
       age:{label:'Edad',get:s=>{const a=calcAge(s.birthDate);return a!==null?`${a} años`:'-'}},birthDate:{label:'Fecha Nac.',get:s=>formatDateAR(s.birthDate)},
+      joinDate:{label:'Ingreso',get:s=>formatJoinDate(s.joinDate)},
       medicalExpiry:{label:'Venc. Aptitud',get:s=>formatDateAR(s.medicalExpiry)},medicalStatus:{label:'Estado Aptitud',get:s=>getMedicalStatus(s.medicalExpiry).label,html:s=>{const m=getMedicalStatus(s.medicalExpiry);return`<span class="badge ${m.badge}">${m.label}</span>`}},
       guardian:{label:'Tutor / Tel.',get:s=>[s.guardian,s.phone].filter(Boolean).join(' - ')||'-'},
       currentFee:{label:'Cuota Mes',get:s=>{const n=new Date(),f=getMonthFeeStatus(s,n.getFullYear(),n.getMonth()+1);return f.status==='paid'?`Pagado (${formatMoney(f.pay.amount)})`:(f.status==='scholarship'?'Becado ($0)':'Pendiente')},html:s=>{const n=new Date(),f=getMonthFeeStatus(s,n.getFullYear(),n.getMonth()+1);return f.status==='paid'?`<span class="badge badge-green">Pagado (${formatMoney(f.pay.amount)})</span>`:(f.status==='scholarship'?'<span class="badge badge-purple">🎓 Becado ($0)</span>':'<span class="badge badge-red">Pendiente</span>')}},
@@ -594,7 +611,7 @@
     };
     function getFilteredReportData(){
       const cols=Array.from(document.querySelectorAll('#reportColumnsBox input:checked')).map(c=>c.value),gf=document.getElementById('repGroupFilter').value||'all',ff=document.getElementById('repFeeFilter').value||'all',mf=document.getElementById('repMethodFilter').value||'all',sort=document.getElementById('repSort').value,minA=document.getElementById('repMinAge').value!==''?Number(document.getElementById('repMinAge').value):null,maxA=document.getElementById('repMaxAge').value!==''?Number(document.getElementById('repMaxAge').value):null,medF=document.getElementById('repMedFilter').value,actF=document.getElementById('repActiveFilter').value,now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
-      const list=state.students.filter(s=>{if(actF==='active'&&s.active===false)return false;if(!matchesGroupFilter(s,gf))return false;const f=getMonthFeeStatus(s,cy,cm);if(ff!=='all'&&f.status!==ff)return false;if(mf!=='all'&&(f.status!=='paid'||normalizeMethod(f.pay.method)!==mf))return false;const ag=calcAge(s.birthDate);if(minA!==null&&(ag===null||ag<minA))return false;if(maxA!==null&&(ag===null||ag>maxA))return false;if(medF!=='all'&&getMedicalStatus(s.medicalExpiry).code!==medF)return false;return true}).sort((a,b)=>{if(sort==='name_asc')return(a.fullName||'').localeCompare(b.fullName||'','es');if(sort==='name_desc')return(b.fullName||'').localeCompare(a.fullName||'','es');if(sort==='age_asc')return(calcAge(a.birthDate)??999)-(calcAge(b.birthDate)??999);if(sort==='age_desc')return(calcAge(b.birthDate)??-1)-(calcAge(a.birthDate)??-1);if(sort==='dob_asc')return(a.birthDate||'9999').localeCompare(b.birthDate||'9999');if(sort==='dob_desc')return(b.birthDate||'').localeCompare(a.birthDate||'');if(sort==='med_asc')return(a.medicalExpiry||'9999').localeCompare(b.medicalExpiry||'9999');return 0});
+      const list=state.students.filter(s=>{if(actF==='active'&&s.active===false)return false;if(!matchesGroupFilter(s,gf))return false;const f=getMonthFeeStatus(s,cy,cm);if(ff!=='all'&&f.status!==ff)return false;if(mf!=='all'&&(f.status!=='paid'||normalizeMethod(f.pay.method)!==mf))return false;const ag=calcAge(s.birthDate);if(minA!==null&&(ag===null||ag<minA))return false;if(maxA!==null&&(ag===null||ag>maxA))return false;if(medF!=='all'&&getMedicalStatus(s.medicalExpiry).code!==medF)return false;return true}).sort((a,b)=>{if(sort==='name_asc')return(a.fullName||'').localeCompare(b.fullName||'','es');if(sort==='name_desc')return(b.fullName||'').localeCompare(a.fullName||'','es');if(sort==='age_asc')return(calcAge(a.birthDate)??999)-(calcAge(b.birthDate)??999);if(sort==='age_desc')return(calcAge(b.birthDate)??-1)-(calcAge(a.birthDate)??-1);if(sort==='dob_asc')return(a.birthDate||'9999').localeCompare(b.birthDate||'9999');if(sort==='join_desc')return(b.joinDate||'').localeCompare(a.joinDate||'');if(sort==='join_asc')return(a.joinDate||'9999').localeCompare(b.joinDate||'9999');if(sort==='med_asc')return(a.medicalExpiry||'9999').localeCompare(b.medicalExpiry||'9999');return 0});
       return{selectedCols:cols,list};
     }
     function renderReport(){
