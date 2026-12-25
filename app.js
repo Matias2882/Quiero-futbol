@@ -1,4 +1,3 @@
-
 const DEFAULT_LOGO_SVG=`data:image/svg+xml;utf8,`+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><path d="M120 8 L220 45 L220 135 C220 198 172 238 120 254 C68 238 20 198 20 135 L20 45 Z" fill="#0a308f" stroke="#ff5e00" stroke-width="5"/><g fill="#ff5e00"><polygon points="120,24 128,64 112,64"/><polygon points="155,34 146,72 134,66"/><polygon points="186,55 162,84 152,75"/><polygon points="205,86 172,102 167,90"/><polygon points="85,34 94,72 106,66"/><polygon points="54,55 78,84 88,75"/><polygon points="35,86 68,102 73,90"/></g><circle cx="120" cy="122" r="56" fill="#fff" stroke="#111827" stroke-width="4"/><polygon points="120,104 136,116 130,135 110,135 104,116" fill="#111827"/><polygon points="120,66 135,76 128,90 112,90 105,76" fill="#111827"/><polygon points="168,105 174,122 158,132 150,115" fill="#111827"/><polygon points="72,105 66,122 82,132 90,115" fill="#111827"/><polygon points="145,168 160,154 144,145 133,160" fill="#111827"/><polygon points="95,168 80,154 96,145 107,160" fill="#111827"/><path d="M10 176 L230 176 L218 197 L230 218 L10 218 L22 197 Z" fill="#ff5e00" stroke="#062166" stroke-width="3"/><text x="120" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#111827">ESCUELITA</text><text x="120" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="#111827">QUIERO FÚTBOL</text></svg>`);
 const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const SHORT_M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -27,6 +26,7 @@ async function submitParentRegistration(e){
 function resetParentForm(){document.getElementById('prForm').reset();document.getElementById('prForm').style.display='block';document.getElementById('prSuccess').style.display='none'}
 function getParentLink(){return syncMeta.url?`${location.origin}${location.pathname}?registro=${encodeURIComponent(syncMeta.url)}`:''}
 async function copyParentLink(){const l=getParentLink();if(!l){switchTab('config');return alert('Conectá primero tu Link de Google Script en Ajustes.')}try{await navigator.clipboard.writeText(l);showToast('🔗 Link para padres copiado.')}catch(e){prompt('Copiá este link:',l)}}
+function normName(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 
 function loadSyncMeta(){try{const r=localStorage.getItem(SYNC_CFG_KEY);if(r)syncMeta={...syncMeta,...JSON.parse(r)}}catch(e){}}
 function saveSyncMeta(){localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncMeta));updateSyncUI()}
@@ -53,16 +53,39 @@ async function syncNow(silent=false){
       if(hasC&&ct>syncMeta.lastSyncedAt){if(confirm('Cambios en nube y locales.\n• ACEPTAR: descargar nube.\n• CANCELAR: subir este equipo.'))applyCloudState(c.data,ct);else await pushLocalToCloud()}
       else await pushLocalToCloud();
     }else if(hasC&&ct>(state.updatedAt||0))applyCloudState(c.data,ct);
-    let imp=0;
+    let added=0,updated=0;
     try{
       const pr=await cloudFetchGet('&action=getPending');
       if(pr&&Array.isArray(pr.pending)&&pr.pending.length){
-        const ids=[];pr.pending.forEach(ch=>{if(ch&&ch.fullName){if(!state.students.some(s=>s.id===ch.id)){state.students.push(ch);imp++}ids.push(ch.id)}});
-        if(imp>0){state.updatedAt=Date.now();await pushLocalToCloud();renderAll()}
+        const ids=[];
+        pr.pending.forEach(ch=>{
+          if(ch&&ch.fullName){
+            const cn=normName(ch.fullName);
+            const ex=state.students.find(s=>{
+              if(s.id===ch.id)return true;
+              if(normName(s.fullName)!==cn)return false;
+              if(s.birthDate&&ch.birthDate&&s.birthDate!==ch.birthDate)return false;
+              return true;
+            });
+            if(ex){
+              if(ex.id!==ch.id){
+                ['birthDate','medicalExpiry','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(k=>{if(ch[k])ex[k]=ch[k]});
+                if(ch.notes){if(!ex.notes)ex.notes=ch.notes;else if(!ex.notes.includes(ch.notes))ex.notes+=' | '+ch.notes}
+                if(!ex.joinDate&&ch.joinDate)ex.joinDate=ch.joinDate;
+                ex.imageConsent=!!ch.imageConsent;
+                updated++;
+              }
+            }else{state.students.push(ch);added++}
+            ids.push(ch.id);
+          }
+        });
+        if(added>0||updated>0){state.updatedAt=Date.now();await pushLocalToCloud();renderAll()}
         if(ids.length)await cloudFetchPost({pin:syncMeta.pin,action:'clearPending',ids});
       }
     }catch(pe){}
-    if(imp>0)showToast(`🎉 ¡${imp} niño(s) inscripto(s) por padres!`);
+    if(added>0&&updated>0)showToast(`🎉 ¡${added} nuevo(s) y ${updated} actualizado(s) por padres!`);
+    else if(added>0)showToast(`🎉 ¡${added} niño(s) nuevo(s) inscripto(s)! Asignales grupo.`);
+    else if(updated>0)showToast(`✅ ¡${updated} niño(s) actualizado(s) por padres!`);
     else if(!hasC&&(state.students.length||state.fieldLogs.length||state.coachLogs.length)&&!syncMeta.lastSyncedAt){await pushLocalToCloud();showToast('✅ Subido.')}
     else{syncMeta.lastSyncedAt=Date.now();saveSyncMeta();if(!silent)showToast('✅ ¡Actualizado!')}
     if(await checkSwUpdate()){showToast('🚀 Nueva versión, recargando...');setTimeout(()=>location.reload(),1000)}
