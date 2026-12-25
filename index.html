@@ -48,10 +48,10 @@
     .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
     .chip{background:var(--blue-light);color:var(--blue-dark);border:1.5px solid #bfdbfe;padding:5px 11px;border-radius:999px;font-size:.82rem;font-weight:700;cursor:pointer}
     .chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
-    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-    .form-group{display:flex;flex-direction:column;gap:5px}.form-group label{font-size:.83rem;font-weight:600;color:var(--blue-dark)}
-    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    input,select,textarea{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.93rem;font-family:inherit;background:#fff;color:var(--text);width:100%}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+    .form-group{display:flex;flex-direction:column;gap:5px;min-width:0}.form-group label{font-size:.83rem;font-weight:600;color:var(--blue-dark)}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}.row-2>*{min-width:0}
+    input,select,textarea{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.93rem;font-family:inherit;background:#fff;color:var(--text);width:100%;max-width:100%;min-width:0;display:block}
     input[readonly]{background:#f1f5f9;color:var(--muted)}
     input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,94,0,.15)}
     .table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
@@ -95,7 +95,7 @@
       .print-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--orange)}.print-header img{width:55px;height:55px;object-fit:contain}
       th{background:#0a308f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     }
-    @media (max-width:680px){.header-inner{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}}
+    @media (max-width:680px){.header-inner{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}.form-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -289,7 +289,7 @@
             <div class="form-group"><label>Grupo (manual) *</label><select id="stGroup" required></select></div>
             <div class="form-group"><label>Estado</label><select id="stActive"><option value="true">Activo</option><option value="false">Inactivo</option></select></div>
             <div class="form-group" style="grid-column:1/-1;"><label class="check-item" style="background:var(--purple-bg);padding:10px 12px;border-radius:8px;border:1px solid #c4b5fd;"><input type="checkbox" id="stScholarship" /><span style="color:var(--purple);">🎓 Niño Becado (exonerado de cuota — $0)</span></label></div>
-            <div class="form-group"><label>Fecha de Ingreso (Mes y Año)</label><div class="row-2"><select id="stJoinMonth"></select><select id="stJoinYear"></select></div></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Fecha de Ingreso (Mes y Año)</label><div class="row-2"><select id="stJoinMonth"></select><select id="stJoinYear"></select></div></div>
             <div class="form-group"><label>Fecha de Nacimiento (opcional)</label><input type="date" id="stDob" onchange="updateModalAgePreview()" /><small id="stAgePreview" style="color:var(--blue);font-weight:700;"></small></div>
             <div class="form-group"><label>Venc. Aptitud Física</label><input type="date" id="stMed" /></div>
             <div class="form-group"><label>Tutor</label><input type="text" id="stGuardian" /></div>
