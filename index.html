@@ -7,11 +7,11 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0a308f" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Quiero Fútbol" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
   <style>
     :root{--bd:#062166;--b:#0a308f;--bl:#e8eefc;--o:#ff5e00;--od:#d94d00;--ol:#fff0e6;--bg:#f3f5f9;--c:#fff;--t:#1e293b;--m:#64748b;--br:#dce3ee;--g:#16a34a;--gb:#dcfce7;--ab:#fef3c7;--a:#d97706;--r:#dc2626;--rb:#fee2e2;--p:#6d28d9;--pb:#ede9fe;--rad:12px;--sh:0 4px 14px rgba(6,33,102,.08)}
     *{box-sizing:border-box;margin:0;padding:0}
@@ -60,6 +60,8 @@
     .mb{position:fixed;inset:0;background:rgba(6,33,102,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.mb.open{display:flex}.modal{background:#fff;border-radius:var(--rad);max-width:620px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.25);border-top:5px solid var(--o)}
     .mh{padding:16px 20px;border-bottom:1px solid var(--br);display:flex;justify-content:space-between;align-items:center}.mh h3{color:var(--bd);font-size:1.15rem}.mbody{padding:20px}.mf{padding:14px 20px;border-top:1px solid var(--br);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
     .es{text-align:center;padding:30px 16px;color:var(--m)}.ph{display:none}.pw{max-width:620px;margin:20px auto;padding:0 16px}
+    .le-canvas{width:100%;max-width:270px;aspect-ratio:1/1;border:2px solid var(--o);border-radius:10px;touch-action:none;cursor:crosshair;margin:0 auto;display:block;background-color:#fff;background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+    .swatch{width:28px;height:28px;border-radius:50%;border:2px solid #94a3b8;cursor:pointer;flex-shrink:0}.swatch.active{border:3px solid #000;transform:scale(1.12)}
     @media print{header,.np,nav,.install-banner,.toast{display:none!important}body{background:#fff;padding:0}main{margin:0;max-width:100%;padding:0}.card{box-shadow:none;border:none;padding:0}.section{display:none!important}.section.active{display:block!important}.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--o)}.ph img{width:55px;height:55px;object-fit:contain}th{background:#0a308f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     @media (max-width:680px){.hi{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}.fg{grid-template-columns:1fr}}
   </style>
@@ -256,9 +258,10 @@
           <div style="text-align:center;background:var(--bg);padding:20px;border-radius:12px;">
             <img id="configLogoPreview" style="width:140px;height:140px;object-fit:contain;border-radius:12px;border:3px solid var(--o);background:#fff;padding:6px;" alt="Escudo" />
             <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center;">
-              <label class="btn btn-primary" style="cursor:pointer;">📷 Cambiar Escudo<input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" /></label>
-              <button class="btn btn-outline btn-sm" onclick="resetDefaultLogo()">Escudo por defecto</button>
+              <label class="btn btn-primary" style="cursor:pointer;">📷 Subir Foto Escudo<input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" /></label>
+              <button class="btn btn-outline btn-sm" onclick="openLogoEditor()">🎨 Editar Escudo (Fondo / Pincel)</button>
               <button class="btn btn-blue btn-sm" onclick="downloadPwaIcons()">📲 Generar Íconos PNG</button>
+              <button class="btn btn-outline btn-sm" onclick="resetDefaultLogo()">Escudo por defecto</button>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:12px;">
@@ -275,6 +278,40 @@
   </main>
 
   <div id="toast" class="toast"></div>
+
+  <!-- MODAL EDITOR DE ESCUDO -->
+  <div class="mb" id="logoEditorModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="mh"><h3>🎨 Editor Directo del Escudo</h3><button class="btn btn-outline btn-sm" onclick="closeModal('logoEditorModal')">✕</button></div>
+      <div class="mbody" style="display:flex;flex-direction:column;gap:12px;">
+        <canvas id="leCanvas" width="320" height="320" class="le-canvas"></canvas>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;" id="leToolBtns">
+          <button type="button" class="btn btn-sm btn-primary" data-tool="brush" onclick="setLeTool('brush')">🖌️ Pintar</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tool="erase" onclick="setLeTool('erase')">🧽 Borrar</button>
+          <button type="button" class="btn btn-sm btn-outline" data-tool="fill" onclick="setLeTool('fill')">🪣 Balde</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="leUndo()">↩️ Deshacer</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn btn-sm btn-blue" onclick="leAutoRemoveBg()">🪄 Quitar fondo exterior</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="leFillBehind()">🎨 Pintar fondo atrás</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;">
+          <span style="font-size:.82rem;font-weight:700;">Color:</span>
+          <button type="button" class="swatch active" data-c="#0a308f" style="background:#0a308f;" onclick="setLeColor('#0a308f',this)"></button>
+          <button type="button" class="swatch" data-c="#ff5e00" style="background:#ff5e00;" onclick="setLeColor('#ff5e00',this)"></button>
+          <button type="button" class="swatch" data-c="#ffffff" style="background:#ffffff;" onclick="setLeColor('#ffffff',this)"></button>
+          <button type="button" class="swatch" data-c="#000000" style="background:#000000;" onclick="setLeColor('#000000',this)"></button>
+          <button type="button" class="swatch" data-c="#16a34a" style="background:#16a34a;" onclick="setLeColor('#16a34a',this)"></button>
+          <input type="color" id="leColorPicker" value="#0a308f" style="width:36px;height:30px;padding:2px;cursor:pointer;" oninput="setLeColor(this.value)" />
+        </div>
+        <div class="row-2">
+          <div class="fgrp"><label>Grosor pincel</label><input type="range" id="leSize" min="3" max="40" value="14" /></div>
+          <div class="fgrp"><label>Tolerancia borrar/balde</label><input type="range" id="leTol" min="10" max="110" value="45" /></div>
+        </div>
+      </div>
+      <div class="mf"><button type="button" class="btn btn-outline" onclick="closeModal('logoEditorModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="saveLogoEditor()">✅ Guardar Escudo</button></div>
+    </div>
+  </div>
 
   <div class="mb" id="studentModal">
     <div class="modal">
