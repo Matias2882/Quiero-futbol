@@ -62,6 +62,9 @@
     .es{text-align:center;padding:30px 16px;color:var(--m)}.ph{display:none}.pw{max-width:620px;margin:20px auto;padding:0 16px}
     .le-canvas{width:100%;max-width:270px;aspect-ratio:1/1;border:2px solid var(--o);border-radius:10px;touch-action:none;cursor:crosshair;margin:0 auto;display:block;background-color:#fff;background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
     .swatch{width:28px;height:28px;border-radius:50%;border:2px solid #94a3b8;cursor:pointer;flex-shrink:0}.swatch.active{border:3px solid #000;transform:scale(1.12)}
+    .diff-box{background:var(--bg);border:1px solid var(--br);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+    .diff-opt{display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer}.diff-opt input{width:16px;height:16px;accent-color:var(--o);flex-shrink:0}
+    .dup-banner{background:var(--ab);border:1.5px solid var(--a);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.86rem;font-weight:600;color:#92400e}
     @media print{header,.np,nav,.install-banner,.toast{display:none!important}body{background:#fff;padding:0}main{margin:0;max-width:100%;padding:0}.card{box-shadow:none;border:none;padding:0}.section{display:none!important}.section.active{display:block!important}.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--o)}.ph img{width:55px;height:55px;object-fit:contain}th{background:#0a308f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     @media (max-width:680px){.hi{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}.fg{grid-template-columns:1fr}}
   </style>
@@ -123,6 +126,12 @@
 
     <section id="tab-dashboard" class="section active">
       <div class="kg" id="kpiGrid"></div>
+
+      <div id="dashDuplicatesCard" class="card" style="display:none;border-left:5px solid var(--a);">
+        <div class="ch"><div class="ct">👯 Posibles Niños Duplicados</div></div>
+        <div id="dashDuplicatesContainer"></div>
+      </div>
+
       <div class="card">
         <div class="ch"><div class="ct">✏️ Editar Niños Rápido</div><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div>
         <div class="fgrp" style="margin-bottom:12px;"><input type="text" id="dashStudentSearch" placeholder="🔎 Buscá un niño para editar sus datos o asignarle grupo..." oninput="renderDashboard()" /></div>
@@ -138,6 +147,7 @@
     <section id="tab-students" class="section">
       <div class="card">
         <div class="ch"><div class="ct">⚽ Registro de Niños</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="openMergeModal()">🔀 Unir</button><button class="btn btn-green btn-sm" onclick="copyParentLink()">🔗 Link Padres</button><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div></div>
+        <div id="studentsDupBanner" class="dup-banner" style="display:none;"></div>
         <div class="tb">
           <div class="fgrp" style="flex:1;min-width:210px;"><label>Buscar por nombre o padre, madre o tutor</label><input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" /></div>
           <div class="fgrp"><label>Grupo</label><select id="studentGroupFilter" onchange="renderStudents()"></select></div>
@@ -279,7 +289,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- MODAL EDITOR DE ESCUDO -->
   <div class="mb" id="logoEditorModal">
     <div class="modal" style="max-width:500px;">
       <div class="mh"><h3>🎨 Editor Directo del Escudo</h3><button class="btn btn-outline btn-sm" onclick="closeModal('logoEditorModal')">✕</button></div>
@@ -343,15 +352,15 @@
   </div>
 
   <div class="mb" id="mergeModal">
-    <div class="modal" style="max-width:480px;">
+    <div class="modal" style="max-width:520px;">
       <div class="mh"><h3>🔀 Unir Niños Duplicados</h3><button class="btn btn-outline btn-sm" onclick="closeModal('mergeModal')">✕</button></div>
       <form onsubmit="mergeStudents(event)">
-        <div class="mbody" style="display:flex;flex-direction:column;gap:14px;">
-          <p style="font-size:.86rem;color:var(--m);">Se completan los datos faltantes del principal, se juntan todos los pagos y se elimina el duplicado.</p>
-          <div class="fgrp"><label>1. Niño que se MANTIENE (conserva grupo/pagos)</label><select id="mgKeep" required></select></div>
-          <div class="fgrp"><label>2. Niño duplicado (aporta datos nuevos y se borra)</label><select id="mgRemove" required></select></div>
+        <div class="mbody" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="fgrp"><label>1. Niño que se MANTIENE (conserva pagos)</label><select id="mgKeep" required onchange="renderMergePreview()"></select></div>
+          <div class="fgrp"><label>2. Niño duplicado (se une y luego se borra)</label><select id="mgRemove" required onchange="renderMergePreview()"></select></div>
+          <div id="mgDiffContainer" style="display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto;"></div>
         </div>
-        <div class="mf"><button type="button" class="btn btn-outline" onclick="closeModal('mergeModal')">Cancelar</button><button type="submit" class="btn btn-primary">🔀 Unir Niños</button></div>
+        <div class="mf"><button type="button" class="btn btn-outline" onclick="closeModal('mergeModal')">Cancelar</button><button type="submit" class="btn btn-primary">🔀 Confirmar y Unir</button></div>
       </form>
     </div>
   </div>
@@ -383,6 +392,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
