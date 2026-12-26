@@ -4,6 +4,7 @@ const SHORT_M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov'
 const STORAGE_KEY='quiero_futbol_app_v1', SYNC_CFG_KEY='quiero_futbol_sync_cfg_v1';
 let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[]};
 let syncMeta={url:'',pin:'quiero2026',lastSyncedAt:0,dirty:false}, paymentView='monthly', deferredInstallPrompt=null, toastTimer=null, parentApiUrl='';
+let leTool='brush', leColor='#0a308f', leDrawing=false, leLast=null, leUndoStack=[], leInit=false;
 
 function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3200)}
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
@@ -12,6 +13,87 @@ function checkIosInstallBanner(){const ios=/iphone|ipad|ipod/i.test(navigator.us
 async function triggerInstall(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();const{outcome}=await deferredInstallPrompt.userChoice;if(outcome==='accepted')document.getElementById('installBanner').classList.remove('show');deferredInstallPrompt=null}else openModal('iosHelpModal')}
 function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');document.getElementById('installBanner').classList.remove('show')}
 function downloadPwaIcons(){const img=new Image();img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
+
+// --- EDITOR DIRECTO DE ESCUDO ---
+function openLogoEditor(){
+  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),img=new Image();
+  leUndoStack=[];
+  img.onload=()=>{
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const pad=8,area=cv.width-pad*2,r=Math.min(area/img.width,area/img.height),w=img.width*r,h=img.height*r;
+    ctx.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h);
+    initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);openModal('logoEditorModal');
+  };
+  img.onerror=()=>{ctx.clearRect(0,0,cv.width,cv.height);initLogoEditorEvents();openModal('logoEditorModal')};
+  img.src=state.config.logoDataUrl||'./icon-192.png';
+}
+function initLogoEditorEvents(){
+  if(leInit)return;leInit=true;
+  const cv=document.getElementById('leCanvas');
+  const coords=e=>{const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(cv.width-1,Math.floor((e.clientX-r.left)*(cv.width/r.width)))),y:Math.max(0,Math.min(cv.height-1,Math.floor((e.clientY-r.top)*(cv.height/r.height))))}};
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();cv.setPointerCapture(e.pointerId);lePushUndo();const pt=coords(e);
+    if(leTool==='fill'){leFloodFill([[pt.x,pt.y]],hexToRgba(leColor));return}
+    leDrawing=true;leLast=pt;leDrawLine(pt.x,pt.y,pt.x,pt.y);
+  });
+  cv.addEventListener('pointermove',e=>{if(!leDrawing)return;e.preventDefault();const pt=coords(e);leDrawLine(leLast.x,leLast.y,pt.x,pt.y);leLast=pt});
+  const stop=()=>{leDrawing=false;leLast=null};
+  cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+}
+function lePushUndo(){const cv=document.getElementById('leCanvas');leUndoStack.push(cv.getContext('2d').getImageData(0,0,cv.width,cv.height));if(leUndoStack.length>12)leUndoStack.shift()}
+function leUndo(){if(!leUndoStack.length)return showToast('Nada para deshacer.');document.getElementById('leCanvas').getContext('2d').putImageData(leUndoStack.pop(),0,0)}
+function setLeTool(t){leTool=t;document.querySelectorAll('#leToolBtns button[data-tool]').forEach(b=>b.className=b.dataset.tool===t?'btn btn-sm btn-primary':'btn btn-sm btn-outline')}
+function setLeColor(c,btn){leColor=c;document.getElementById('leColorPicker').value=c;document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active',s===btn||s.dataset.c===c.toLowerCase()))}
+function hexToRgba(h){const n=parseInt(h.replace('#',''),16);return[(n>>16)&255,(n>>8)&255,n&255,255]}
+function leDrawLine(x0,y0,x1,y1){
+  const ctx=document.getElementById('leCanvas').getContext('2d'),sz=Number(document.getElementById('leSize').value||14);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=sz;
+  if(leTool==='erase'){ctx.globalCompositeOperation='destination-out';ctx.strokeStyle='rgba(0,0,0,1)'}
+  else{ctx.globalCompositeOperation='source-over';ctx.strokeStyle=leColor}
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1===x0&&y1===y0?x0+.1:x1,y1);ctx.stroke();ctx.restore();
+}
+function leFloodFill(seeds,fillRgba){
+  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,img=ctx.getImageData(0,0,w,h),d=img.data,tol=Number(document.getElementById('leTol').value||45);
+  const vis=new Uint8Array(w*h),q=new Int32Array(w*h);let head=0,tail=0;
+  const s0=seeds[0],i0=(s0[1]*w+s0[0])*4,sr=d[i0],sg=d[i0+1],sb=d[i0+2],sa=d[i0+3],isTrans=sa<30;
+  if(isTrans&&fillRgba[3]===0)return;
+  const match=idx=>{const o=idx*4,a=d[o+3];if(isTrans)return a<30;if(a<30)return false;return Math.max(Math.abs(d[o]-sr),Math.abs(d[o+1]-sg),Math.abs(d[o+2]-sb))<=tol};
+  seeds.forEach(([sx,sy])=>{const idx=sy*w+sx;if(!vis[idx]&&match(idx)){vis[idx]=1;q[tail++]=idx}});
+  while(head<tail){
+    const cur=q[head++],o=cur*4;d[o]=fillRgba[0];d[o+1]=fillRgba[1];d[o+2]=fillRgba[2];d[o+3]=fillRgba[3];
+    const cx=cur%w,cy=(cur-cx)/w;
+    if(cx>0&&!vis[cur-1]&&match(cur-1)){vis[cur-1]=1;q[tail++]=cur-1}
+    if(cx<w-1&&!vis[cur+1]&&match(cur+1)){vis[cur+1]=1;q[tail++]=cur+1}
+    if(cy>0&&!vis[cur-w]&&match(cur-w)){vis[cur-w]=1;q[tail++]=cur-w}
+    if(cy<h-1&&!vis[cur+w]&&match(cur+w)){vis[cur+w]=1;q[tail++]=cur+w}
+  }
+  ctx.putImageData(img,0,0);
+}
+function leAutoRemoveBg(){
+  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data,tol=Number(document.getElementById('leTol').value||45);
+  const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+  let ref=null;for(const[cx,cy]of corners){const o=(cy*w+cx)*4;if(d[o+3]>=30){ref=[d[o],d[o+1],d[o+2]];break}}
+  if(!ref)return showToast('El fondo exterior ya es transparente.');
+  lePushUndo();
+  const seeds=[];
+  for(let x=0;x<w;x++){seeds.push([x,0],[x,h-1])}
+  for(let y=1;y<h-1;y++){seeds.push([0,y],[w-1,y])}
+  const valid=seeds.filter(([x,y])=>{const o=(y*w+x)*4;return d[o+3]>=30&&Math.max(Math.abs(d[o]-ref[0]),Math.abs(d[o+1]-ref[1]),Math.abs(d[o+2]-ref[2]))<=tol});
+  if(valid.length)leFloodFill(valid,[0,0,0,0]);
+  showToast('🪄 Fondo exterior quitado.');
+}
+function leFillBehind(){
+  lePushUndo();
+  const cv=document.getElementById('leCanvas'),t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;
+  const tx=t.getContext('2d');tx.fillStyle=leColor;tx.fillRect(0,0,t.width,t.height);tx.drawImage(cv,0,0);
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(t,0,0);
+  showToast('🎨 Fondo pintado.');
+}
+function saveLogoEditor(){
+  state.config.logoDataUrl=document.getElementById('leCanvas').toDataURL('image/png');
+  saveState();applyBranding();closeModal('logoEditorModal');
+  showToast('✅ Escudo guardado. Tocá "Generar Íconos PNG" si querés cambiar el ícono del inicio.');
+}
 
 async function initParentMode(apiUrl){
   parentApiUrl=apiUrl;document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('parentRegisterView').style.display='block';
@@ -62,19 +144,13 @@ async function syncNow(silent=false){
         pr.pending.forEach(ch=>{
           if(ch&&ch.fullName){
             const cn=normName(ch.fullName);
-            const ex=state.students.find(s=>{
-              if(s.id===ch.id)return true;
-              if(normName(s.fullName)!==cn)return false;
-              if(s.birthDate&&ch.birthDate&&s.birthDate!==ch.birthDate)return false;
-              return true;
-            });
+            const ex=state.students.find(s=>{if(s.id===ch.id)return true;if(normName(s.fullName)!==cn)return false;if(s.birthDate&&ch.birthDate&&s.birthDate!==ch.birthDate)return false;return true});
             if(ex){
               if(ex.id!==ch.id){
                 ['birthDate','medicalExpiry','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(k=>{if(ch[k])ex[k]=ch[k]});
                 if(ch.notes){if(!ex.notes)ex.notes=ch.notes;else if(!ex.notes.includes(ch.notes))ex.notes+=' | '+ch.notes}
                 if(!ex.joinDate&&ch.joinDate)ex.joinDate=ch.joinDate;
-                ex.imageConsent=!!ch.imageConsent;
-                updated++;
+                ex.imageConsent=!!ch.imageConsent;updated++;
               }
             }else{state.students.push(ch);added++}
             ids.push(ch.id);
@@ -208,28 +284,22 @@ function openMergeModal(){
   if(state.students.length<2)return alert('Necesitás al menos 2 niños cargados para poder unir.');
   const sorted=[...state.students].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
   const opts=sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)})</option>`).join('');
-  document.getElementById('mgKeep').innerHTML=opts;
-  document.getElementById('mgRemove').innerHTML=opts;
+  document.getElementById('mgKeep').innerHTML=opts;document.getElementById('mgRemove').innerHTML=opts;
   if(sorted.length>1)document.getElementById('mgRemove').selectedIndex=1;
   openModal('mergeModal');
 }
 function mergeStudents(e){
-  e.preventDefault();
-  const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value;
-  if(!keepId||!remId||keepId===remId)return alert('Elegí dos niños distintos para unir.');
-  const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);
-  if(!k||!r)return;
-  if(!confirm(`¿Unir "${r.fullName}" dentro de "${k.fullName}"?\nSe completarán los datos faltantes, se pasarán los pagos y se borrará el duplicado.`))return;
+  e.preventDefault();const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value;
+  if(!keepId||!remId||keepId===remId)return alert('Elegí dos niños distintos.');
+  const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);if(!k||!r)return;
+  if(!confirm(`¿Unir "${r.fullName}" dentro de "${k.fullName}"?`))return;
   ['joinDate','birthDate','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(f=>{if(!k[f]&&r[f])k[f]=r[f]});
   if(r.medicalExpiry&&(!k.medicalExpiry||r.medicalExpiry>k.medicalExpiry))k.medicalExpiry=r.medicalExpiry;
   if(!k.group&&(r.group==='1'||r.group==='2'))k.group=r.group;
-  k.imageConsent=!!(k.imageConsent||r.imageConsent);
-  k.scholarship=!!(k.scholarship||r.scholarship);
-  k.active=(k.active!==false)||(r.active!==false);
+  k.imageConsent=!!(k.imageConsent||r.imageConsent);k.scholarship=!!(k.scholarship||r.scholarship);k.active=(k.active!==false)||(r.active!==false);
   if(r.notes){if(!k.notes)k.notes=r.notes;else if(!k.notes.includes(r.notes))k.notes+=' | '+r.notes}
   Object.keys(state.payments).forEach(pk=>{if(pk.startsWith(remId+'_')){const nk=keepId+'_'+pk.slice(remId.length+1);if(!state.payments[nk])state.payments[nk]=state.payments[pk];delete state.payments[pk]}});
-  state.students=state.students.filter(s=>s.id!==remId);
-  saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos correctamente.');
+  state.students=state.students.filter(s=>s.id!==remId);saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos.');
 }
 
 function setPaymentView(v){paymentView=v;document.getElementById('btnViewMonthly').className=v==='monthly'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';document.getElementById('btnViewAnnual').className=v==='annual'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';['payMonthWrap','payStatusWrap','payMethodWrap'].forEach(i=>document.getElementById(i).style.display=v==='monthly'?'flex':'none');document.getElementById('payTotalBox').style.display=v==='monthly'?'block':'none';document.getElementById('paySummaryBar').style.display=v==='monthly'?'flex':'none';renderPayments()}
@@ -324,7 +394,7 @@ function renderReport(){
 }
 function exportReportCSV(){const{selectedCols,list}=getFilteredReportData();if(!selectedCols.length||!list.length)return alert('Sin datos.');const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`,csv='\uFEFF'+[selectedCols.map(c=>esc(REPORT_COLUMNS[c].label)).join(','),...list.map(s=>selectedCols.map(c=>esc(REPORT_COLUMNS[c].get(s))).join(','))].join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=`listado-quiero-futbol-${getTodayISO()}.csv`;a.click()}
 
-function handleLogoUpload(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const i=new Image();i.onload=()=>{const m=280;let w=i.width,h=i.height;if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m}else{w=Math.round(w*m/h);h=m}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);state.config.logoDataUrl=c.toDataURL('image/png');saveState();applyBranding();showToast('✅ Escudo actualizado.')};i.src=ev.target.result};r.readAsDataURL(f)}
+function handleLogoUpload(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const i=new Image();i.onload=()=>{const m=280;let w=i.width,h=i.height;if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m}else{w=Math.round(w*m/h);h=m}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);state.config.logoDataUrl=c.toDataURL('image/png');saveState();applyBranding();showToast('✅ Escudo subido. Podés retocarlo en "Editar Escudo".')};i.src=ev.target.result};r.readAsDataURL(f)}
 function resetDefaultLogo(){state.config.logoDataUrl=null;saveState();applyBranding();showToast('Escudo restaurado.')}
 function saveConfig(){state.config.schoolName=document.getElementById('cfgSchoolName').value.trim()||'Quiero Fútbol';state.config.defaultFee=Number(document.getElementById('cfgDefaultFee').value)||0;state.config.fieldHourCost=Number(document.getElementById('cfgFieldCost').value)||0;state.config.groups=[document.getElementById('cfgGroup1').value.trim()||'Grupo 1 (Menores)',document.getElementById('cfgGroup2').value.trim()||'Grupo 2 (Mayores)'];saveState();applyBranding();if(!document.getElementById('flEditId').value)resetFieldForm();renderAll();showToast('✅ Configuración guardada.')}
 function exportBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`respaldo-quiero-futbol-${getTodayISO()}.json`;a.click()}
