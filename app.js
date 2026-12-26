@@ -14,7 +14,6 @@ async function triggerInstall(){if(deferredInstallPrompt){deferredInstallPrompt.
 function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');document.getElementById('installBanner').classList.remove('show')}
 function downloadPwaIcons(){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
 
-// --- EDITOR DIRECTO DE ESCUDO ---
 function openLogoEditor(){
   const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d');
   leUndoStack=[];initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);
@@ -63,8 +62,16 @@ function saveLogoEditor(){state.config.logoDataUrl=document.getElementById('leCa
 
 async function initParentMode(apiUrl){
   parentApiUrl=apiUrl;document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('parentRegisterView').style.display='block';
-  const pl=document.getElementById('prLogo');pl.onerror=()=>{pl.onerror=null;pl.src=DEFAULT_LOGO_SVG};pl.src='./icon-192.png';
-  try{const sep=apiUrl.includes('?')?'&':'?',r=await fetch(`${apiUrl}${sep}action=publicInfo&t=${Date.now()}`),j=await r.json();if(j&&j.ok){if(j.schoolName)document.getElementById('prSchoolName').textContent=j.schoolName;if(j.logoDataUrl)pl.src=j.logoDataUrl}}catch(e){}
+  const ld=document.getElementById('prLoading'),ct=document.getElementById('prContent'),pl=document.getElementById('prLogo'),sn=document.getElementById('prSchoolName');
+  const finish=(name,logoSrc)=>{if(name)sn.textContent=name;pl.onerror=()=>{pl.onerror=null;pl.src=DEFAULT_LOGO_SVG};pl.src=logoSrc||'./icon-192.png';if(ld)ld.style.display='none';if(ct)ct.style.display='block'};
+  try{const cached=JSON.parse(localStorage.getItem('qf_pb_v1')||'null');if(cached&&cached.logoDataUrl)finish(cached.schoolName,cached.logoDataUrl)}catch(e){}
+  const timer=setTimeout(()=>{if(ct&&ct.style.display==='none')finish('Quiero Fútbol','./icon-192.png')},3500);
+  try{
+    const sep=apiUrl.includes('?')?'&':'?',r=await fetch(`${apiUrl}${sep}action=publicInfo&t=${Date.now()}`),j=await r.json();
+    clearTimeout(timer);
+    if(j&&j.ok){try{localStorage.setItem('qf_pb_v1',JSON.stringify({schoolName:j.schoolName||'Quiero Fútbol',logoDataUrl:j.logoDataUrl||''}))}catch(e){}finish(j.schoolName||'Quiero Fútbol',j.logoDataUrl||'./icon-192.png')}
+    else if(ct&&ct.style.display==='none')finish('Quiero Fútbol','./icon-192.png');
+  }catch(e){clearTimeout(timer);if(ct&&ct.style.display==='none')finish('Quiero Fútbol','./icon-192.png')}
 }
 async function submitParentRegistration(e){
   e.preventDefault();const btn=document.getElementById('prSubmitBtn');btn.disabled=true;btn.textContent='⏳ Enviando...';const n=new Date();
@@ -78,7 +85,6 @@ async function copyParentLink(){const l=getParentLink();if(!l){switchTab('config
 function normName(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function nameWords(s){return normName(s).split(' ').filter(w=>w.length>=3&&!['del','las','los'].includes(w))}
 
-// --- DETECTOR DE POSIBLES DUPLICADOS ---
 function findPossibleDuplicates(){
   const dups=[],list=state.students;
   for(let i=0;i<list.length;i++){
@@ -277,7 +283,6 @@ function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob'
 function saveStudent(e){e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value,d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',mutualista:document.getElementById('stMutualista').value.trim(),emergencia:document.getElementById('stEmergencia').value.trim(),active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),guardian2:document.getElementById('stGuardian2').value.trim(),phone2:document.getElementById('stPhone2').value.trim(),imageConsent:document.getElementById('stImageConsent').checked,notes:document.getElementById('stNotes').value.trim()};if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);saveState();closeModal('studentModal');renderAll()}
 function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}" y sus pagos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});saveState();renderAll()}
 
-// --- UNIR DUPLICADOS CON ELECCIÓN CAMPO POR CAMPO ---
 const MERGE_FIELDS=[
   {key:'fullName',label:'Nombre Completo'},
   {key:'group',label:'Grupo',fmt:v=>getGroupLabel(v)},
