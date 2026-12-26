@@ -11,11 +11,12 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 function checkIosInstallBanner(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),st=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(ios&&!st&&!localStorage.getItem('qf_hide_install')&&!parentApiUrl){document.getElementById('installBannerText').textContent='En iPad tocá "Instalar" para agregarla al inicio.';document.getElementById('installBanner').classList.add('show')}}
 async function triggerInstall(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();const{outcome}=await deferredInstallPrompt.userChoice;if(outcome==='accepted')document.getElementById('installBanner').classList.remove('show');deferredInstallPrompt=null}else openModal('iosHelpModal')}
 function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');document.getElementById('installBanner').classList.remove('show')}
-function downloadPwaIcons(){const img=new Image();img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||DEFAULT_LOGO_SVG}
+function downloadPwaIcons(){const img=new Image();img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
 
 async function initParentMode(apiUrl){
-  parentApiUrl=apiUrl;document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('parentRegisterView').style.display='block';document.getElementById('prLogo').src=DEFAULT_LOGO_SVG;
-  try{const sep=apiUrl.includes('?')?'&':'?',r=await fetch(`${apiUrl}${sep}action=publicInfo&t=${Date.now()}`),j=await r.json();if(j&&j.ok){if(j.schoolName)document.getElementById('prSchoolName').textContent=j.schoolName;if(j.logoDataUrl)document.getElementById('prLogo').src=j.logoDataUrl}}catch(e){}
+  parentApiUrl=apiUrl;document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('parentRegisterView').style.display='block';
+  const pl=document.getElementById('prLogo');pl.onerror=()=>{pl.onerror=null;pl.src=DEFAULT_LOGO_SVG};pl.src='./icon-192.png';
+  try{const sep=apiUrl.includes('?')?'&':'?',r=await fetch(`${apiUrl}${sep}action=publicInfo&t=${Date.now()}`),j=await r.json();if(j&&j.ok){if(j.schoolName)document.getElementById('prSchoolName').textContent=j.schoolName;if(j.logoDataUrl)pl.src=j.logoDataUrl}}catch(e){}
 }
 async function submitParentRegistration(e){
   e.preventDefault();const btn=document.getElementById('prSubmitBtn');btn.disabled=true;btn.textContent='⏳ Enviando...';const n=new Date();
@@ -115,8 +116,9 @@ function populateGroupSelects(){
   const sg=document.getElementById('stGroup');if(sg){const p=sg.value||'';sg.innerHTML=`<option value="">Sin asignar (elegir luego)</option><option value="1">${escapeHtml(g1)}</option><option value="2">${escapeHtml(g2)}</option>`;sg.value=['','1','2'].includes(p)?p:''}
 }
 function applyBranding(){
-  const l=state.config.logoDataUrl||DEFAULT_LOGO_SVG,n=state.config.schoolName||'Quiero Fútbol';
-  ['headerLogo','configLogoPreview','printLogo'].forEach(i=>document.getElementById(i).src=l);
+  const l=state.config.logoDataUrl||'./icon-192.png',n=state.config.schoolName||'Quiero Fútbol';
+  ['headerLogo','configLogoPreview','printLogo'].forEach(i=>{const el=document.getElementById(i);el.onerror=()=>{el.onerror=null;el.src=DEFAULT_LOGO_SVG};el.src=l});
+  const ic=document.querySelector('link[rel="icon"]');if(ic&&state.config.logoDataUrl)ic.href=state.config.logoDataUrl;
   document.getElementById('headerSchoolName').textContent=n;document.getElementById('printSchoolName').textContent=n;document.title=`${n} - Control`;
   document.getElementById('cfgSchoolName').value=n;document.getElementById('cfgDefaultFee').value=state.config.defaultFee??1500;document.getElementById('cfgFieldCost').value=state.config.fieldHourCost??1600;
   document.getElementById('cfgGroup1').value=state.config.groups[0]||'Grupo 1 (Menores)';document.getElementById('cfgGroup2').value=state.config.groups[1]||'Grupo 2 (Mayores)';populateGroupSelects();
