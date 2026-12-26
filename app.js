@@ -202,6 +202,34 @@ function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob'
 function saveStudent(e){e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value,d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',mutualista:document.getElementById('stMutualista').value.trim(),emergencia:document.getElementById('stEmergencia').value.trim(),active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),guardian2:document.getElementById('stGuardian2').value.trim(),phone2:document.getElementById('stPhone2').value.trim(),imageConsent:document.getElementById('stImageConsent').checked,notes:document.getElementById('stNotes').value.trim()};if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);saveState();closeModal('studentModal');renderAll()}
 function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}" y sus pagos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});saveState();renderAll()}
 
+function openMergeModal(){
+  if(state.students.length<2)return alert('Necesitás al menos 2 niños cargados para poder unir.');
+  const sorted=[...state.students].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
+  const opts=sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)})</option>`).join('');
+  document.getElementById('mgKeep').innerHTML=opts;
+  document.getElementById('mgRemove').innerHTML=opts;
+  if(sorted.length>1)document.getElementById('mgRemove').selectedIndex=1;
+  openModal('mergeModal');
+}
+function mergeStudents(e){
+  e.preventDefault();
+  const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value;
+  if(!keepId||!remId||keepId===remId)return alert('Elegí dos niños distintos para unir.');
+  const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);
+  if(!k||!r)return;
+  if(!confirm(`¿Unir "${r.fullName}" dentro de "${k.fullName}"?\nSe completarán los datos faltantes, se pasarán los pagos y se borrará el duplicado.`))return;
+  ['joinDate','birthDate','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(f=>{if(!k[f]&&r[f])k[f]=r[f]});
+  if(r.medicalExpiry&&(!k.medicalExpiry||r.medicalExpiry>k.medicalExpiry))k.medicalExpiry=r.medicalExpiry;
+  if(!k.group&&(r.group==='1'||r.group==='2'))k.group=r.group;
+  k.imageConsent=!!(k.imageConsent||r.imageConsent);
+  k.scholarship=!!(k.scholarship||r.scholarship);
+  k.active=(k.active!==false)||(r.active!==false);
+  if(r.notes){if(!k.notes)k.notes=r.notes;else if(!k.notes.includes(r.notes))k.notes+=' | '+r.notes}
+  Object.keys(state.payments).forEach(pk=>{if(pk.startsWith(remId+'_')){const nk=keepId+'_'+pk.slice(remId.length+1);if(!state.payments[nk])state.payments[nk]=state.payments[pk];delete state.payments[pk]}});
+  state.students=state.students.filter(s=>s.id!==remId);
+  saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos correctamente.');
+}
+
 function setPaymentView(v){paymentView=v;document.getElementById('btnViewMonthly').className=v==='monthly'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';document.getElementById('btnViewAnnual').className=v==='annual'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';['payMonthWrap','payStatusWrap','payMethodWrap'].forEach(i=>document.getElementById(i).style.display=v==='monthly'?'flex':'none');document.getElementById('payTotalBox').style.display=v==='monthly'?'block':'none';document.getElementById('paySummaryBar').style.display=v==='monthly'?'flex':'none';renderPayments()}
 function renderPayments(){
   const y=Number(document.getElementById('payYearSelect').value),m=Number(document.getElementById('payMonthSelect').value),gf=document.getElementById('payGroupFilter').value||'all',sf=document.getElementById('payStatusFilter').value||'all',mf=document.getElementById('payMethodFilter').value||'all',q=document.getElementById('paySearch').value.trim().toLowerCase();
