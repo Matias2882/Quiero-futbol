@@ -12,30 +12,26 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 function checkIosInstallBanner(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),st=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(ios&&!st&&!localStorage.getItem('qf_hide_install')&&!parentApiUrl){document.getElementById('installBannerText').textContent='En iPad tocá "Instalar" para agregarla al inicio.';document.getElementById('installBanner').classList.add('show')}}
 async function triggerInstall(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();const{outcome}=await deferredInstallPrompt.userChoice;if(outcome==='accepted')document.getElementById('installBanner').classList.remove('show');deferredInstallPrompt=null}else openModal('iosHelpModal')}
 function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');document.getElementById('installBanner').classList.remove('show')}
-function downloadPwaIcons(){const img=new Image();img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
+function downloadPwaIcons(){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
 
 // --- EDITOR DIRECTO DE ESCUDO ---
 function openLogoEditor(){
-  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),img=new Image();
-  leUndoStack=[];
-  img.onload=()=>{
-    ctx.clearRect(0,0,cv.width,cv.height);
-    const pad=8,area=cv.width-pad*2,r=Math.min(area/img.width,area/img.height),w=img.width*r,h=img.height*r;
-    ctx.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h);
-    initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);openModal('logoEditorModal');
+  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d');
+  leUndoStack=[];initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  openModal('logoEditorModal');
+  const drawImg=src=>{
+    const img=new Image();img.crossOrigin='anonymous';
+    img.onload=()=>{ctx.clearRect(0,0,cv.width,cv.height);const pad=8,area=cv.width-pad*2,r=Math.min(area/img.width,area/img.height),w=img.width*r,h=img.height*r;ctx.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h)};
+    img.onerror=()=>{if(src!==DEFAULT_LOGO_SVG)drawImg(DEFAULT_LOGO_SVG)};
+    img.src=src;
   };
-  img.onerror=()=>{ctx.clearRect(0,0,cv.width,cv.height);initLogoEditorEvents();openModal('logoEditorModal')};
-  img.src=state.config.logoDataUrl||'./icon-192.png';
+  drawImg(state.config.logoDataUrl||'./icon-192.png');
 }
 function initLogoEditorEvents(){
-  if(leInit)return;leInit=true;
-  const cv=document.getElementById('leCanvas');
+  if(leInit)return;leInit=true;const cv=document.getElementById('leCanvas');
   const coords=e=>{const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(cv.width-1,Math.floor((e.clientX-r.left)*(cv.width/r.width)))),y:Math.max(0,Math.min(cv.height-1,Math.floor((e.clientY-r.top)*(cv.height/r.height))))}};
-  cv.addEventListener('pointerdown',e=>{
-    e.preventDefault();cv.setPointerCapture(e.pointerId);lePushUndo();const pt=coords(e);
-    if(leTool==='fill'){leFloodFill([[pt.x,pt.y]],hexToRgba(leColor));return}
-    leDrawing=true;leLast=pt;leDrawLine(pt.x,pt.y,pt.x,pt.y);
-  });
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(err){}lePushUndo();const pt=coords(e);if(leTool==='fill'){leFloodFill([[pt.x,pt.y]],hexToRgba(leColor));return}leDrawing=true;leLast=pt;leDrawLine(pt.x,pt.y,pt.x,pt.y)});
   cv.addEventListener('pointermove',e=>{if(!leDrawing)return;e.preventDefault();const pt=coords(e);leDrawLine(leLast.x,leLast.y,pt.x,pt.y);leLast=pt});
   const stop=()=>{leDrawing=false;leLast=null};
   cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
@@ -45,55 +41,25 @@ function leUndo(){if(!leUndoStack.length)return showToast('Nada para deshacer.')
 function setLeTool(t){leTool=t;document.querySelectorAll('#leToolBtns button[data-tool]').forEach(b=>b.className=b.dataset.tool===t?'btn btn-sm btn-primary':'btn btn-sm btn-outline')}
 function setLeColor(c,btn){leColor=c;document.getElementById('leColorPicker').value=c;document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active',s===btn||s.dataset.c===c.toLowerCase()))}
 function hexToRgba(h){const n=parseInt(h.replace('#',''),16);return[(n>>16)&255,(n>>8)&255,n&255,255]}
-function leDrawLine(x0,y0,x1,y1){
-  const ctx=document.getElementById('leCanvas').getContext('2d'),sz=Number(document.getElementById('leSize').value||14);
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=sz;
-  if(leTool==='erase'){ctx.globalCompositeOperation='destination-out';ctx.strokeStyle='rgba(0,0,0,1)'}
-  else{ctx.globalCompositeOperation='source-over';ctx.strokeStyle=leColor}
-  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1===x0&&y1===y0?x0+.1:x1,y1);ctx.stroke();ctx.restore();
-}
+function leDrawLine(x0,y0,x1,y1){const ctx=document.getElementById('leCanvas').getContext('2d'),sz=Number(document.getElementById('leSize').value||14);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=sz;if(leTool==='erase'){ctx.globalCompositeOperation='destination-out';ctx.strokeStyle='rgba(0,0,0,1)'}else{ctx.globalCompositeOperation='source-over';ctx.strokeStyle=leColor}ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1===x0&&y1===y0?x0+.1:x1,y1);ctx.stroke();ctx.restore()}
 function leFloodFill(seeds,fillRgba){
-  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,img=ctx.getImageData(0,0,w,h),d=img.data,tol=Number(document.getElementById('leTol').value||45);
-  const vis=new Uint8Array(w*h),q=new Int32Array(w*h);let head=0,tail=0;
-  const s0=seeds[0],i0=(s0[1]*w+s0[0])*4,sr=d[i0],sg=d[i0+1],sb=d[i0+2],sa=d[i0+3],isTrans=sa<30;
-  if(isTrans&&fillRgba[3]===0)return;
+  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,img=ctx.getImageData(0,0,w,h),d=img.data,tol=Number(document.getElementById('leTol').value||45),vis=new Uint8Array(w*h),q=new Int32Array(w*h);let head=0,tail=0;
+  const s0=seeds[0],i0=(s0[1]*w+s0[0])*4,sr=d[i0],sg=d[i0+1],sb=d[i0+2],sa=d[i0+3],isTrans=sa<30;if(isTrans&&fillRgba[3]===0)return;
   const match=idx=>{const o=idx*4,a=d[o+3];if(isTrans)return a<30;if(a<30)return false;return Math.max(Math.abs(d[o]-sr),Math.abs(d[o+1]-sg),Math.abs(d[o+2]-sb))<=tol};
   seeds.forEach(([sx,sy])=>{const idx=sy*w+sx;if(!vis[idx]&&match(idx)){vis[idx]=1;q[tail++]=idx}});
-  while(head<tail){
-    const cur=q[head++],o=cur*4;d[o]=fillRgba[0];d[o+1]=fillRgba[1];d[o+2]=fillRgba[2];d[o+3]=fillRgba[3];
-    const cx=cur%w,cy=(cur-cx)/w;
-    if(cx>0&&!vis[cur-1]&&match(cur-1)){vis[cur-1]=1;q[tail++]=cur-1}
-    if(cx<w-1&&!vis[cur+1]&&match(cur+1)){vis[cur+1]=1;q[tail++]=cur+1}
-    if(cy>0&&!vis[cur-w]&&match(cur-w)){vis[cur-w]=1;q[tail++]=cur-w}
-    if(cy<h-1&&!vis[cur+w]&&match(cur+w)){vis[cur+w]=1;q[tail++]=cur+w}
-  }
+  while(head<tail){const cur=q[head++],o=cur*4;d[o]=fillRgba[0];d[o+1]=fillRgba[1];d[o+2]=fillRgba[2];d[o+3]=fillRgba[3];const cx=cur%w,cy=(cur-cx)/w;if(cx>0&&!vis[cur-1]&&match(cur-1)){vis[cur-1]=1;q[tail++]=cur-1}if(cx<w-1&&!vis[cur+1]&&match(cur+1)){vis[cur+1]=1;q[tail++]=cur+1}if(cy>0&&!vis[cur-w]&&match(cur-w)){vis[cur-w]=1;q[tail++]=cur-w}if(cy<h-1&&!vis[cur+w]&&match(cur+w)){vis[cur+w]=1;q[tail++]=cur+w}}
   ctx.putImageData(img,0,0);
 }
 function leAutoRemoveBg(){
   const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data,tol=Number(document.getElementById('leTol').value||45);
-  const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
-  let ref=null;for(const[cx,cy]of corners){const o=(cy*w+cx)*4;if(d[o+3]>=30){ref=[d[o],d[o+1],d[o+2]];break}}
+  let ref=null;for(const[cx,cy]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){const o=(cy*w+cx)*4;if(d[o+3]>=30){ref=[d[o],d[o+1],d[o+2]];break}}
   if(!ref)return showToast('El fondo exterior ya es transparente.');
-  lePushUndo();
-  const seeds=[];
-  for(let x=0;x<w;x++){seeds.push([x,0],[x,h-1])}
-  for(let y=1;y<h-1;y++){seeds.push([0,y],[w-1,y])}
+  lePushUndo();const seeds=[];for(let x=0;x<w;x++)seeds.push([x,0],[x,h-1]);for(let y=1;y<h-1;y++)seeds.push([0,y],[w-1,y]);
   const valid=seeds.filter(([x,y])=>{const o=(y*w+x)*4;return d[o+3]>=30&&Math.max(Math.abs(d[o]-ref[0]),Math.abs(d[o+1]-ref[1]),Math.abs(d[o+2]-ref[2]))<=tol});
-  if(valid.length)leFloodFill(valid,[0,0,0,0]);
-  showToast('🪄 Fondo exterior quitado.');
+  if(valid.length)leFloodFill(valid,[0,0,0,0]);showToast('🪄 Fondo exterior quitado.');
 }
-function leFillBehind(){
-  lePushUndo();
-  const cv=document.getElementById('leCanvas'),t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;
-  const tx=t.getContext('2d');tx.fillStyle=leColor;tx.fillRect(0,0,t.width,t.height);tx.drawImage(cv,0,0);
-  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(t,0,0);
-  showToast('🎨 Fondo pintado.');
-}
-function saveLogoEditor(){
-  state.config.logoDataUrl=document.getElementById('leCanvas').toDataURL('image/png');
-  saveState();applyBranding();closeModal('logoEditorModal');
-  showToast('✅ Escudo guardado. Tocá "Generar Íconos PNG" si querés cambiar el ícono del inicio.');
-}
+function leFillBehind(){lePushUndo();const cv=document.getElementById('leCanvas'),t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const tx=t.getContext('2d');tx.fillStyle=leColor;tx.fillRect(0,0,t.width,t.height);tx.drawImage(cv,0,0);const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(t,0,0);showToast('🎨 Fondo pintado.')}
+function saveLogoEditor(){state.config.logoDataUrl=document.getElementById('leCanvas').toDataURL('image/png');saveState();applyBranding();closeModal('logoEditorModal');showToast('✅ Escudo guardado.')}
 
 async function initParentMode(apiUrl){
   parentApiUrl=apiUrl;document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('parentRegisterView').style.display='block';
@@ -110,6 +76,25 @@ function resetParentForm(){document.getElementById('prForm').reset();document.ge
 function getParentLink(){return syncMeta.url?`${location.origin}${location.pathname}?registro=${encodeURIComponent(syncMeta.url)}`:''}
 async function copyParentLink(){const l=getParentLink();if(!l){switchTab('config');return alert('Conectá primero tu Link de Google Script en Ajustes.')}try{await navigator.clipboard.writeText(l);showToast('🔗 Link para padres copiado.')}catch(e){prompt('Copiá este link:',l)}}
 function normName(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
+function nameWords(s){return normName(s).split(' ').filter(w=>w.length>=3&&!['del','las','los'].includes(w))}
+
+// --- DETECTOR DE POSIBLES DUPLICADOS ---
+function findPossibleDuplicates(){
+  const dups=[],list=state.students;
+  for(let i=0;i<list.length;i++){
+    for(let j=i+1;j<list.length;j++){
+      const a=list[i],b=list[j],wa=nameWords(a.fullName),wb=nameWords(b.fullName);
+      if(!wa.length||!wb.length)continue;
+      const shared=wa.filter(w=>wb.includes(w));
+      if(a.birthDate&&b.birthDate&&a.birthDate===b.birthDate&&shared.length>=1){
+        dups.push({a,b,reason:`Misma F. Nac. (${formatDateAR(a.birthDate)}) y repite "${shared[0]}"`});
+      }else if((!a.birthDate||!b.birthDate||a.birthDate===b.birthDate)&&(normName(a.fullName)===normName(b.fullName)||(shared.length>=2&&shared.length>=Math.min(wa.length,wb.length)))){
+        dups.push({a,b,reason:'Nombre muy parecido / repetido'});
+      }
+    }
+  }
+  return dups;
+}
 
 function loadSyncMeta(){try{const r=localStorage.getItem(SYNC_CFG_KEY);if(r)syncMeta={...syncMeta,...JSON.parse(r)}}catch(e){}}
 function saveSyncMeta(){localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncMeta));updateSyncUI()}
@@ -216,6 +201,7 @@ function calcAge(dob){const b=parseLocalDate(dob);if(!b)return null;const t=new 
 function getMedicalStatus(e){if(!e)return{code:'none',label:'Sin cargar',badge:'bg-gr',days:null};const x=parseLocalDate(e),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=Math.round((x-t)/86400000);if(d<0)return{code:'expired',label:`Vencida (${Math.abs(d)}d)`,badge:'bg-r',days:d};if(d<=30)return{code:'expiring',label:d===0?'Vence hoy':`Vence ${d}d`,badge:'bg-a',days:d};return{code:'valid',label:'Vigente',badge:'bg-g',days:d}}
 function formatMoney(n){const v=Math.round(Number(n||0));return(v<0?'-$':'$')+Math.abs(v).toLocaleString('es-UY')}
 function paymentKey(id,y,m){return`${id}_${y}_${m}`}
+function countStudentPayments(id){return Object.keys(state.payments).filter(k=>k.startsWith(id+'_')).length}
 function getMonthFeeStatus(s,y,m){const p=state.payments[paymentKey(s.id,y,m)];if(p)return p.scholarship?{status:'scholarship',pay:p,fixed:!!s.scholarship}:{status:'paid',pay:p,fixed:false};return s.scholarship?{status:'scholarship',pay:null,fixed:true}:{status:'pending',pay:null,fixed:false}}
 function getMonthCollectedTotal(y,m){let t=0;state.students.filter(s=>s.active!==false).forEach(s=>{const f=getMonthFeeStatus(s,y,m);if(f.status==='paid')t+=Number(f.pay.amount||0)});return t}
 function getMonthFieldStats(y,m){const p=`${y}-${String(m).padStart(2,'0')}`,logs=state.fieldLogs.filter(l=>(l.date||'').startsWith(p)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));let h=0,c=0;logs.forEach(l=>{const hr=Number(l.hours||0);h+=hr;c+=Math.round(hr*Number(l.rate||0))});return{logs,hours:Math.round(h*100)/100,cost:c,paidInfo:state.fieldPaid[`${y}_${m}`]||null}}
@@ -239,6 +225,12 @@ function renderDashboard(){
     <div class="kpi ${net>=0?'green':'red'}"><div class="kl">Saldo Neto</div><div class="kv">${formatMoney(net)}</div><div class="ks">Cuotas − Cancha − Profes</div></div>
     <div class="kpi red"><div class="kl">Cuotas Pendientes</div><div class="kv">${pend.length}</div><div class="ks">${pend.length===0?'¡Al día!':'Sin pago'} • Apt:${med.filter(a=>a.status.code!=='none').length}</div></div>`;
 
+  const dups=findPossibleDuplicates(),dc=document.getElementById('dashDuplicatesCard'),dcc=document.getElementById('dashDuplicatesContainer');
+  if(dups.length){
+    dc.style.display='block';
+    dcc.innerHTML=`<div class="tw"><table><thead><tr><th>Niños con coincidencia</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>${dups.map(d=>`<tr><td><strong>${escapeHtml(d.a.fullName)}</strong><br><span style="color:var(--m);font-size:.82rem;">↔ ${escapeHtml(d.b.fullName)}</span></td><td><span class="badge bg-a">${escapeHtml(d.reason)}</span></td><td><button class="btn btn-primary btn-sm" onclick="openMergeModal('${d.a.id}','${d.b.id}')">🔀 Revisar y Unir</button></td></tr>`).join('')}</tbody></table></div>`;
+  }else dc.style.display='none';
+
   const dq=document.getElementById('dashStudentSearch').value.trim().toLowerCase(),qc=document.getElementById('dashQuickStudentsContainer'),noG=state.students.filter(s=>s.active!==false&&s.group!=='1'&&s.group!=='2'),ql=dq?state.students.filter(s=>(s.fullName||'').toLowerCase().includes(dq)||(s.guardian||'').toLowerCase().includes(dq)):noG;
   if(ql.length){const sr=[...ql].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es')).slice(0,15);qc.innerHTML=`<div class="tw"><table><thead><tr><th>${dq?'Resultado':'🆕 Sin grupo asignado'}</th><th>Grupo</th><th>Padre, madre o tutor</th><th>Editar</th></tr></thead><tbody>${sr.map(s=>`<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td><small style="color:var(--m);">${escapeHtml(s.guardian||'-')} ${s.phone?'• '+escapeHtml(s.phone):''}</small></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️ Editar</button></td></tr>`).join('')}</tbody></table></div>`}
   else qc.innerHTML=dq?`<div class="es" style="padding:12px;">Sin resultados para "${escapeHtml(dq)}".</div>`:`<div style="font-size:.84rem;color:var(--m);">Escribí arriba el nombre de cualquier niño para editar sus datos al instante.</div>`;
@@ -257,11 +249,16 @@ function renderDashboard(){
 }
 
 function renderStudents(){
+  const dups=findPossibleDuplicates(),dupIds=new Set();dups.forEach(d=>{dupIds.add(d.a.id);dupIds.add(d.b.id)});
+  const db=document.getElementById('studentsDupBanner');
+  if(dups.length){db.style.display='flex';db.innerHTML=`<span>⚠️ Hay ${dups.length} posible(s) niño(s) duplicado(s) (misma fecha de nacimiento o nombre repetido).</span><button class="btn btn-primary btn-sm" onclick="openMergeModal('${dups[0].a.id}','${dups[0].b.id}')">🔀 Revisar y Unir</button>`}
+  else db.style.display='none';
+
   const q=document.getElementById('studentSearch').value.trim().toLowerCase(),gf=document.getElementById('studentGroupFilter').value||'all',sf=document.getElementById('studentStatusFilter').value;
   const list=state.students.filter(s=>{const a=s.active!==false;if(sf==='active'&&!a)return false;if(sf==='inactive'&&a)return false;if(sf==='scholarship'&&(!a||!s.scholarship))return false;if(!matchesGroupFilter(s,gf))return false;return!q||(s.fullName||'').toLowerCase().includes(q)||(s.guardian||'').toLowerCase().includes(q)||(s.guardian2||'').toLowerCase().includes(q)}).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
   const tb=document.getElementById('studentsTableBody');
   if(!list.length){tb.innerHTML=`<tr><td colspan="7" class="es">Sin niños con ese filtro.</td></tr>`;return}
-  tb.innerHTML=list.map(s=>{const ag=calcAge(s.birthDate),ms=getMedicalStatus(s.medicalExpiry),hc=[s.mutualista,s.emergencia].filter(Boolean).join(' • '),c1=[s.guardian,s.phone].filter(Boolean).join(' • '),c2=[s.guardian2,s.phone2].filter(Boolean).join(' • ');return`<tr><td><strong>${escapeHtml(s.fullName)}</strong>${s.scholarship?'<span class="badge bg-p" style="margin-left:6px;">🎓 Becado</span>':''}${s.active===false?'<span class="badge bg-gr" style="margin-left:6px;">Inactivo</span>':''}${s.notes?`<div style="font-size:.78rem;color:var(--m);">${escapeHtml(s.notes)}</div>`:''}</td><td>${getGroupBadgeHtml(s.group)}</td><td><strong>${ag!==null?ag+' años':'-'}</strong></td><td><div>Nac: ${formatDateAR(s.birthDate)}</div><small style="color:var(--b);">Ing: ${formatJoinDate(s.joinDate)}</small></td><td><div>${formatDateAR(s.medicalExpiry)}</div><span class="badge ${ms.badge}">${ms.label}</span>${hc?`<div style="font-size:.75rem;color:var(--m);margin-top:2px;">🏥 ${escapeHtml(hc)}</div>`:''}</td><td><div style="font-size:.82rem;">${escapeHtml(c1||'-')}</div>${c2?`<div style="font-size:.76rem;color:var(--m);">2°: ${escapeHtml(c2)}</div>`:''}<span class="badge ${s.imageConsent?'bg-b':'bg-gr'}" style="margin-top:2px;">${s.imageConsent?'📸 Redes: Sí':'🚫 Redes: No'}</span></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></td></tr>`}).join('');
+  tb.innerHTML=list.map(s=>{const ag=calcAge(s.birthDate),ms=getMedicalStatus(s.medicalExpiry),hc=[s.mutualista,s.emergencia].filter(Boolean).join(' • '),c1=[s.guardian,s.phone].filter(Boolean).join(' • '),c2=[s.guardian2,s.phone2].filter(Boolean).join(' • ');return`<tr><td><strong>${escapeHtml(s.fullName)}</strong>${dupIds.has(s.id)?'<span class="badge bg-a" style="margin-left:6px;">⚠️ Posible duplicado</span>':''}${s.scholarship?'<span class="badge bg-p" style="margin-left:6px;">🎓 Becado</span>':''}${s.active===false?'<span class="badge bg-gr" style="margin-left:6px;">Inactivo</span>':''}${s.notes?`<div style="font-size:.78rem;color:var(--m);">${escapeHtml(s.notes)}</div>`:''}</td><td>${getGroupBadgeHtml(s.group)}</td><td><strong>${ag!==null?ag+' años':'-'}</strong></td><td><div>Nac: ${formatDateAR(s.birthDate)}</div><small style="color:var(--b);">Ing: ${formatJoinDate(s.joinDate)}</small></td><td><div>${formatDateAR(s.medicalExpiry)}</div><span class="badge ${ms.badge}">${ms.label}</span>${hc?`<div style="font-size:.75rem;color:var(--m);margin-top:2px;">🏥 ${escapeHtml(hc)}</div>`:''}</td><td><div style="font-size:.82rem;">${escapeHtml(c1||'-')}</div>${c2?`<div style="font-size:.76rem;color:var(--m);">2°: ${escapeHtml(c2)}</div>`:''}<span class="badge ${s.imageConsent?'bg-b':'bg-gr'}" style="margin-top:2px;">${s.imageConsent?'📸 Redes: Sí':'🚫 Redes: No'}</span></td><td><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></td></tr>`}).join('');
 }
 function openStudentModal(id=null){
   document.getElementById('studentForm').reset();document.getElementById('stId').value=id||'';document.getElementById('stAgePreview').textContent='';
@@ -280,26 +277,73 @@ function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob'
 function saveStudent(e){e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value,d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',mutualista:document.getElementById('stMutualista').value.trim(),emergencia:document.getElementById('stEmergencia').value.trim(),active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),guardian2:document.getElementById('stGuardian2').value.trim(),phone2:document.getElementById('stPhone2').value.trim(),imageConsent:document.getElementById('stImageConsent').checked,notes:document.getElementById('stNotes').value.trim()};if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);saveState();closeModal('studentModal');renderAll()}
 function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}" y sus pagos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});saveState();renderAll()}
 
-function openMergeModal(){
+// --- UNIR DUPLICADOS CON ELECCIÓN CAMPO POR CAMPO ---
+const MERGE_FIELDS=[
+  {key:'fullName',label:'Nombre Completo'},
+  {key:'group',label:'Grupo',fmt:v=>getGroupLabel(v)},
+  {key:'active',label:'Estado',boolDef:true,fmt:v=>v===false?'Inactivo':'Activo'},
+  {key:'scholarship',label:'Becado',boolDef:false,fmt:v=>v?'🎓 Sí (Becado)':'No'},
+  {key:'joinDate',label:'Fecha de Ingreso',fmt:v=>formatJoinDate(v)},
+  {key:'birthDate',label:'Fecha de Nacimiento',fmt:v=>formatDateAR(v)},
+  {key:'medicalExpiry',label:'Venc. Aptitud Física',fmt:v=>formatDateAR(v)},
+  {key:'mutualista',label:'Mutualista'},
+  {key:'emergencia',label:'Emergencia médica'},
+  {key:'guardian',label:'Padre, madre o tutor'},
+  {key:'phone',label:'Teléfono'},
+  {key:'guardian2',label:'Otro adulto'},
+  {key:'phone2',label:'Tel. otro adulto'},
+  {key:'imageConsent',label:'Derecho de Imagen',boolDef:false,fmt:v=>v?'📸 Sí (Redes)':'🚫 No'},
+  {key:'notes',label:'Observaciones',allowBoth:true}
+];
+
+function openMergeModal(preKeep=null,preRem=null){
   if(state.students.length<2)return alert('Necesitás al menos 2 niños cargados para poder unir.');
   const sorted=[...state.students].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
-  const opts=sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)})</option>`).join('');
+  const opts=sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)} • ${countStudentPayments(s.id)} pagos)</option>`).join('');
   document.getElementById('mgKeep').innerHTML=opts;document.getElementById('mgRemove').innerHTML=opts;
-  if(sorted.length>1)document.getElementById('mgRemove').selectedIndex=1;
-  openModal('mergeModal');
+  if(preKeep&&preRem){
+    const pa=countStudentPayments(preKeep),pb=countStudentPayments(preRem);
+    if(pb>pa){document.getElementById('mgKeep').value=preRem;document.getElementById('mgRemove').value=preKeep}
+    else{document.getElementById('mgKeep').value=preKeep;document.getElementById('mgRemove').value=preRem}
+  }else if(sorted.length>1)document.getElementById('mgRemove').selectedIndex=1;
+  renderMergePreview();openModal('mergeModal');
 }
+
+function renderMergePreview(){
+  const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value,cont=document.getElementById('mgDiffContainer');
+  if(!keepId||!remId||keepId===remId){cont.innerHTML=`<div class="es" style="padding:12px;">Elegí dos niños distintos para comparar sus datos.</div>`;return}
+  const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);if(!k||!r)return;
+  const diffs=[];
+  MERGE_FIELDS.forEach(f=>{
+    const isBool=f.boolDef!==undefined;
+    const v1=isBool?(f.boolDef?k[f.key]!==false:!!k[f.key]):(k[f.key]||'');
+    const v2=isBool?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'');
+    if(v1===v2)return;
+    const t1=f.fmt?f.fmt(v1):(v1||'(vacío)'),t2=f.fmt?f.fmt(v2):(v2||'(vacío)');
+    const def=(!isBool&&!v1&&v2)?'2':(f.allowBoth&&v1&&v2?'both':'1');
+    let html=`<div class="diff-box"><strong style="font-size:.82rem;color:var(--bd);">${f.label}</strong>`;
+    html+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="1" ${def==='1'?'checked':''}/><span><b>1°:</b> ${escapeHtml(t1)}</span></label>`;
+    html+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="2" ${def==='2'?'checked':''}/><span><b>2°:</b> ${escapeHtml(t2)}</span></label>`;
+    if(f.allowBoth&&v1&&v2)html+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="both" ${def==='both'?'checked':''}/><span><b>Unir ambos:</b> ${escapeHtml(v1+' | '+v2)}</span></label>`;
+    html+=`</div>`;diffs.push(html);
+  });
+  const info=`<div style="font-size:.82rem;color:var(--g);font-weight:700;">💳 Se mantienen todos los pagos de ambos (${countStudentPayments(keepId)} + ${countStudentPayments(remId)}).</div>`;
+  cont.innerHTML=diffs.length?(info+`<p style="font-size:.82rem;color:var(--m);">Elegí qué dato dejar en cada apartado distinto:</p>`+diffs.join('')):(info+`<div style="font-size:.85rem;color:var(--m);">Tienen exactamente los mismos datos. Tocá confirmar para unirlos.</div>`);
+}
+
 function mergeStudents(e){
   e.preventDefault();const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value;
   if(!keepId||!remId||keepId===remId)return alert('Elegí dos niños distintos.');
   const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);if(!k||!r)return;
   if(!confirm(`¿Unir "${r.fullName}" dentro de "${k.fullName}"?`))return;
-  ['joinDate','birthDate','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(f=>{if(!k[f]&&r[f])k[f]=r[f]});
-  if(r.medicalExpiry&&(!k.medicalExpiry||r.medicalExpiry>k.medicalExpiry))k.medicalExpiry=r.medicalExpiry;
-  if(!k.group&&(r.group==='1'||r.group==='2'))k.group=r.group;
-  k.imageConsent=!!(k.imageConsent||r.imageConsent);k.scholarship=!!(k.scholarship||r.scholarship);k.active=(k.active!==false)||(r.active!==false);
-  if(r.notes){if(!k.notes)k.notes=r.notes;else if(!k.notes.includes(r.notes))k.notes+=' | '+r.notes}
+  MERGE_FIELDS.forEach(f=>{
+    const sel=document.querySelector(`input[name="mg_f_${f.key}"]:checked`);if(!sel)return;
+    if(sel.value==='2'){k[f.key]=f.boolDef!==undefined?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'')}
+    else if(sel.value==='both'){k[f.key]=[k[f.key],r[f.key]].filter(Boolean).join(' | ')}
+    else if(f.boolDef!==undefined){k[f.key]=f.boolDef?k[f.key]!==false:!!k[f.key]}
+  });
   Object.keys(state.payments).forEach(pk=>{if(pk.startsWith(remId+'_')){const nk=keepId+'_'+pk.slice(remId.length+1);if(!state.payments[nk])state.payments[nk]=state.payments[pk];delete state.payments[pk]}});
-  state.students=state.students.filter(s=>s.id!==remId);saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos.');
+  state.students=state.students.filter(s=>s.id!==remId);saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos con tus datos elegidos.');
 }
 
 function setPaymentView(v){paymentView=v;document.getElementById('btnViewMonthly').className=v==='monthly'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';document.getElementById('btnViewAnnual').className=v==='annual'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';['payMonthWrap','payStatusWrap','payMethodWrap'].forEach(i=>document.getElementById(i).style.display=v==='monthly'?'flex':'none');document.getElementById('payTotalBox').style.display=v==='monthly'?'block':'none';document.getElementById('paySummaryBar').style.display=v==='monthly'?'flex':'none';renderPayments()}
