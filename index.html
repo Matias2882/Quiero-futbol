@@ -135,7 +135,7 @@
 
     <section id="tab-students" class="section">
       <div class="card">
-        <div class="ch"><div class="ct">⚽ Registro de Niños</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-green btn-sm" onclick="copyParentLink()">🔗 Link para Padres</button><button class="btn btn-primary" onclick="openStudentModal()">+ Nuevo Niño</button></div></div>
+        <div class="ch"><div class="ct">⚽ Registro de Niños</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="openMergeModal()">🔀 Unir</button><button class="btn btn-green btn-sm" onclick="copyParentLink()">🔗 Link Padres</button><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div></div>
         <div class="tb">
           <div class="fgrp" style="flex:1;min-width:210px;"><label>Buscar por nombre o padre, madre o tutor</label><input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" /></div>
           <div class="fgrp"><label>Grupo</label><select id="studentGroupFilter" onchange="renderStudents()"></select></div>
@@ -305,6 +305,20 @@
     </div>
   </div>
 
+  <div class="mb" id="mergeModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="mh"><h3>🔀 Unir Niños Duplicados</h3><button class="btn btn-outline btn-sm" onclick="closeModal('mergeModal')">✕</button></div>
+      <form onsubmit="mergeStudents(event)">
+        <div class="mbody" style="display:flex;flex-direction:column;gap:14px;">
+          <p style="font-size:.86rem;color:var(--m);">Se completan los datos faltantes del principal, se juntan todos los pagos y se elimina el duplicado.</p>
+          <div class="fgrp"><label>1. Niño que se MANTIENE (conserva grupo/pagos)</label><select id="mgKeep" required></select></div>
+          <div class="fgrp"><label>2. Niño duplicado (aporta datos nuevos y se borra)</label><select id="mgRemove" required></select></div>
+        </div>
+        <div class="mf"><button type="button" class="btn btn-outline" onclick="closeModal('mergeModal')">Cancelar</button><button type="submit" class="btn btn-primary">🔀 Unir Niños</button></div>
+      </form>
+    </div>
+  </div>
+
   <div class="mb" id="paymentModal">
     <div class="modal" style="max-width:460px;">
       <div class="mh"><h3 id="payModalTitle">Registrar Cuota</h3><button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button></div>
@@ -323,7 +337,7 @@
 
   <div class="mb" id="iosHelpModal">
     <div class="modal" style="max-width:460px;">
-      <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid var(--br);display:flex;justify-content:space-between;align-items:center;"><h3 style="color:var(--bd);">📲 Cómo instalar</h3><button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button></div>
+      <div class="mh"><h3>📲 Cómo instalar</h3><button class="btn btn-outline btn-sm" onclick="closeModal('iosHelpModal')">✕</button></div>
       <div class="mbody" style="display:flex;flex-direction:column;gap:12px;">
         <div style="background:var(--bl);padding:12px;border-radius:8px;"><strong>🍏 iPad (Safari):</strong> Compartir ⬆️ → <strong>Agregar a inicio</strong> → Agregar.</div>
         <div style="background:var(--ol);padding:12px;border-radius:8px;"><strong>🤖 Android (Chrome):</strong> Menú ⋮ → <strong>Instalar aplicación</strong>.</div>
