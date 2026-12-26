@@ -89,31 +89,37 @@
 
   <div id="parentRegisterView" class="pw" style="display:none;">
     <div class="card" style="border-top:5px solid var(--o);">
-      <div style="text-align:center;margin-bottom:18px;">
-        <img id="prLogo" style="width:90px;height:90px;object-fit:contain;border-radius:12px;border:3px solid var(--o);padding:4px;background:#fff;" alt="Escudo" />
-        <h2 id="prSchoolName" style="color:var(--bd);margin-top:8px;">Escuelita Quiero Fútbol</h2>
-        <p style="font-size:.9rem;color:var(--m);">Ficha de inscripción para padres</p>
+      <div id="prLoading" style="text-align:center;padding:30px 10px;">
+        <h2 style="color:var(--bd);">Quiero Fútbol</h2>
+        <p style="font-size:.9rem;color:var(--m);margin-top:6px;">⏳ Cargando ficha de inscripción...</p>
       </div>
-      <form id="prForm" onsubmit="submitParentRegistration(event)">
-        <div class="fg">
-          <div class="fgrp" style="grid-column:1/-1;"><label>Nombre completo del niño/a *</label><input type="text" id="prName" required placeholder="Ej: Mateo Rodríguez Silva" /></div>
-          <div class="fgrp"><label>Fecha de nacimiento *</label><input type="date" id="prDob" required /></div>
-          <div class="fgrp"><label>Vencimiento de aptitud física</label><input type="date" id="prMed" /></div>
-          <div class="fgrp"><label>Mutualista</label><input type="text" id="prMutualista" placeholder="Ej: CASMU, Médica, ASSE..." /></div>
-          <div class="fgrp"><label>Emergencia médica</label><input type="text" id="prEmergencia" placeholder="Ej: UCM, SEMM, SUAT..." /></div>
-          <div class="fgrp"><label>Nombre de padre, madre o tutor *</label><input type="text" id="prGuardian" required placeholder="Ej: Laura Silva" /></div>
-          <div class="fgrp"><label>Teléfono de contacto *</label><input type="tel" id="prPhone" required placeholder="Ej: 099 123 456" /></div>
-          <div class="fgrp"><label>Otro adulto de contacto (opcional)</label><input type="text" id="prGuardian2" placeholder="Nombre completo" /></div>
-          <div class="fgrp"><label>Teléfono otro adulto (opcional)</label><input type="tel" id="prPhone2" placeholder="Ej: 098 654 321" /></div>
-          <div class="fgrp" style="grid-column:1/-1;"><label>Observaciones</label><textarea id="prNotes" rows="2" placeholder="Alergias, comentarios..."></textarea></div>
-          <div class="fgrp" style="grid-column:1/-1;"><label class="ci cbox"><input type="checkbox" id="prImageConsent" /><span style="color:var(--bd);">📸 Autorizo el consentimiento de derecho de imagen para el uso de fotos y videos solamente para las redes sociales de la escuelita.</span></label></div>
+      <div id="prContent" style="display:none;">
+        <div style="text-align:center;margin-bottom:18px;">
+          <img id="prLogo" style="width:90px;height:90px;object-fit:contain;border-radius:12px;border:3px solid var(--o);padding:4px;background:#fff;" alt="Escudo" />
+          <h2 id="prSchoolName" style="color:var(--bd);margin-top:8px;">Quiero Fútbol</h2>
+          <p style="font-size:.9rem;color:var(--m);">Ficha de inscripción para padres</p>
         </div>
-        <button type="submit" id="prSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:16px;padding:12px;font-size:1rem;">✅ Enviar Ficha del Niño</button>
-      </form>
-      <div id="prSuccess" style="display:none;text-align:center;padding:20px 10px;">
-        <div style="font-size:2.4rem;">⚽🎉</div><h3 style="color:var(--g);margin:8px 0;">¡Inscripción enviada con éxito!</h3>
-        <p id="prChildNameDone" style="color:var(--m);margin-bottom:16px;"></p>
-        <button class="btn btn-blue" onclick="resetParentForm()">+ Inscribir otro niño/a</button>
+        <form id="prForm" onsubmit="submitParentRegistration(event)">
+          <div class="fg">
+            <div class="fgrp" style="grid-column:1/-1;"><label>Nombre completo del niño/a *</label><input type="text" id="prName" required placeholder="Ej: Mateo Rodríguez Silva" /></div>
+            <div class="fgrp"><label>Fecha de nacimiento *</label><input type="date" id="prDob" required /></div>
+            <div class="fgrp"><label>Vencimiento de aptitud física</label><input type="date" id="prMed" /></div>
+            <div class="fgrp"><label>Mutualista</label><input type="text" id="prMutualista" placeholder="Ej: CASMU, Médica, ASSE..." /></div>
+            <div class="fgrp"><label>Emergencia médica</label><input type="text" id="prEmergencia" placeholder="Ej: UCM, SEMM, SUAT..." /></div>
+            <div class="fgrp"><label>Nombre de padre, madre o tutor *</label><input type="text" id="prGuardian" required placeholder="Ej: Laura Silva" /></div>
+            <div class="fgrp"><label>Teléfono de contacto *</label><input type="tel" id="prPhone" required placeholder="Ej: 099 123 456" /></div>
+            <div class="fgrp"><label>Otro adulto de contacto (opcional)</label><input type="text" id="prGuardian2" placeholder="Nombre completo" /></div>
+            <div class="fgrp"><label>Teléfono otro adulto (opcional)</label><input type="tel" id="prPhone2" placeholder="Ej: 098 654 321" /></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label>Observaciones</label><textarea id="prNotes" rows="2" placeholder="Alergias, comentarios..."></textarea></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label class="ci cbox"><input type="checkbox" id="prImageConsent" /><span style="color:var(--bd);">📸 Autorizo el consentimiento de derecho de imagen para el uso de fotos y videos solamente para las redes sociales de la escuelita.</span></label></div>
+          </div>
+          <button type="submit" id="prSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:16px;padding:12px;font-size:1rem;">✅ Enviar Ficha del Niño</button>
+        </form>
+        <div id="prSuccess" style="display:none;text-align:center;padding:20px 10px;">
+          <div style="font-size:2.4rem;">⚽🎉</div><h3 style="color:var(--g);margin:8px 0;">¡Inscripción enviada con éxito!</h3>
+          <p id="prChildNameDone" style="color:var(--m);margin-bottom:16px;"></p>
+          <button class="btn btn-blue" onclick="resetParentForm()">+ Inscribir otro niño/a</button>
+        </div>
       </div>
     </div>
   </div>
@@ -392,6 +398,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
