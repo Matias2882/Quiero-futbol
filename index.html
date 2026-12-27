@@ -147,6 +147,10 @@
         <div class="ch"><div class="ct" id="dashPendingTitle">⏳ Pendientes de Pago</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><select id="dashPendingGroupFilter" onchange="renderDashboard()" style="padding:6px 10px;font-size:.85rem;"></select><button class="btn btn-outline btn-sm" onclick="goToPendingPayments()">Ver en Pagos</button></div></div>
         <div id="pendingPaymentsContainer"></div>
       </div>
+      <div id="dashGearPendingCard" class="card" style="display:none;border-left:5px solid var(--p);">
+        <div class="ch"><div class="ct">👕 Indumentaria Pendiente de Pago</div><button class="btn btn-outline btn-sm" onclick="switchTab('gear')">Ver Indumentaria</button></div>
+        <div id="dashGearPendingContainer"></div>
+      </div>
       <div class="card"><div class="ch"><div class="ct">⚠️ Alertas Aptitud Física (≤30 días)</div></div><div id="medicalAlertsContainer"></div></div>
     </section>
 
@@ -180,17 +184,17 @@
       </div>
     </section>
 
-    <!-- MÓDULO INDUMENTARIA -->
     <section id="tab-gear" class="section">
       <div class="card">
-        <!-- Encabezado solo para PDF -->
         <div class="ph"><img id="gearPrintLogo" alt="Escudo" /><div><h2 id="gearPrintTitle" style="color:var(--bd);">Quiero Fútbol</h2><div id="gearPrintSub" style="font-size:.9rem;color:var(--m);">Pedido de Indumentaria</div></div></div>
 
         <div class="ch np">
-          <div class="ct">👕 Pedidos de Indumentaria</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="ct">👕 Indumentaria</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-blue btn-sm" id="btnActiveGearOrder" onclick="openGearOrderModal()">📋 Pedido Activo</button>
+            <button class="btn btn-green btn-sm" onclick="sendGearWhatsApp()">📲 WhatsApp</button>
+            <button class="btn btn-primary btn-sm" onclick="printGearPDF()">🖨️ PDF</button>
             <button class="btn btn-outline btn-sm" onclick="exportGearCSV()">📥 Excel</button>
-            <button class="btn btn-primary btn-sm" onclick="printGearPDF()">🖨️ PDF / Imprimir</button>
           </div>
         </div>
 
@@ -231,12 +235,11 @@
 
         <div class="tb np">
           <div class="fgrp" style="flex:1;min-width:160px;"><label>Buscar niño / nombre / N°</label><input type="text" id="grSearch" placeholder="Buscar..." oninput="renderGear()" /></div>
-          <div class="fgrp"><label>Tipo</label><select id="grCatFilter" onchange="renderGear()"><option value="all">Todos</option><option value="juego_jugador">Juego Jugador</option><option value="juego_arquero">Juego Arquero</option><option value="equipo_largo">Invierno (Largo)</option><option value="camperon">Camperón</option></select></div>
+          <div class="fgrp"><label>Tipo</label><select id="grCatFilter" onchange="renderGear()"><option value="all">Todos</option><option value="juego_jugador">Jugador</option><option value="juego_arquero">Arquero</option><option value="equipo_largo">Invierno</option><option value="camperon">Camperón</option></select></div>
           <div class="fgrp"><label>Pago</label><select id="grPayFilter" onchange="renderGear()"><option value="all">Todos</option><option value="pending">⏳ Pendientes</option><option value="paid">✅ Pagados</option></select></div>
           <div class="fgrp"><label>Entrega</label><select id="grDelivFilter" onchange="renderGear()"><option value="all">Todos</option><option value="no">Por entregar</option><option value="yes">Entregados</option></select></div>
         </div>
         <div class="tw np" id="gearTableContainer"></div>
-        <!-- Tabla limpia solo para PDF del fabricante -->
         <div class="tw only-print" id="gearPrintTableWrap"></div>
       </div>
     </section>
@@ -348,6 +351,7 @@
             <div class="fgrp"><label>Nombre Escuelita</label><input type="text" id="cfgSchoolName" /></div>
             <div class="fg"><div class="fgrp"><label>Grupo 1</label><input type="text" id="cfgGroup1" /></div><div class="fgrp"><label>Grupo 2</label><input type="text" id="cfgGroup2" /></div></div>
             <div class="fg"><div class="fgrp"><label>Cuota sugerida ($)</label><input type="number" id="cfgDefaultFee" min="0" step="50" /></div><div class="fgrp"><label>Hora cancha ($)</label><input type="number" id="cfgFieldCost" min="0" step="50" /></div></div>
+            <div class="fgrp"><label>WhatsApp Distribuidor Indumentaria (opcional)</label><input type="tel" id="cfgDistPhone" placeholder="Ej: 099 123 456" /></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-blue" onclick="saveConfig()">💾 Guardar</button><button class="btn btn-outline" onclick="openModal('iosHelpModal')">📱 Cómo instalar</button></div>
             <hr style="border:none;border-top:1px solid var(--br);margin:6px 0;">
             <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ Respaldo (.json)</button><label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆️ Restaurar<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label></div>
@@ -358,6 +362,29 @@
   </main>
 
   <div id="toast" class="toast"></div>
+
+  <!-- MODAL PEDIDO ACTIVO PARA DISTRIBUIDOR -->
+  <div class="mb" id="gearOrderModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="mh"><h3>📋 Pedido Activo para Distribuidor</h3><button class="btn btn-outline btn-sm" onclick="closeModal('gearOrderModal')">✕</button></div>
+      <div class="mbody" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="goCountLabel" style="font-size:.86rem;font-weight:700;color:var(--bd);"></span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToAddGear()">+ Agregar otro niño</button>
+        </div>
+        <div id="goActiveList" class="tw"></div>
+        <div id="goExcludedWrap" style="display:none;">
+          <p style="font-size:.82rem;font-weight:700;color:var(--m);margin-bottom:6px;">Fuera de este envío (tocá ➕ si faltó incluir alguno):</p>
+          <div id="goExcludedList" class="tw"></div>
+        </div>
+      </div>
+      <div class="mf">
+        <button type="button" class="btn btn-outline" onclick="closeModal('gearOrderModal')">Cerrar</button>
+        <button type="button" class="btn btn-blue" onclick="closeModal('gearOrderModal');printGearPDF()">🖨️ PDF</button>
+        <button type="button" class="btn btn-green" onclick="sendGearWhatsApp()">📲 Enviar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
 
   <div class="mb" id="logoEditorModal">
     <div class="modal" style="max-width:500px;">
@@ -462,6 +489,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
