@@ -2,8 +2,8 @@ const DEFAULT_LOGO_SVG=`data:image/svg+xml;utf8,`+encodeURIComponent(`<svg xmlns
 const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const SHORT_M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const STORAGE_KEY='quiero_futbol_app_v1', SYNC_CFG_KEY='quiero_futbol_sync_cfg_v1';
-let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,distributorPhone:'',logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[],gearOrders:[]};
-let syncMeta={url:'',pin:'quiero2026',lastSyncedAt:0,dirty:false}, paymentView='monthly', deferredInstallPrompt=null, toastTimer=null, parentApiUrl='';
+let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,distributorPhone:'',logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[],gearOrders:[],parentNotices:[]};
+let syncMeta={url:'',pin:'quiero2026',lastSyncedAt:0,dirty:false}, paymentView='monthly', deferredInstallPrompt=null, toastTimer=null, parentApiUrl='', cachedLogoPng=null, lastAutoSync=0;
 let leTool='brush', leColor='#0a308f', leDrawing=false, leLast=null, leUndoStack=[], leInit=false;
 
 function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3200)}
@@ -13,6 +13,7 @@ function checkIosInstallBanner(){const ios=/iphone|ipad|ipod/i.test(navigator.us
 async function triggerInstall(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();const{outcome}=await deferredInstallPrompt.userChoice;if(outcome==='accepted')document.getElementById('installBanner').classList.remove('show');deferredInstallPrompt=null}else openModal('iosHelpModal')}
 function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');document.getElementById('installBanner').classList.remove('show')}
 function downloadPwaIcons(){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
+function cacheLogoForPdf(src){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{try{const c=document.createElement('canvas');c.width=160;c.height=160;const x=c.getContext('2d'),r=Math.min(160/img.width,160/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(160-w)/2,(160-h)/2,w,h);cachedLogoPng=c.toDataURL('image/png')}catch(e){}};img.onerror=()=>{if(src!==DEFAULT_LOGO_SVG)cacheLogoForPdf(DEFAULT_LOGO_SVG)};img.src=src}
 
 function openLogoEditor(){
   const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d');leUndoStack=[];initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);ctx.clearRect(0,0,cv.width,cv.height);openModal('logoEditorModal');
@@ -43,10 +44,10 @@ function leFloodFill(seeds,fillRgba){
 function leAutoRemoveBg(){
   const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data,tol=Number(document.getElementById('leTol').value||45);
   let ref=null;for(const[cx,cy]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){const o=(cy*w+cx)*4;if(d[o+3]>=30){ref=[d[o],d[o+1],d[o+2]];break}}
-  if(!ref)return showToast('El fondo exterior ya es transparente.');
+  if(!ref)return showToast('El fondo ya es transparente.');
   lePushUndo();const seeds=[];for(let x=0;x<w;x++)seeds.push([x,0],[x,h-1]);for(let y=1;y<h-1;y++)seeds.push([0,y],[w-1,y]);
   const valid=seeds.filter(([x,y])=>{const o=(y*w+x)*4;return d[o+3]>=30&&Math.max(Math.abs(d[o]-ref[0]),Math.abs(d[o+1]-ref[1]),Math.abs(d[o+2]-ref[2]))<=tol});
-  if(valid.length)leFloodFill(valid,[0,0,0,0]);showToast('🪄 Fondo exterior quitado.');
+  if(valid.length)leFloodFill(valid,[0,0,0,0]);showToast('🪄 Fondo quitado.');
 }
 function leFillBehind(){lePushUndo();const cv=document.getElementById('leCanvas'),t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const tx=t.getContext('2d');tx.fillStyle=leColor;tx.fillRect(0,0,t.width,t.height);tx.drawImage(cv,0,0);const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(t,0,0);showToast('🎨 Fondo pintado.')}
 function saveLogoEditor(){state.config.logoDataUrl=document.getElementById('leCanvas').toDataURL('image/png');saveState();applyBranding();closeModal('logoEditorModal');showToast('✅ Escudo guardado.')}
@@ -70,14 +71,11 @@ async function submitParentRegistration(e){
   catch(err){alert('❌ Error al enviar. Verificá tu conexión.')}finally{btn.disabled=false;btn.textContent='✅ Enviar Ficha del Niño'}
 }
 function resetParentForm(){document.getElementById('prForm').reset();document.getElementById('prForm').style.display='block';document.getElementById('prSuccess').style.display='none'}
-function getParentLink(){
-  if(!syncMeta.url)return'';const m=syncMeta.url.match(/\/macros\/s\/([^/]+)\/exec/);
-  return(m&&m[1])?`${location.origin}${location.pathname}?r=${encodeURIComponent(m[1])}`:`${location.origin}${location.pathname}?registro=${encodeURIComponent(syncMeta.url)}`;
-}
+function getParentLink(){if(!syncMeta.url)return'';const m=syncMeta.url.match(/\/macros\/s\/([^/]+)\/exec/);return(m&&m[1])?`${location.origin}${location.pathname}?r=${encodeURIComponent(m[1])}`:`${location.origin}${location.pathname}?registro=${encodeURIComponent(syncMeta.url)}`}
 async function copyParentLink(){
   const l=getParentLink();if(!l){switchTab('config');return alert('Conectá primero tu Link de Google Script en Ajustes.')}
   if(navigator.share){try{await navigator.share({title:'Inscripción Quiero Fútbol',text:'⚽ Inscripción Quiero Fútbol — Completá los datos del niño/a aquí:',url:l});return}catch(e){}}
-  try{await navigator.clipboard.writeText(`⚽ *Inscripción Quiero Fútbol*\n${l}`);showToast('🔗 Link copiado para pegar en WhatsApp.')}catch(e){prompt('Copiá este link:',l)}
+  try{await navigator.clipboard.writeText(`⚽ *Inscripción Quiero Fútbol*\n${l}`);showToast('🔗 Link copiado para WhatsApp.')}catch(e){prompt('Copiá este link:',l)}
 }
 function normName(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function nameWords(s){return normName(s).split(' ').filter(w=>w.length>=3&&!['del','las','los'].includes(w))}
@@ -108,8 +106,13 @@ function updateSyncUI(){
 async function cloudFetchGet(ex=''){const sep=syncMeta.url.includes('?')?'&':'?',r=await fetch(`${syncMeta.url}${sep}pin=${encodeURIComponent(syncMeta.pin)}${ex}&t=${Date.now()}`),j=await r.json();if(j.ok===false)throw new Error(j.error||'PIN inválido');return j}
 async function cloudFetchPost(o){const r=await fetch(syncMeta.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}),j=await r.json();if(j.ok===false)throw new Error(j.error||'Error');return j}
 async function checkSwUpdate(){try{if(!('serviceWorker'in navigator))return false;const r=await navigator.serviceWorker.getRegistration();if(!r)return false;await r.update();if(r.waiting){r.waiting.postMessage('SKIP_WAITING');return true}}catch(e){}return false}
+function addParentNotice(studentId,fullName,type){
+  state.parentNotices=state.parentNotices.filter(n=>n.studentId!==studentId);
+  state.parentNotices.unshift({id:'pn_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),studentId,fullName,type,at:Date.now()});
+}
+function clearParentNotices(){state.parentNotices=[];saveState();renderDashboard();showToast('✅ Novedades marcadas como vistas.')}
 async function syncNow(silent=false){
-  const b=document.getElementById('syncBtn');
+  lastAutoSync=Date.now();const b=document.getElementById('syncBtn');
   if(!syncMeta.url){if(await checkSwUpdate()){showToast('🚀 Nueva versión, recargando...');setTimeout(()=>location.reload(),900);return}if(!silent){switchTab('config');showToast('Pegá tu Link en Ajustes.')}return}
   if(!navigator.onLine){if(!silent)showToast('📵 Sin internet.');return}
   b.disabled=true;b.textContent='⏳ Actualizando...';
@@ -127,8 +130,8 @@ async function syncNow(silent=false){
         pr.pending.forEach(ch=>{
           if(ch&&ch.fullName){
             const cn=normName(ch.fullName),ex=state.students.find(s=>{if(s.id===ch.id)return true;if(normName(s.fullName)!==cn)return false;if(s.birthDate&&ch.birthDate&&s.birthDate!==ch.birthDate)return false;return true});
-            if(ex){if(ex.id!==ch.id){['birthDate','medicalExpiry','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(k=>{if(ch[k])ex[k]=ch[k]});if(ch.notes){if(!ex.notes)ex.notes=ch.notes;else if(!ex.notes.includes(ch.notes))ex.notes+=' | '+ch.notes}if(!ex.joinDate&&ch.joinDate)ex.joinDate=ch.joinDate;ex.imageConsent=!!ch.imageConsent;updated++}}
-            else{state.students.push(ch);added++}
+            if(ex){if(ex.id!==ch.id){['birthDate','medicalExpiry','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(k=>{if(ch[k])ex[k]=ch[k]});if(ch.notes){if(!ex.notes)ex.notes=ch.notes;else if(!ex.notes.includes(ch.notes))ex.notes+=' | '+ch.notes}if(!ex.joinDate&&ch.joinDate)ex.joinDate=ch.joinDate;ex.imageConsent=!!ch.imageConsent;addParentNotice(ex.id,ex.fullName,'updated');updated++}}
+            else{state.students.push(ch);addParentNotice(ch.id,ch.fullName,'added');added++}
             ids.push(ch.id);
           }
         });
@@ -136,15 +139,15 @@ async function syncNow(silent=false){
         if(ids.length)await cloudFetchPost({pin:syncMeta.pin,action:'clearPending',ids});
       }
     }catch(pe){}
-    if(added>0&&updated>0)showToast(`🎉 ¡${added} nuevo(s) y ${updated} actualizado(s) por padres!`);
-    else if(added>0)showToast(`🎉 ¡${added} niño(s) nuevo(s) inscripto(s)! Asignales grupo.`);
-    else if(updated>0)showToast(`✅ ¡${updated} niño(s) actualizado(s) por padres!`);
+    if(added>0&&updated>0)showToast(`🔔 ¡${added} nuevo(s) y ${updated} actualizado(s) por padres!`);
+    else if(added>0)showToast(`🔔 ¡${added} niño(s) nuevo(s) inscripto(s) por padres!`);
+    else if(updated>0)showToast(`🔔 ¡${updated} niño(s) actualizado(s) por padres!`);
     else if(!hasC&&(state.students.length||state.fieldLogs.length||state.coachLogs.length||state.gearOrders.length)&&!syncMeta.lastSyncedAt){await pushLocalToCloud();showToast('✅ Subido.')}
     else{syncMeta.lastSyncedAt=Date.now();saveSyncMeta();if(!silent)showToast('✅ ¡Actualizado!')}
     if(await checkSwUpdate()){showToast('🚀 Nueva versión, recargando...');setTimeout(()=>location.reload(),1000)}
   }catch(err){if(!silent)alert('❌ Error: '+err.message)}finally{b.disabled=false;updateSyncUI()}
 }
-function normalizeState(p){const c={schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,distributorPhone:'',logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)'],...(p.config||{})};if(!Array.isArray(c.groups)||c.groups.length<2)c.groups=['Grupo 1 (Menores)','Grupo 2 (Mayores)'];if(c.fieldHourCost==null)c.fieldHourCost=1600;return{updatedAt:p.updatedAt||0,config:c,students:Array.isArray(p.students)?p.students:[],payments:p.payments||{},fieldLogs:Array.isArray(p.fieldLogs)?p.fieldLogs:[],fieldPaid:p.fieldPaid||{},coachLogs:Array.isArray(p.coachLogs)?p.coachLogs:[],gearOrders:Array.isArray(p.gearOrders)?p.gearOrders:[]}}
+function normalizeState(p){const c={schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,distributorPhone:'',logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)'],...(p.config||{})};if(!Array.isArray(c.groups)||c.groups.length<2)c.groups=['Grupo 1 (Menores)','Grupo 2 (Mayores)'];if(c.fieldHourCost==null)c.fieldHourCost=1600;return{updatedAt:p.updatedAt||0,config:c,students:Array.isArray(p.students)?p.students:[],payments:p.payments||{},fieldLogs:Array.isArray(p.fieldLogs)?p.fieldLogs:[],fieldPaid:p.fieldPaid||{},coachLogs:Array.isArray(p.coachLogs)?p.coachLogs:[],gearOrders:Array.isArray(p.gearOrders)?p.gearOrders:[],parentNotices:Array.isArray(p.parentNotices)?p.parentNotices:[]}}
 function applyCloudState(d,t){state=normalizeState({...d,updatedAt:t||Date.now()});localStorage.setItem(STORAGE_KEY,JSON.stringify(state));syncMeta.lastSyncedAt=t||Date.now();syncMeta.dirty=false;saveSyncMeta();applyBranding();resetFieldForm();resetCoachForm();resetGearForm();renderAll()}
 async function pushLocalToCloud(){if(!state.updatedAt)state.updatedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));await cloudFetchPost({pin:syncMeta.pin,updatedAt:state.updatedAt,data:state});syncMeta.lastSyncedAt=state.updatedAt;syncMeta.dirty=false;saveSyncMeta()}
 async function autoPushIfConfigured(){if(!syncMeta.url||!navigator.onLine)return;try{await pushLocalToCloud();showToast('☁️ Guardado en la nube')}catch(e){updateSyncUI()}}
@@ -159,6 +162,8 @@ function initApp(){
   if(ru){initParentMode(ru);return}
   loadSyncMeta();loadState();populatePeriodSelectors();applyBranding();resetFieldForm();resetCoachForm();resetGearForm();updateSyncUI();renderAll();checkIosInstallBanner();
   if(syncMeta.url&&navigator.onLine)setTimeout(()=>syncNow(true),400);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&syncMeta.url&&navigator.onLine&&Date.now()-lastAutoSync>15000)syncNow(true)});
+  setInterval(()=>{if(document.visibilityState==='visible'&&syncMeta.url&&navigator.onLine)syncNow(true)},60000);
 }
 
 function populatePeriodSelectors(){
@@ -175,11 +180,10 @@ function populateGroupSelects(){
 }
 function applyBranding(){
   const l=state.config.logoDataUrl||'./icon-192.png',n=state.config.schoolName||'Quiero Fútbol';
-  ['headerLogo','configLogoPreview','printLogo','gearPrintLogo'].forEach(i=>{const el=document.getElementById(i);if(!el)return;el.onerror=()=>{el.onerror=null;el.src=DEFAULT_LOGO_SVG};el.src=l});
+  ['headerLogo','configLogoPreview','printLogo'].forEach(i=>{const el=document.getElementById(i);if(!el)return;el.onerror=()=>{el.onerror=null;el.src=DEFAULT_LOGO_SVG};el.src=l});
+  cacheLogoForPdf(l);
   const ic=document.querySelector('link[rel="icon"]');if(ic&&state.config.logoDataUrl)ic.href=state.config.logoDataUrl;
-  document.getElementById('headerSchoolName').textContent=n;document.getElementById('printSchoolName').textContent=n;
-  const gt=document.getElementById('gearPrintTitle');if(gt)gt.textContent=n;
-  document.title=`${n} - Control`;
+  document.getElementById('headerSchoolName').textContent=n;document.getElementById('printSchoolName').textContent=n;document.title=`${n} - Control`;
   document.getElementById('cfgSchoolName').value=n;document.getElementById('cfgDefaultFee').value=state.config.defaultFee??1500;
   document.getElementById('cfgFieldCost').value=state.config.fieldHourCost??1600;document.getElementById('cfgDistPhone').value=state.config.distributorPhone||'';
   document.getElementById('cfgGroup1').value=state.config.groups[0]||'Grupo 1 (Menores)';document.getElementById('cfgGroup2').value=state.config.groups[1]||'Grupo 2 (Mayores)';populateGroupSelects();
@@ -187,6 +191,7 @@ function applyBranding(){
 function renderAll(){renderDashboard();renderStudents();renderPayments();renderGear();renderField();renderCoaches();renderReport()}
 
 function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function pdfSafe(s){return String(s||'').replace(/[^\x20-\xFF]/g,'').trim()}
 function getGroupLabel(v){return v==='1'?(state.config.groups[0]||'Grupo 1'):(v==='2'?(state.config.groups[1]||'Grupo 2'):'Sin asignar')}
 function getGroupBadgeHtml(v){return`<span class="badge ${v==='1'?'bg-b':(v==='2'?'bg-o':'bg-a')}">${escapeHtml(getGroupLabel(v))}</span>`}
 function normalizeMethod(m){return m==='italia'?'itau':(m||'')}
@@ -226,6 +231,13 @@ function renderDashboard(){
     <div class="kpi purple" style="cursor:pointer" onclick="openExpensesTab('coaches')"><div class="kl">Entrenadores (${MONTHS[cm-1]})</div><div class="kv">${formatMoney(cs.total)}</div><div class="ks">Pago:${formatMoney(cs.paidTotal)} • Pend:${formatMoney(cs.pendingTotal)}</div></div>
     <div class="kpi ${net>=0?'green':'red'}"><div class="kl">Saldo Neto</div><div class="kv">${formatMoney(net)}</div><div class="ks">Cuotas − Cancha − Profes</div></div>
     <div class="kpi red"><div class="kl">Cuotas Pendientes</div><div class="kv">${pend.length}</div><div class="ks">${pend.length===0?'¡Al día!':'Sin pago'} • Apt:${med.filter(a=>a.status.code!=='none').length}</div></div>`;
+
+  const notices=state.parentNotices||[],nb=document.getElementById('navDashBtn'),pac=document.getElementById('dashParentAlertsCard'),paco=document.getElementById('dashParentAlertsContainer');
+  if(nb)nb.innerHTML=notices.length?`Inicio <span class="badge bg-r" style="padding:1px 6px;margin-left:3px;">${notices.length}</span>`:'Inicio';
+  if(notices.length){
+    pac.style.display='block';
+    paco.innerHTML=`<div class="tw"><table><thead><tr><th>Niño</th><th>Novedad</th><th>Acción</th></tr></thead><tbody>${notices.map(n=>`<tr><td><strong>${escapeHtml(n.fullName)}</strong></td><td><span class="badge ${n.type==='added'?'bg-g':'bg-b'}">${n.type==='added'?'🆕 Nuevo ingreso':'✏️ Datos actualizados'}</span></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${n.studentId}')">✏️ Ver / Grupo</button></td></tr>`).join('')}</tbody></table></div>`;
+  }else pac.style.display='none';
 
   const dups=findPossibleDuplicates(),dc=document.getElementById('dashDuplicatesCard'),dcc=document.getElementById('dashDuplicatesContainer');
   if(dups.length){dc.style.display='block';dcc.innerHTML=`<div class="tw"><table><thead><tr><th>Niños con coincidencia</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>${dups.map(d=>`<tr><td><strong>${escapeHtml(d.a.fullName)}</strong><br><span style="color:var(--m);font-size:.82rem;">↔ ${escapeHtml(d.b.fullName)}</span></td><td><span class="badge bg-a">${escapeHtml(d.reason)}</span></td><td><button class="btn btn-primary btn-sm" onclick="openMergeModal('${d.a.id}','${d.b.id}')">🔀 Revisar y Unir</button></td></tr>`).join('')}</tbody></table></div>`}else dc.style.display='none';
@@ -279,7 +291,7 @@ function openStudentModal(id=null){
 }
 function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob').value);document.getElementById('stAgePreview').textContent=a!==null?`Edad: ${a} años`:''}
 function saveStudent(e){e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value,d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',mutualista:document.getElementById('stMutualista').value.trim(),emergencia:document.getElementById('stEmergencia').value.trim(),active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),guardian2:document.getElementById('stGuardian2').value.trim(),phone2:document.getElementById('stPhone2').value.trim(),imageConsent:document.getElementById('stImageConsent').checked,notes:document.getElementById('stNotes').value.trim()};if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);saveState();closeModal('studentModal');renderAll()}
-function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}", sus pagos y pedidos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});state.gearOrders=state.gearOrders.filter(o=>o.studentId!==id);saveState();renderAll()}
+function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}", sus pagos y pedidos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});state.gearOrders=state.gearOrders.filter(o=>o.studentId!==id);state.parentNotices=state.parentNotices.filter(n=>n.studentId!==id);saveState();renderAll()}
 
 const MERGE_FIELDS=[
   {key:'fullName',label:'Nombre Completo'},{key:'group',label:'Grupo',fmt:v=>getGroupLabel(v)},{key:'active',label:'Estado',boolDef:true,fmt:v=>v===false?'Inactivo':'Activo'},
@@ -320,17 +332,13 @@ function mergeStudents(e){
   MERGE_FIELDS.forEach(f=>{const sel=document.querySelector(`input[name="mg_f_${f.key}"]:checked`);if(!sel)return;if(sel.value==='2')k[f.key]=f.boolDef!==undefined?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'');else if(sel.value==='both')k[f.key]=[k[f.key],r[f.key]].filter(Boolean).join(' | ');else if(f.boolDef!==undefined)k[f.key]=f.boolDef?k[f.key]!==false:!!k[f.key]});
   Object.keys(state.payments).forEach(pk=>{if(pk.startsWith(remId+'_')){const nk=keepId+'_'+pk.slice(remId.length+1);if(!state.payments[nk])state.payments[nk]=state.payments[pk];delete state.payments[pk]}});
   state.gearOrders.forEach(o=>{if(o.studentId===remId)o.studentId=keepId});
+  state.parentNotices=state.parentNotices.filter(n=>n.studentId!==remId);
   state.students=state.students.filter(s=>s.id!==remId);saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos.');
 }
 
 // --- MÓDULO INDUMENTARIA ---
 const GEAR_CATS={juego_jugador:'Jugador',juego_arquero:'Arquero',equipo_largo:'Invierno',camperon:'Camperón'};
-const GEAR_PARTS={
-  juego_jugador:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],
-  juego_arquero:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],
-  equipo_largo:[['completo','Completo (Camperita + Pantalón)'],['camperita','Solo Camperita'],['pantalon','Solo Pantalón']],
-  camperon:[['unico','Camperón']]
-};
+const GEAR_PARTS={juego_jugador:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],juego_arquero:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],equipo_largo:[['completo','Completo (Camperita + Pantalón)'],['camperita','Solo Camperita'],['pantalon','Solo Pantalón']],camperon:[['unico','Camperón']]};
 const GEAR_PART_LBL={completo:'Completo',camiseta:'Solo Camiseta',short:'Solo Short',camperita:'Solo Camperita',pantalon:'Solo Pantalón',unico:'Camperón'};
 function isGearInOrder(o){return o.inOrder!==undefined?!!o.inOrder:!o.delivered}
 function getActiveGearOrders(){return state.gearOrders.filter(isGearInOrder).sort((a,b)=>{const sa=state.students.find(s=>s.id===a.studentId),sb=state.students.find(s=>s.id===b.studentId);return(sa?sa.fullName:'').localeCompare(sb?sb.fullName:'','es')})}
@@ -339,42 +347,23 @@ function toggleGearPaidFields(){document.getElementById('grMethodWrap').style.di
 function updateGearMethodUI(){document.querySelectorAll('#grMethodWrap .mo').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked))}
 function setGearMethod(v){const m=normalizeMethod(v),t=['brou','itau','efectivo'].includes(m)?m:'efectivo';document.querySelectorAll('input[name="grMethod"]').forEach(r=>r.checked=r.value===t);updateGearMethodUI()}
 function getGearMethod(){const c=document.querySelector('input[name="grMethod"]:checked');return c?c.value:'efectivo'}
-function populateGearStudents(selectedId=''){
-  const el=document.getElementById('grStudent');if(!el)return;
-  const list=state.students.filter(s=>s.active!==false||s.id===selectedId).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
-  el.innerHTML=list.length?list.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)})</option>`).join(''):'<option value="">Primero cargá niños...</option>';
-  if(selectedId)el.value=selectedId;
-}
-function resetGearForm(){
-  document.getElementById('grEditId').value='';document.getElementById('grFormTitle').textContent='➕ Nuevo Pedido de Indumentaria';
-  populateGearStudents();document.getElementById('grCategory').value='juego_jugador';updateGearParts();
-  document.getElementById('grSize').value='10';document.getElementById('grShirtName').value='';document.getElementById('grShirtNum').value='';
-  document.getElementById('grAmount').value='';document.getElementById('grDate').value=getTodayISO();document.getElementById('grPaid').value='false';
-  setGearMethod('efectivo');toggleGearPaidFields();document.getElementById('grDelivered').checked=false;document.getElementById('grNote').value='';
-  document.getElementById('grCancelBtn').style.display='none';document.getElementById('grSubmitBtn').textContent='+ Guardar Pedido';
-}
+function populateGearStudents(selectedId=''){const el=document.getElementById('grStudent');if(!el)return;const list=state.students.filter(s=>s.active!==false||s.id===selectedId).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));el.innerHTML=list.length?list.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)})</option>`).join(''):'<option value="">Primero cargá niños...</option>';if(selectedId)el.value=selectedId}
+function resetGearForm(){document.getElementById('grEditId').value='';document.getElementById('grFormTitle').textContent='➕ Nuevo Pedido de Indumentaria';populateGearStudents();document.getElementById('grCategory').value='juego_jugador';updateGearParts();document.getElementById('grSize').value='10';document.getElementById('grShirtName').value='';document.getElementById('grShirtNum').value='';document.getElementById('grAmount').value='';document.getElementById('grDate').value=getTodayISO();document.getElementById('grPaid').value='false';setGearMethod('efectivo');toggleGearPaidFields();document.getElementById('grDelivered').checked=false;document.getElementById('grNote').value='';document.getElementById('grCancelBtn').style.display='none';document.getElementById('grSubmitBtn').textContent='+ Guardar Pedido'}
 function saveGearOrder(e){
   e.preventDefault();const sid=document.getElementById('grStudent').value;if(!sid)return alert('Primero cargá al menos un niño.');
-  const eid=document.getElementById('grEditId').value,cat=document.getElementById('grCategory').value,isP=document.getElementById('grPaid').value==='true',deliv=document.getElementById('grDelivered').checked;
-  const prev=eid?state.gearOrders.find(x=>x.id===eid):null;
+  const eid=document.getElementById('grEditId').value,cat=document.getElementById('grCategory').value,isP=document.getElementById('grPaid').value==='true',deliv=document.getElementById('grDelivered').checked,prev=eid?state.gearOrders.find(x=>x.id===eid):null;
   const ord={id:eid||'gr_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),studentId:sid,category:cat,part:cat==='camperon'?'unico':document.getElementById('grPart').value,size:document.getElementById('grSize').value,shirtName:document.getElementById('grShirtName').value.trim().toUpperCase(),shirtNumber:document.getElementById('grShirtNum').value.trim(),amount:Number(document.getElementById('grAmount').value),date:document.getElementById('grDate').value,paid:isP,method:isP?getGearMethod():'',delivered:deliv,inOrder:deliv?false:(prev?isGearInOrder(prev):true),note:document.getElementById('grNote').value.trim()};
   if(eid){const i=state.gearOrders.findIndex(x=>x.id===eid);if(i>=0)state.gearOrders[i]=ord}else state.gearOrders.push(ord);
   saveState();resetGearForm();renderAll();showToast('✅ Pedido guardado.');
 }
 function editGearOrder(id,fp=false){
   const o=state.gearOrders.find(x=>x.id===id);if(!o)return;
-  document.getElementById('grEditId').value=o.id;document.getElementById('grFormTitle').textContent='✏️ Modificar / Cobrar Pedido';
-  populateGearStudents(o.studentId);document.getElementById('grCategory').value=o.category||'juego_jugador';updateGearParts();
-  document.getElementById('grPart').value=o.part||'completo';document.getElementById('grSize').value=o.size||'10';
-  document.getElementById('grShirtName').value=o.shirtName||'';document.getElementById('grShirtNum').value=o.shirtNumber||'';
-  document.getElementById('grAmount').value=o.amount??0;document.getElementById('grDate').value=o.date||getTodayISO();
-  const p=fp?true:!!o.paid;document.getElementById('grPaid').value=p?'true':'false';setGearMethod(o.method||'efectivo');toggleGearPaidFields();
-  document.getElementById('grDelivered').checked=!!o.delivered;document.getElementById('grNote').value=o.note||'';
-  document.getElementById('grCancelBtn').style.display='inline-flex';document.getElementById('grSubmitBtn').textContent='Guardar Cambios';
-  document.getElementById('gearForm').scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('grEditId').value=o.id;document.getElementById('grFormTitle').textContent='✏️ Modificar / Cobrar Pedido';populateGearStudents(o.studentId);document.getElementById('grCategory').value=o.category||'juego_jugador';updateGearParts();
+  document.getElementById('grPart').value=o.part||'completo';document.getElementById('grSize').value=o.size||'10';document.getElementById('grShirtName').value=o.shirtName||'';document.getElementById('grShirtNum').value=o.shirtNumber||'';document.getElementById('grAmount').value=o.amount??0;document.getElementById('grDate').value=o.date||getTodayISO();
+  const p=fp?true:!!o.paid;document.getElementById('grPaid').value=p?'true':'false';setGearMethod(o.method||'efectivo');toggleGearPaidFields();document.getElementById('grDelivered').checked=!!o.delivered;document.getElementById('grNote').value=o.note||'';document.getElementById('grCancelBtn').style.display='inline-flex';document.getElementById('grSubmitBtn').textContent='Guardar Cambios';document.getElementById('gearForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function toggleGearDelivered(id){const o=state.gearOrders.find(x=>x.id===id);if(!o)return;o.delivered=!o.delivered;if(o.delivered)o.inOrder=false;saveState();renderAll()}
-function toggleGearInOrder(id,fromModal=false){const o=state.gearOrders.find(x=>x.id===id);if(!o)return;o.inOrder=!isGearInOrder(o);saveState();renderGear();if(fromModal)renderGearOrderModal()}
+function toggleGearInOrder(id,fm=false){const o=state.gearOrders.find(x=>x.id===id);if(!o)return;o.inOrder=!isGearInOrder(o);saveState();renderGear();if(fm)renderGearOrderModal()}
 function deleteGearOrder(id){if(!confirm('¿Eliminar este pedido?'))return;state.gearOrders=state.gearOrders.filter(x=>x.id!==id);saveState();renderAll()}
 function openGearOrderModal(){renderGearOrderModal();openModal('gearOrderModal')}
 function goToAddGear(){closeModal('gearOrderModal');resetGearForm();document.getElementById('gearForm').scrollIntoView({behavior:'smooth',block:'center'})}
@@ -382,51 +371,69 @@ function renderGearOrderModal(){
   const active=getActiveGearOrders(),excluded=state.gearOrders.filter(o=>!isGearInOrder(o));
   document.getElementById('goCountLabel').textContent=`${active.length} prenda(s) en el pedido actual`;
   const al=document.getElementById('goActiveList');
-  if(!active.length)al.innerHTML=`<div class="es" style="padding:14px;">El pedido activo está vacío. Agregá un niño o incluí uno de abajo.</div>`;
+  if(!active.length)al.innerHTML=`<div class="es" style="padding:14px;">El pedido activo está vacío.</div>`;
   else al.innerHTML=`<table><thead><tr><th>Niño</th><th>Prenda</th><th>Nombre / N°</th><th>Sacar</th></tr></thead><tbody>${active.map(o=>{const st=state.students.find(s=>s.id===o.studentId),sn=st?st.fullName:'-';return`<tr><td><strong>${escapeHtml(sn)}</strong></td><td>${GEAR_PART_LBL[o.part]||o.part} T.${escapeHtml(o.size)}<br><small style="color:var(--m);">${GEAR_CATS[o.category]||o.category}</small></td><td>${escapeHtml(o.shirtName||'-')} / ${escapeHtml(o.shirtNumber||'-')}</td><td><button class="btn btn-danger btn-sm" onclick="toggleGearInOrder('${o.id}',true)">➖ Sacar</button></td></tr>`}).join('')}</tbody></table>`;
   const ew=document.getElementById('goExcludedWrap'),el=document.getElementById('goExcludedList');
   if(excluded.length){ew.style.display='block';el.innerHTML=`<table><tbody>${excluded.map(o=>{const st=state.students.find(s=>s.id===o.studentId),sn=st?st.fullName:'-';return`<tr><td><strong>${escapeHtml(sn)}</strong></td><td>${GEAR_CATS[o.category]||o.category} • ${GEAR_PART_LBL[o.part]||o.part} (T.${escapeHtml(o.size)})</td><td><button class="btn btn-green btn-sm" onclick="toggleGearInOrder('${o.id}',true)">➕ Agregar</button></td></tr>`}).join('')}</tbody></table>`}else ew.style.display='none';
 }
 function getFilteredGearOrders(){
   const q=document.getElementById('grSearch').value.trim().toLowerCase(),cf=document.getElementById('grCatFilter').value,pf=document.getElementById('grPayFilter').value,df=document.getElementById('grDelivFilter').value;
-  return state.gearOrders.filter(o=>{
-    const st=state.students.find(s=>s.id===o.studentId),sn=(st?st.fullName:'').toLowerCase();
-    if(cf!=='all'&&o.category!==cf)return false;if(pf==='paid'&&!o.paid)return false;if(pf==='pending'&&o.paid)return false;if(df==='yes'&&!o.delivered)return false;if(df==='no'&&o.delivered)return false;
-    return!q||sn.includes(q)||(o.shirtName||'').toLowerCase().includes(q)||(o.shirtNumber||'').toLowerCase().includes(q);
-  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return state.gearOrders.filter(o=>{const st=state.students.find(s=>s.id===o.studentId),sn=(st?st.fullName:'').toLowerCase();if(cf!=='all'&&o.category!==cf)return false;if(pf==='paid'&&!o.paid)return false;if(pf==='pending'&&o.paid)return false;if(df==='yes'&&!o.delivered)return false;if(df==='no'&&o.delivered)return false;return!q||sn.includes(q)||(o.shirtName||'').toLowerCase().includes(q)||(o.shirtNumber||'').toLowerCase().includes(q)}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
 function renderGear(){
   populateGearStudents(document.getElementById('grStudent').value);
-  const activeOrders=getActiveGearOrders();
-  const ab=document.getElementById('btnActiveGearOrder');if(ab)ab.textContent=`📋 Pedido Activo (${activeOrders.length})`;
+  const activeOrders=getActiveGearOrders(),ab=document.getElementById('btnActiveGearOrder');if(ab)ab.textContent=`📋 Pedido Activo (${activeOrders.length})`;
   let totPaid=0,totPend=0,pendCnt=0,noDeliv=0,sB=0,sI=0,sE=0;
   state.gearOrders.forEach(o=>{const a=Number(o.amount||0);if(o.paid){totPaid+=a;const m=normalizeMethod(o.method);if(m==='brou')sB+=a;else if(m==='itau')sI+=a;else if(m==='efectivo')sE+=a}else{totPend+=a;pendCnt++}if(!o.delivered)noDeliv++});
   document.getElementById('gearKpiGrid').innerHTML=`<div class="kpi"><div class="kl">Pedidos Totales</div><div class="kv">${state.gearOrders.length}</div><div class="ks">En envío: ${activeOrders.length} • Sin entregar: ${noDeliv}</div></div><div class="kpi green"><div class="kl">Cobrado Ropa</div><div class="kv">${formatMoney(totPaid)}</div><div class="ks">Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div><div class="kpi red"><div class="kl">Por Cobrar</div><div class="kv">${formatMoney(totPend)}</div><div class="ks">${pendCnt} pendiente(s)</div></div>`;
-  const list=getFilteredGearOrders(),cont=document.getElementById('gearTableContainer'),pWrap=document.getElementById('gearPrintTableWrap'),pSub=document.getElementById('gearPrintSub');
-  if(!list.length)cont.innerHTML=`<div class="es">Sin pedidos con ese filtro.</div>`;
-  else cont.innerHTML=`<table><thead><tr><th>Niño</th><th>Equipo / Talle</th><th>Camiseta</th><th>Pago / Cuenta</th><th>Monto</th><th>Envío / Entrega</th><th>Acciones</th></tr></thead><tbody>${list.map(o=>{
+  const list=getFilteredGearOrders(),cont=document.getElementById('gearTableContainer');
+  if(!list.length){cont.innerHTML=`<div class="es">Sin pedidos con ese filtro.</div>`;return}
+  cont.innerHTML=`<table><thead><tr><th>Niño</th><th>Equipo / Talle</th><th>Camiseta</th><th>Pago / Cuenta</th><th>Monto</th><th>Envío / Entrega</th><th>Acciones</th></tr></thead><tbody>${list.map(o=>{
     const st=state.students.find(s=>s.id===o.studentId),sname=st?st.fullName:'(Eliminado)',partLbl=o.category==='camperon'?'':` • ${GEAR_PART_LBL[o.part]||o.part}`,pt=[o.shirtName?`<b>${escapeHtml(o.shirtName)}</b>`:'',o.shirtNumber?`N° ${escapeHtml(o.shirtNumber)}`:''].filter(Boolean).join(' • ')||'-',inOrd=isGearInOrder(o);
-    return`<tr><td><strong>${escapeHtml(sname)}</strong><div style="font-size:.75rem;color:var(--m);">${formatDateAR(o.date)}</div></td><td><strong>${GEAR_CATS[o.category]||o.category}</strong><div style="font-size:.8rem;color:var(--b);">Talle <b>${escapeHtml(o.size)}</b>${escapeHtml(partLbl)}</div>${o.note?`<small style="color:var(--m);">${escapeHtml(o.note)}</small>`:''}</td><td>${pt}</td><td>${o.paid?`<span class="badge bg-g">Pagado</span> ${getMethodBadgeHtml(o.method)}`:'<span class="badge bg-r">Pendiente</span>'}</td><td><strong>${formatMoney(o.amount)}</strong></td><td><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-sm ${inOrd?'btn-blue':'btn-outline'}" onclick="toggleGearInOrder('${o.id}')" title="Incluir o sacar del pedido activo">${inOrd?'📋 En envío':'— Fuera'}</button><button class="btn btn-sm ${o.delivered?'btn-green':'btn-outline'}" onclick="toggleGearDelivered('${o.id}')">${o.delivered?'📦 Entregado':'⏳ Pend.'}</button></div></td><td><div style="display:flex;gap:5px;">${!o.paid?`<button class="btn btn-primary btn-sm" onclick="editGearOrder('${o.id}',true)">💵</button>`:''}<button class="btn btn-outline btn-sm" onclick="editGearOrder('${o.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteGearOrder('${o.id}')">🗑️</button></div></td></tr>`;
+    return`<tr><td><strong>${escapeHtml(sname)}</strong><div style="font-size:.75rem;color:var(--m);">${formatDateAR(o.date)}</div></td><td><strong>${GEAR_CATS[o.category]||o.category}</strong><div style="font-size:.8rem;color:var(--b);">Talle <b>${escapeHtml(o.size)}</b>${escapeHtml(partLbl)}</div>${o.note?`<small style="color:var(--m);">${escapeHtml(o.note)}</small>`:''}</td><td>${pt}</td><td>${o.paid?`<span class="badge bg-g">Pagado</span> ${getMethodBadgeHtml(o.method)}`:'<span class="badge bg-r">Pendiente</span>'}</td><td><strong>${formatMoney(o.amount)}</strong></td><td><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-sm ${inOrd?'btn-blue':'btn-outline'}" onclick="toggleGearInOrder('${o.id}')">${inOrd?'📋 En envío':'— Fuera'}</button><button class="btn btn-sm ${o.delivered?'btn-green':'btn-outline'}" onclick="toggleGearDelivered('${o.id}')">${o.delivered?'📦 Entregado':'⏳ Pend.'}</button></div></td><td><div style="display:flex;gap:5px;">${!o.paid?`<button class="btn btn-primary btn-sm" onclick="editGearOrder('${o.id}',true)">💵</button>`:''}<button class="btn btn-outline btn-sm" onclick="editGearOrder('${o.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteGearOrder('${o.id}')">🗑️</button></div></td></tr>`;
   }).join('')}</tbody></table>`;
-  if(pSub)pSub.textContent=`Pedido de Indumentaria (${activeOrders.length}) — ${formatDateAR(getTodayISO())}`;
-  if(pWrap){
-    pWrap.innerHTML=activeOrders.length?`<table><thead><tr><th>Nombre y apellido del niño</th><th>Equipo</th><th>Tipo de equipo</th><th>Nombre</th><th>Número</th></tr></thead><tbody>${activeOrders.map(o=>{
-      const st=state.students.find(s=>s.id===o.studentId),sname=st?st.fullName:'-';
-      return`<tr><td><strong>${escapeHtml(sname)}</strong></td><td>${escapeHtml(`${GEAR_PART_LBL[o.part]||o.part} (Talle ${o.size})`)}</td><td>${escapeHtml(GEAR_CATS[o.category]||o.category)}</td><td><strong>${escapeHtml(o.shirtName||'-')}</strong></td><td><strong>${escapeHtml(o.shirtNumber||'-')}</strong></td></tr>`;
-    }).join('')}</tbody></table>`:'';
-  }
 }
-function printGearPDF(){if(!getActiveGearOrders().length)return alert('El Pedido Activo está vacío. Agregá o incluí prendas desde "📋 Pedido Activo".');window.print()}
-function sendGearWhatsApp(){
-  const list=getActiveGearOrders();if(!list.length)return alert('El Pedido Activo está vacío. Agregá o incluí prendas desde "📋 Pedido Activo".');
-  let msg=`⚽ *PEDIDO DE INDUMENTARIA - ${state.config.schoolName||'Quiero Fútbol'}*\n📅 ${formatDateAR(getTodayISO())} (${list.length} prenda/s)\n\n`;
+
+function buildGearPdfDoc(){
+  if(!window.jspdf||!window.jspdf.jsPDF){alert('Conectate a internet una vez para activar el generador de PDF.');return null}
+  const list=getActiveGearOrders();if(!list.length){alert('El Pedido Activo está vacío. Agregá o incluí prendas desde "📋 Pedido Activo".');return null}
+  const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+  doc.setFillColor(255,94,0);doc.rect(0,0,210,4,'F');
+  if(cachedLogoPng){try{doc.addImage(cachedLogoPng,'PNG',14,9,22,22)}catch(e){}}
+  doc.setTextColor(6,33,102);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(pdfSafe(state.config.schoolName||'Quiero Fútbol'),40,18);
+  doc.setTextColor(255,94,0);doc.setFontSize(12);doc.text('Pedido de Indumentaria',40,24.5);
+  doc.setTextColor(100,116,139);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(`Fecha: ${formatDateAR(getTodayISO())}   |   Total prendas: ${list.length}`,40,30);
+  doc.setDrawColor(255,94,0);doc.setLineWidth(.7);doc.line(14,34,196,34);
+  const cols=[{t:'Nombre y apellido',x:14,w:58},{t:'Equipo',x:72,w:46},{t:'Tipo de equipo',x:118,w:28},{t:'Nombre',x:146,w:32},{t:'Número',x:178,w:18}];
+  const drawHdr=yPos=>{doc.setFillColor(10,48,143);doc.rect(14,yPos,182,8.5,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9);cols.forEach(c=>doc.text(c.t,c.x+2,yPos+5.8))};
+  let y=39;drawHdr(y);y+=8.5;
   list.forEach((o,idx)=>{
-    const st=state.students.find(s=>s.id===o.studentId),sn=st?st.fullName:'-',est=[o.shirtName?`Nombre: ${o.shirtName}`:'',o.shirtNumber?`N° ${o.shirtNumber}`:''].filter(Boolean).join(' | ');
-    msg+=`${idx+1}. *${sn}*\n   • ${GEAR_PART_LBL[o.part]||o.part} (Talle ${o.size}) — ${GEAR_CATS[o.category]||o.category}\n`;
-    if(est)msg+=`   • ${est}\n`;
+    const st=state.students.find(s=>s.id===o.studentId),sname=pdfSafe(st?st.fullName:'-');
+    const eq=pdfSafe(`${GEAR_PART_LBL[o.part]||o.part} (Talle ${o.size})`),tipo=pdfSafe(GEAR_CATS[o.category]||o.category),nom=pdfSafe(o.shirtName||'-'),num=pdfSafe(o.shirtNumber||'-');
+    doc.setFontSize(9);
+    const l0=doc.splitTextToSize(sname,cols[0].w-4),l1=doc.splitTextToSize(eq,cols[1].w-4),l3=doc.splitTextToSize(nom,cols[3].w-4);
+    const maxL=Math.max(l0.length,l1.length,l3.length,1),rowH=Math.max(8,maxL*4.6+3.5);
+    if(y+rowH>278){doc.addPage();y=14;drawHdr(y);y+=8.5}
+    if(idx%2===1){doc.setFillColor(248,250,252);doc.rect(14,y,182,rowH,'F')}
+    doc.setDrawColor(220,227,238);doc.setLineWidth(.2);doc.rect(14,y,182,rowH,'S');
+    doc.setTextColor(30,41,59);doc.setFont('helvetica','bold');doc.text(l0,cols[0].x+2,y+5.2);
+    doc.setFont('helvetica','normal');doc.text(l1,cols[1].x+2,y+5.2);doc.text(tipo,cols[2].x+2,y+5.2);
+    doc.setFont('helvetica','bold');doc.text(l3,cols[3].x+2,y+5.2);doc.text(num,cols[4].x+2,y+5.2);
+    y+=rowH;
   });
-  const ph=formatWaPhone(state.config.distributorPhone),url=ph?`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`;
-  if(!window.open(url,'_blank'))location.href=url;
+  return{doc,fileName:`pedido-indumentaria-quiero-futbol-${getTodayISO()}.pdf`};
+}
+function downloadGearPDF(){const res=buildGearPdfDoc();if(!res)return;res.doc.save(res.fileName);showToast('📥 PDF descargado en tu dispositivo.')}
+function sendGearPdfWhatsApp(){
+  const res=buildGearPdfDoc();if(!res)return;
+  const blob=res.doc.output('blob'),file=new File([blob],res.fileName,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:`Pedido de Indumentaria - ${state.config.schoolName||'Quiero Fútbol'}`}).catch(err=>{if(err&&err.name!=='AbortError'){res.doc.save(res.fileName);showToast('📥 PDF guardado. Adjuntalo en WhatsApp.')}});
+  }else{
+    res.doc.save(res.fileName);
+    const ph=formatWaPhone(state.config.distributorPhone),txt=`Hola! Te envío adjunto el PDF del pedido de indumentaria de ${state.config.schoolName||'Quiero Fútbol'}.`,url=ph?`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`:`https://wa.me/?text=${encodeURIComponent(txt)}`;
+    showToast('📥 PDF guardado. Ahora adjuntalo en WhatsApp.');if(!window.open(url,'_blank'))location.href=url;
+  }
 }
 function exportGearCSV(){
   const list=getFilteredGearOrders();if(!list.length)return alert('No hay pedidos para exportar.');
