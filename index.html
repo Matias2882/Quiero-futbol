@@ -29,7 +29,7 @@
     .toast.show{transform:translateX(-50%) translateY(0)}
     .install-banner{background:linear-gradient(90deg,var(--ol),#fff);border:1.5px solid var(--o);border-radius:var(--rad);padding:12px 16px;margin-bottom:16px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.install-banner.show{display:flex}
     nav{display:flex;gap:6px;flex-wrap:wrap}
-    .nav-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:8px;font-weight:600;font-size:.88rem;cursor:pointer}.nav-btn.active{background:var(--o);border-color:var(--o);box-shadow:0 2px 8px rgba(255,94,0,.4)}
+    .nav-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);padding:8px 12px;border-radius:8px;font-weight:600;font-size:.86rem;cursor:pointer}.nav-btn.active{background:var(--o);border-color:var(--o);box-shadow:0 2px 8px rgba(255,94,0,.4)}
     main{max-width:1200px;margin:20px auto;padding:0 16px}.section{display:none}.section.active{display:block;animation:fi .2s ease}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
     .card{background:var(--c);border-radius:var(--rad);box-shadow:var(--sh);padding:20px;margin-bottom:18px;border:1px solid var(--br)}
     .ch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--bg)}.ct{font-size:1.15rem;font-weight:700;color:var(--bd)}
@@ -37,7 +37,7 @@
     .kpi{background:var(--c);border-radius:var(--rad);padding:15px 16px;box-shadow:var(--sh);border-left:5px solid var(--b)}
     .kpi.orange{border-left-color:var(--o)}.kpi.green{border-left-color:var(--g)}.kpi.red{border-left-color:var(--r)}.kpi.purple{border-left-color:var(--p)}
     .kl{font-size:.78rem;color:var(--m);font-weight:600;text-transform:uppercase}.kv{font-size:1.55rem;font-weight:800;color:var(--bd);margin-top:4px}.ks{font-size:.78rem;color:var(--m);margin-top:2px}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:8px;border:none;font-weight:600;font-size:.9rem;cursor:pointer}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:8px;border:none;font-weight:600;font-size:.9rem;cursor:pointer;text-decoration:none}
     .btn-primary{background:var(--o);color:#fff}.btn-blue{background:var(--b);color:#fff}.btn-green{background:var(--g);color:#fff}.btn-outline{background:#fff;color:var(--b);border:1.5px solid var(--br)}.btn-danger{background:var(--rb);color:var(--r)}.btn-sm{padding:5px 10px;font-size:.8rem;border-radius:6px}
     .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chip{background:var(--bl);color:var(--bd);border:1.5px solid #bfdbfe;padding:5px 11px;border-radius:999px;font-size:.82rem;font-weight:700;cursor:pointer}.chip.active{background:var(--o);color:#fff;border-color:var(--o)}
     .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.fgrp{display:flex;flex-direction:column;gap:5px;min-width:0}.fgrp label{font-size:.83rem;font-weight:600;color:var(--bd)}
@@ -65,8 +65,9 @@
     .diff-box{background:var(--bg);border:1px solid var(--br);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
     .diff-opt{display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer}.diff-opt input{width:16px;height:16px;accent-color:var(--o);flex-shrink:0}
     .dup-banner{background:var(--ab);border:1.5px solid var(--a);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.86rem;font-weight:600;color:#92400e}
+    .link-pill{display:inline-flex;align-items:center;gap:8px;background:var(--gb);color:var(--g);border:1.5px solid #86efac;padding:9px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.9rem}
     @media print{header,.np,nav,.install-banner,.toast{display:none!important}body{background:#fff;padding:0}main{margin:0;max-width:100%;padding:0}.card{box-shadow:none;border:none;padding:0}.section{display:none!important}.section.active{display:block!important}.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--o)}.ph img{width:55px;height:55px;object-fit:contain}th{background:#0a308f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-    @media (max-width:680px){.hi{flex-direction:column;align-items:stretch}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav-btn{text-align:center;padding:8px 4px;font-size:.8rem}.fg{grid-template-columns:1fr}}
+    @media (max-width:680px){.hi{flex-direction:column;align-items:stretch}nav{display:flex;flex-wrap:wrap;gap:5px}.nav-btn{flex:1 1 auto;text-align:center;padding:8px 8px;font-size:.78rem}.fg{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -80,6 +81,7 @@
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Inicio</button>
         <button class="nav-btn" data-tab="students" onclick="switchTab('students')">Niños</button>
         <button class="nav-btn" data-tab="payments" onclick="switchTab('payments')">Pagos</button>
+        <button class="nav-btn" data-tab="gear" onclick="switchTab('gear')">Indumentaria</button>
         <button class="nav-btn" data-tab="expenses" onclick="switchTab('expenses')">Gastos</button>
         <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">Listados</button>
         <button class="nav-btn" data-tab="config" onclick="switchTab('config')">Ajustes</button>
@@ -132,12 +134,10 @@
 
     <section id="tab-dashboard" class="section active">
       <div class="kg" id="kpiGrid"></div>
-
       <div id="dashDuplicatesCard" class="card" style="display:none;border-left:5px solid var(--a);">
         <div class="ch"><div class="ct">👯 Posibles Niños Duplicados</div></div>
         <div id="dashDuplicatesContainer"></div>
       </div>
-
       <div class="card">
         <div class="ch"><div class="ct">✏️ Editar Niños Rápido</div><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div>
         <div class="fgrp" style="margin-bottom:12px;"><input type="text" id="dashStudentSearch" placeholder="🔎 Buscá un niño para editar sus datos o asignarle grupo..." oninput="renderDashboard()" /></div>
@@ -152,7 +152,7 @@
 
     <section id="tab-students" class="section">
       <div class="card">
-        <div class="ch"><div class="ct">⚽ Registro de Niños</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="openMergeModal()">🔀 Unir</button><button class="btn btn-green btn-sm" onclick="copyParentLink()">🔗 Link Padres</button><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div></div>
+        <div class="ch"><div class="ct">⚽ Registro de Niños</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="openMergeModal()">🔀 Unir</button><button class="btn btn-green btn-sm" onclick="copyParentLink()">🔗 Inscripción Quiero Fútbol</button><button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Nuevo Niño</button></div></div>
         <div id="studentsDupBanner" class="dup-banner" style="display:none;"></div>
         <div class="tb">
           <div class="fgrp" style="flex:1;min-width:210px;"><label>Buscar por nombre o padre, madre o tutor</label><input type="text" id="studentSearch" placeholder="Ej: Mateo, Laura..." oninput="renderStudents()" /></div>
@@ -177,6 +177,55 @@
         </div>
         <div id="paySummaryBar" class="sbar"></div>
         <div class="tw" id="paymentsContainer"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO INDUMENTARIA -->
+    <section id="tab-gear" class="section">
+      <div class="card">
+        <div class="ch"><div class="ct">👕 Pedidos de Indumentaria</div><button class="btn btn-outline btn-sm" onclick="exportGearCSV()">📥 Bajar Pedido (Excel)</button></div>
+        <div class="kg" id="gearKpiGrid" style="margin-bottom:16px;"></div>
+
+        <form id="gearForm" onsubmit="saveGearOrder(event)" style="background:var(--bg);padding:16px;border-radius:10px;margin-bottom:18px;border:1px solid var(--br);">
+          <input type="hidden" id="grEditId" />
+          <div style="font-weight:700;color:var(--bd);margin-bottom:10px;" id="grFormTitle">➕ Nuevo Pedido de Indumentaria</div>
+          <div class="fg">
+            <div class="fgrp"><label>Niño *</label><select id="grStudent" required></select></div>
+            <div class="fgrp">
+              <label>Tipo de Equipo *</label>
+              <select id="grCategory" onchange="updateGearParts()">
+                <option value="juego_jugador">⚽ Equipo de Juego (Jugador)</option>
+                <option value="juego_arquero">🧤 Equipo de Juego (Arquero)</option>
+                <option value="equipo_largo">🧥 Equipo Largo</option>
+                <option value="camperon">🧥 Camperón</option>
+              </select>
+            </div>
+            <div class="fgrp" id="grPartWrap"><label>¿Qué incluye? *</label><select id="grPart"></select></div>
+            <div class="fgrp">
+              <label>Talle *</label>
+              <select id="grSize">
+                <option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+              </select>
+            </div>
+            <div class="fgrp"><label>Nombre para camiseta</label><input type="text" id="grShirtName" placeholder="Ej: MATEO" style="text-transform:uppercase;" /></div>
+            <div class="fgrp"><label>Número para camiseta</label><input type="text" id="grShirtNum" placeholder="Ej: 10" /></div>
+            <div class="fgrp"><label>Monto ($) *</label><input type="number" id="grAmount" min="0" step="1" required placeholder="Ej: 1800" /></div>
+            <div class="fgrp"><label>Fecha *</label><input type="date" id="grDate" required /></div>
+            <div class="fgrp"><label>Estado del pago</label><select id="grPaid" onchange="toggleGearPaidFields()"><option value="false">⏳ Pendiente de pago</option><option value="true">✅ Pagado</option></select></div>
+            <div class="fgrp" id="grMethodWrap" style="display:none;grid-column:1/-1;"><label>Cuenta / Medio de pago</label><div class="mg"><label class="mo ob"><input type="radio" name="grMethod" value="brou" onchange="updateGearMethodUI()" /><span>Brou</span></label><label class="mo oi"><input type="radio" name="grMethod" value="itau" onchange="updateGearMethodUI()" /><span>Itaú</span></label><label class="mo oe"><input type="radio" name="grMethod" value="efectivo" onchange="updateGearMethodUI()" /><span>Efectivo</span></label></div></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label class="ci"><input type="checkbox" id="grDelivered" /><span>📦 Ya entregado al niño</span></label></div>
+            <div class="fgrp" style="grid-column:1/-1;"><label>Observaciones (opcional)</label><input type="text" id="grNote" placeholder="Ej: Manga larga, seña $500..." /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button type="button" id="grCancelBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetGearForm()">Cancelar</button><button type="submit" id="grSubmitBtn" class="btn btn-primary">+ Guardar Pedido</button></div>
+        </form>
+
+        <div class="tb">
+          <div class="fgrp" style="flex:1;min-width:160px;"><label>Buscar niño / nombre / N°</label><input type="text" id="grSearch" placeholder="Buscar..." oninput="renderGear()" /></div>
+          <div class="fgrp"><label>Tipo</label><select id="grCatFilter" onchange="renderGear()"><option value="all">Todos</option><option value="juego_jugador">Juego Jugador</option><option value="juego_arquero">Juego Arquero</option><option value="equipo_largo">Equipo Largo</option><option value="camperon">Camperón</option></select></div>
+          <div class="fgrp"><label>Pago</label><select id="grPayFilter" onchange="renderGear()"><option value="all">Todos</option><option value="pending">⏳ Pendientes</option><option value="paid">✅ Pagados</option></select></div>
+          <div class="fgrp"><label>Entrega</label><select id="grDelivFilter" onchange="renderGear()"><option value="all">Todos</option><option value="no">Por entregar</option><option value="yes">Entregados</option></select></div>
+        </div>
+        <div class="tw" id="gearTableContainer"></div>
       </div>
     </section>
 
@@ -257,7 +306,10 @@
     <section id="tab-config" class="section">
       <div class="card" style="border-left:5px solid var(--g);">
         <div class="ch"><div class="ct">🔗 Link de Inscripción para Padres</div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="cfgParentLinkPreview" readonly style="flex:1;min-width:220px;font-size:.82rem;" /><button class="btn btn-green" onclick="copyParentLink()">📋 Copiar Link para Padres</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <a id="cfgParentLinkA" href="#" target="_blank" class="link-pill">📝 Inscripción Quiero Fútbol</a>
+          <button class="btn btn-green" onclick="copyParentLink()">📲 Copiar / Enviar Link</button>
+        </div>
       </div>
       <div class="card" style="border-left:5px solid var(--o);">
         <div class="ch"><div class="ct">☁️ Sincronización Android y iPad</div><span id="cfgCloudBadge" class="badge bg-gr">Sin configurar</span></div>
@@ -398,6 +450,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
