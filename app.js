@@ -180,9 +180,11 @@ function populateGroupSelects(){
 }
 function applyBranding(){
   const l=state.config.logoDataUrl||'./icon-192.png',n=state.config.schoolName||'Quiero Fútbol';
-  ['headerLogo','configLogoPreview','printLogo'].forEach(i=>{const el=document.getElementById(i);el.onerror=()=>{el.onerror=null;el.src=DEFAULT_LOGO_SVG};el.src=l});
+  ['headerLogo','configLogoPreview','printLogo','gearPrintLogo'].forEach(i=>{const el=document.getElementById(i);if(!el)return;el.onerror=()=>{el.onerror=null;el.src=DEFAULT_LOGO_SVG};el.src=l});
   const ic=document.querySelector('link[rel="icon"]');if(ic&&state.config.logoDataUrl)ic.href=state.config.logoDataUrl;
-  document.getElementById('headerSchoolName').textContent=n;document.getElementById('printSchoolName').textContent=n;document.title=`${n} - Control`;
+  document.getElementById('headerSchoolName').textContent=n;document.getElementById('printSchoolName').textContent=n;
+  const gt=document.getElementById('gearPrintTitle');if(gt)gt.textContent=n;
+  document.title=`${n} - Control`;
   document.getElementById('cfgSchoolName').value=n;document.getElementById('cfgDefaultFee').value=state.config.defaultFee??1500;document.getElementById('cfgFieldCost').value=state.config.fieldHourCost??1600;
   document.getElementById('cfgGroup1').value=state.config.groups[0]||'Grupo 1 (Menores)';document.getElementById('cfgGroup2').value=state.config.groups[1]||'Grupo 2 (Mayores)';populateGroupSelects();
 }
@@ -318,7 +320,7 @@ function mergeStudents(e){
 }
 
 // --- MÓDULO INDUMENTARIA ---
-const GEAR_CATS={juego_jugador:'Juego (Jugador)',juego_arquero:'Juego (Arquero)',equipo_largo:'Equipo Largo',camperon:'Camperón'};
+const GEAR_CATS={juego_jugador:'Jugador',juego_arquero:'Arquero',equipo_largo:'Invierno',camperon:'Camperón'};
 const GEAR_PARTS={
   juego_jugador:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],
   juego_arquero:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],
@@ -354,7 +356,7 @@ function saveGearOrder(e){
   const eid=document.getElementById('grEditId').value,cat=document.getElementById('grCategory').value,isP=document.getElementById('grPaid').value==='true';
   const ord={id:eid||'gr_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),studentId:sid,category:cat,part:cat==='camperon'?'unico':document.getElementById('grPart').value,size:document.getElementById('grSize').value,shirtName:document.getElementById('grShirtName').value.trim().toUpperCase(),shirtNumber:document.getElementById('grShirtNum').value.trim(),amount:Number(document.getElementById('grAmount').value),date:document.getElementById('grDate').value,paid:isP,method:isP?getGearMethod():'',delivered:document.getElementById('grDelivered').checked,note:document.getElementById('grNote').value.trim()};
   if(eid){const i=state.gearOrders.findIndex(x=>x.id===eid);if(i>=0)state.gearOrders[i]=ord}else state.gearOrders.push(ord);
-  saveState();resetGearForm();renderAll();showToast('✅ Pedido de indumentaria guardado.');
+  saveState();resetGearForm();renderAll();showToast('✅ Pedido guardado.');
 }
 function editGearOrder(id,fp=false){
   const o=state.gearOrders.find(x=>x.id===id);if(!o)return;
@@ -377,39 +379,34 @@ function getFilteredGearOrders(){
     if(cf!=='all'&&o.category!==cf)return false;
     if(pf==='paid'&&!o.paid)return false;if(pf==='pending'&&o.paid)return false;
     if(df==='yes'&&!o.delivered)return false;if(df==='no'&&o.delivered)return false;
-    if(!q)return true;
-    return sn.includes(q)||(o.shirtName||'').toLowerCase().includes(q)||(o.shirtNumber||'').toLowerCase().includes(q);
+    return!q||sn.includes(q)||(o.shirtName||'').toLowerCase().includes(q)||(o.shirtNumber||'').toLowerCase().includes(q);
   }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
 function renderGear(){
-  const prevSel=document.getElementById('grStudent').value;populateGearStudents(prevSel);
+  populateGearStudents(document.getElementById('grStudent').value);
   let totPaid=0,totPend=0,pendCnt=0,noDeliv=0,sB=0,sI=0,sE=0;
   state.gearOrders.forEach(o=>{const a=Number(o.amount||0);if(o.paid){totPaid+=a;const m=normalizeMethod(o.method);if(m==='brou')sB+=a;else if(m==='itau')sI+=a;else if(m==='efectivo')sE+=a}else{totPend+=a;pendCnt++}if(!o.delivered)noDeliv++});
-  document.getElementById('gearKpiGrid').innerHTML=`
-    <div class="kpi"><div class="kl">Pedidos Totales</div><div class="kv">${state.gearOrders.length}</div><div class="ks">Sin entregar: ${noDeliv}</div></div>
-    <div class="kpi green"><div class="kl">Cobrado Ropa</div><div class="kv">${formatMoney(totPaid)}</div><div class="ks">Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div>
-    <div class="kpi red"><div class="kl">Por Cobrar</div><div class="kv">${formatMoney(totPend)}</div><div class="ks">${pendCnt} pedido(s) pendiente(s)</div></div>`;
-  const list=getFilteredGearOrders(),cont=document.getElementById('gearTableContainer');
-  if(!list.length){cont.innerHTML=`<div class="es">No hay pedidos de indumentaria con ese filtro.</div>`;return}
+  document.getElementById('gearKpiGrid').innerHTML=`<div class="kpi"><div class="kl">Pedidos Totales</div><div class="kv">${state.gearOrders.length}</div><div class="ks">Sin entregar: ${noDeliv}</div></div><div class="kpi green"><div class="kl">Cobrado Ropa</div><div class="kv">${formatMoney(totPaid)}</div><div class="ks">Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div><div class="kpi red"><div class="kl">Por Cobrar</div><div class="kv">${formatMoney(totPend)}</div><div class="ks">${pendCnt} pendiente(s)</div></div>`;
+  const list=getFilteredGearOrders(),cont=document.getElementById('gearTableContainer'),pWrap=document.getElementById('gearPrintTableWrap'),pSub=document.getElementById('gearPrintSub');
+  if(pSub)pSub.textContent=`Pedido de Indumentaria (${list.length}) — ${formatDateAR(getTodayISO())}`;
+  if(!list.length){cont.innerHTML=`<div class="es">Sin pedidos con ese filtro.</div>`;if(pWrap)pWrap.innerHTML='';return}
   cont.innerHTML=`<table><thead><tr><th>Niño</th><th>Equipo / Talle</th><th>Camiseta</th><th>Pago / Cuenta</th><th>Monto</th><th>Entrega</th><th>Acciones</th></tr></thead><tbody>${list.map(o=>{
-    const st=state.students.find(s=>s.id===o.studentId),sname=st?st.fullName:'(Niño eliminado)';
-    const partLbl=o.category==='camperon'?'':` • ${GEAR_PART_LBL[o.part]||o.part}`;
-    const printTxt=[o.shirtName?`<b>${escapeHtml(o.shirtName)}</b>`:'',o.shirtNumber?`N° ${escapeHtml(o.shirtNumber)}`:''].filter(Boolean).join(' • ')||'-';
-    return`<tr>
-      <td><strong>${escapeHtml(sname)}</strong><div style="font-size:.75rem;color:var(--m);">${formatDateAR(o.date)}</div></td>
-      <td><strong>${GEAR_CATS[o.category]||o.category}</strong><div style="font-size:.8rem;color:var(--b);">Talle <b>${escapeHtml(o.size)}</b>${escapeHtml(partLbl)}</div>${o.note?`<small style="color:var(--m);">${escapeHtml(o.note)}</small>`:''}</td>
-      <td>${printTxt}</td>
-      <td>${o.paid?`<span class="badge bg-g">Pagado</span> ${getMethodBadgeHtml(o.method)}`:'<span class="badge bg-r">Pendiente</span>'}</td>
-      <td><strong>${formatMoney(o.amount)}</strong></td>
-      <td><button class="btn btn-sm ${o.delivered?'btn-green':'btn-outline'}" onclick="toggleGearDelivered('${o.id}')">${o.delivered?'📦 Sí':'⏳ No'}</button></td>
-      <td><div style="display:flex;gap:5px;">${!o.paid?`<button class="btn btn-primary btn-sm" onclick="editGearOrder('${o.id}',true)">💵</button>`:''}<button class="btn btn-outline btn-sm" onclick="editGearOrder('${o.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteGearOrder('${o.id}')">🗑️</button></div></td>
-    </tr>`;
+    const st=state.students.find(s=>s.id===o.studentId),sname=st?st.fullName:'(Eliminado)',partLbl=o.category==='camperon'?'':` • ${GEAR_PART_LBL[o.part]||o.part}`,pt=[o.shirtName?`<b>${escapeHtml(o.shirtName)}</b>`:'',o.shirtNumber?`N° ${escapeHtml(o.shirtNumber)}`:''].filter(Boolean).join(' • ')||'-';
+    return`<tr><td><strong>${escapeHtml(sname)}</strong><div style="font-size:.75rem;color:var(--m);">${formatDateAR(o.date)}</div></td><td><strong>${GEAR_CATS[o.category]||o.category}</strong><div style="font-size:.8rem;color:var(--b);">Talle <b>${escapeHtml(o.size)}</b>${escapeHtml(partLbl)}</div>${o.note?`<small style="color:var(--m);">${escapeHtml(o.note)}</small>`:''}</td><td>${pt}</td><td>${o.paid?`<span class="badge bg-g">Pagado</span> ${getMethodBadgeHtml(o.method)}`:'<span class="badge bg-r">Pendiente</span>'}</td><td><strong>${formatMoney(o.amount)}</strong></td><td><button class="btn btn-sm ${o.delivered?'btn-green':'btn-outline'}" onclick="toggleGearDelivered('${o.id}')">${o.delivered?'📦 Sí':'⏳ No'}</button></td><td><div style="display:flex;gap:5px;">${!o.paid?`<button class="btn btn-primary btn-sm" onclick="editGearOrder('${o.id}',true)">💵</button>`:''}<button class="btn btn-outline btn-sm" onclick="editGearOrder('${o.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteGearOrder('${o.id}')">🗑️</button></div></td></tr>`;
   }).join('')}</tbody></table>`;
+  if(pWrap){
+    pWrap.innerHTML=`<table><thead><tr><th>Nombre y apellido del niño</th><th>Equipo</th><th>Tipo de equipo</th><th>Nombre</th><th>Número</th></tr></thead><tbody>${list.map(o=>{
+      const st=state.students.find(s=>s.id===o.studentId),sname=st?st.fullName:'-';
+      const eqTxt=`${GEAR_PART_LBL[o.part]||o.part} (Talle ${o.size})`;
+      return`<tr><td><strong>${escapeHtml(sname)}</strong></td><td>${escapeHtml(eqTxt)}</td><td>${escapeHtml(GEAR_CATS[o.category]||o.category)}</td><td><strong>${escapeHtml(o.shirtName||'-')}</strong></td><td><strong>${escapeHtml(o.shirtNumber||'-')}</strong></td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
 }
+function printGearPDF(){if(!getFilteredGearOrders().length)return alert('No hay pedidos de indumentaria para generar el PDF.');window.print()}
 function exportGearCSV(){
   const list=getFilteredGearOrders();if(!list.length)return alert('No hay pedidos para exportar.');
-  const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`,hdr=['Niño','Tipo','Incluye','Talle','Nombre Camiseta','Numero','Monto','Pago','Cuenta','Fecha','Entregado','Nota'].map(esc).join(',');
-  const rows=list.map(o=>{const st=state.students.find(s=>s.id===o.studentId);return[st?st.fullName:'',GEAR_CATS[o.category]||o.category,GEAR_PART_LBL[o.part]||o.part,o.size,o.shirtName||'',o.shirtNumber||'',o.amount,o.paid?'Pagado':'Pendiente',o.paid?getMethodLabel(o.method):'-',formatDateAR(o.date),o.delivered?'Si':'No',o.note||''].map(esc).join(',')});
+  const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`,hdr=['Nombre y apellido','Equipo','Tipo de equipo','Nombre','Numero','Talle','Monto','Pago','Cuenta','Fecha','Entregado'].map(esc).join(',');
+  const rows=list.map(o=>{const st=state.students.find(s=>s.id===o.studentId);return[st?st.fullName:'',GEAR_PART_LBL[o.part]||o.part,GEAR_CATS[o.category]||o.category,o.shirtName||'',o.shirtNumber||'',o.size,o.amount,o.paid?'Pagado':'Pendiente',o.paid?getMethodLabel(o.method):'-',formatDateAR(o.date),o.delivered?'Si':'No'].map(esc).join(',')});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[hdr,...rows].join('\n')],{type:'text/csv;charset=utf-8;'}));a.download=`indumentaria-quiero-futbol-${getTodayISO()}.csv`;a.click();
 }
 
