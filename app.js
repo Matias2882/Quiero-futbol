@@ -2,7 +2,7 @@ const DEFAULT_LOGO_SVG=`data:image/svg+xml;utf8,`+encodeURIComponent(`<svg xmlns
 const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const SHORT_M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const STORAGE_KEY='quiero_futbol_app_v1', SYNC_CFG_KEY='quiero_futbol_sync_cfg_v1';
-let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[]};
+let state={updatedAt:0,config:{schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)']},students:[],payments:{},fieldLogs:[],fieldPaid:{},coachLogs:[],gearOrders:[]};
 let syncMeta={url:'',pin:'quiero2026',lastSyncedAt:0,dirty:false}, paymentView='monthly', deferredInstallPrompt=null, toastTimer=null, parentApiUrl='';
 let leTool='brush', leColor='#0a308f', leDrawing=false, leLast=null, leUndoStack=[], leInit=false;
 
@@ -15,16 +15,8 @@ function dismissInstallBanner(){localStorage.setItem('qf_hide_install','1');docu
 function downloadPwaIcons(){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{[{size:192,filename:'icon-192.png'},{size:512,filename:'icon-512.png'},{size:180,filename:'apple-touch-icon.png'}].forEach((t,i)=>setTimeout(()=>{const c=document.createElement('canvas');c.width=t.size;c.height=t.size;const x=c.getContext('2d');x.fillStyle='#0a308f';x.fillRect(0,0,t.size,t.size);const p=Math.round(t.size*.12),a=t.size-p*2,r=Math.min(a/img.width,a/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(t.size-w)/2,(t.size-h)/2,w,h);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=t.filename;l.click()},i*350));showToast('Descargando íconos PNG...')};img.src=state.config.logoDataUrl||'./icon-192.png'}
 
 function openLogoEditor(){
-  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d');
-  leUndoStack=[];initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);
-  ctx.clearRect(0,0,cv.width,cv.height);
-  openModal('logoEditorModal');
-  const drawImg=src=>{
-    const img=new Image();img.crossOrigin='anonymous';
-    img.onload=()=>{ctx.clearRect(0,0,cv.width,cv.height);const pad=8,area=cv.width-pad*2,r=Math.min(area/img.width,area/img.height),w=img.width*r,h=img.height*r;ctx.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h)};
-    img.onerror=()=>{if(src!==DEFAULT_LOGO_SVG)drawImg(DEFAULT_LOGO_SVG)};
-    img.src=src;
-  };
+  const cv=document.getElementById('leCanvas'),ctx=cv.getContext('2d');leUndoStack=[];initLogoEditorEvents();setLeTool('brush');setLeColor(leColor);ctx.clearRect(0,0,cv.width,cv.height);openModal('logoEditorModal');
+  const drawImg=src=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.clearRect(0,0,cv.width,cv.height);const pad=8,area=cv.width-pad*2,r=Math.min(area/img.width,area/img.height),w=img.width*r,h=img.height*r;ctx.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h)};img.onerror=()=>{if(src!==DEFAULT_LOGO_SVG)drawImg(DEFAULT_LOGO_SVG)};img.src=src};
   drawImg(state.config.logoDataUrl||'./icon-192.png');
 }
 function initLogoEditorEvents(){
@@ -32,8 +24,7 @@ function initLogoEditorEvents(){
   const coords=e=>{const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(cv.width-1,Math.floor((e.clientX-r.left)*(cv.width/r.width)))),y:Math.max(0,Math.min(cv.height-1,Math.floor((e.clientY-r.top)*(cv.height/r.height))))}};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(err){}lePushUndo();const pt=coords(e);if(leTool==='fill'){leFloodFill([[pt.x,pt.y]],hexToRgba(leColor));return}leDrawing=true;leLast=pt;leDrawLine(pt.x,pt.y,pt.x,pt.y)});
   cv.addEventListener('pointermove',e=>{if(!leDrawing)return;e.preventDefault();const pt=coords(e);leDrawLine(leLast.x,leLast.y,pt.x,pt.y);leLast=pt});
-  const stop=()=>{leDrawing=false;leLast=null};
-  cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+  const stop=()=>{leDrawing=false;leLast=null};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
 }
 function lePushUndo(){const cv=document.getElementById('leCanvas');leUndoStack.push(cv.getContext('2d').getImageData(0,0,cv.width,cv.height));if(leUndoStack.length>12)leUndoStack.shift()}
 function leUndo(){if(!leUndoStack.length)return showToast('Nada para deshacer.');document.getElementById('leCanvas').getContext('2d').putImageData(leUndoStack.pop(),0,0)}
@@ -67,8 +58,7 @@ async function initParentMode(apiUrl){
   try{const cached=JSON.parse(localStorage.getItem('qf_pb_v1')||'null');if(cached&&cached.logoDataUrl)finish(cached.schoolName,cached.logoDataUrl)}catch(e){}
   const timer=setTimeout(()=>{if(ct&&ct.style.display==='none')finish('Quiero Fútbol','./icon-192.png')},3500);
   try{
-    const sep=apiUrl.includes('?')?'&':'?',r=await fetch(`${apiUrl}${sep}action=publicInfo&t=${Date.now()}`),j=await r.json();
-    clearTimeout(timer);
+    const sep=apiUrl.includes('?')?'&':'?',r=await fetch(`${apiUrl}${sep}action=publicInfo&t=${Date.now()}`),j=await r.json();clearTimeout(timer);
     if(j&&j.ok){try{localStorage.setItem('qf_pb_v1',JSON.stringify({schoolName:j.schoolName||'Quiero Fútbol',logoDataUrl:j.logoDataUrl||''}))}catch(e){}finish(j.schoolName||'Quiero Fútbol',j.logoDataUrl||'./icon-192.png')}
     else if(ct&&ct.style.display==='none')finish('Quiero Fútbol','./icon-192.png');
   }catch(e){clearTimeout(timer);if(ct&&ct.style.display==='none')finish('Quiero Fútbol','./icon-192.png')}
@@ -80,8 +70,17 @@ async function submitParentRegistration(e){
   catch(err){alert('❌ Error al enviar. Verificá tu conexión.')}finally{btn.disabled=false;btn.textContent='✅ Enviar Ficha del Niño'}
 }
 function resetParentForm(){document.getElementById('prForm').reset();document.getElementById('prForm').style.display='block';document.getElementById('prSuccess').style.display='none'}
-function getParentLink(){return syncMeta.url?`${location.origin}${location.pathname}?registro=${encodeURIComponent(syncMeta.url)}`:''}
-async function copyParentLink(){const l=getParentLink();if(!l){switchTab('config');return alert('Conectá primero tu Link de Google Script en Ajustes.')}try{await navigator.clipboard.writeText(l);showToast('🔗 Link para padres copiado.')}catch(e){prompt('Copiá este link:',l)}}
+function getParentLink(){
+  if(!syncMeta.url)return'';
+  const m=syncMeta.url.match(/\/macros\/s\/([^/]+)\/exec/);
+  if(m&&m[1])return`${location.origin}${location.pathname}?r=${encodeURIComponent(m[1])}`;
+  return`${location.origin}${location.pathname}?registro=${encodeURIComponent(syncMeta.url)}`;
+}
+async function copyParentLink(){
+  const l=getParentLink();if(!l){switchTab('config');return alert('Conectá primero tu Link de Google Script en Ajustes.')}
+  if(navigator.share){try{await navigator.share({title:'Inscripción Quiero Fútbol',text:'⚽ Inscripción Quiero Fútbol — Completá los datos del niño/a aquí:',url:l});return}catch(e){}}
+  try{await navigator.clipboard.writeText(`⚽ *Inscripción Quiero Fútbol*\n${l}`);showToast('🔗 Link copiado para pegar en WhatsApp.')}catch(e){prompt('Copiá este link:',l)}
+}
 function normName(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function nameWords(s){return normName(s).split(' ').filter(w=>w.length>=3&&!['del','las','los'].includes(w))}
 
@@ -89,14 +88,10 @@ function findPossibleDuplicates(){
   const dups=[],list=state.students;
   for(let i=0;i<list.length;i++){
     for(let j=i+1;j<list.length;j++){
-      const a=list[i],b=list[j],wa=nameWords(a.fullName),wb=nameWords(b.fullName);
-      if(!wa.length||!wb.length)continue;
+      const a=list[i],b=list[j],wa=nameWords(a.fullName),wb=nameWords(b.fullName);if(!wa.length||!wb.length)continue;
       const shared=wa.filter(w=>wb.includes(w));
-      if(a.birthDate&&b.birthDate&&a.birthDate===b.birthDate&&shared.length>=1){
-        dups.push({a,b,reason:`Misma F. Nac. (${formatDateAR(a.birthDate)}) y repite "${shared[0]}"`});
-      }else if((!a.birthDate||!b.birthDate||a.birthDate===b.birthDate)&&(normName(a.fullName)===normName(b.fullName)||(shared.length>=2&&shared.length>=Math.min(wa.length,wb.length)))){
-        dups.push({a,b,reason:'Nombre muy parecido / repetido'});
-      }
+      if(a.birthDate&&b.birthDate&&a.birthDate===b.birthDate&&shared.length>=1)dups.push({a,b,reason:`Misma F. Nac. (${formatDateAR(a.birthDate)}) y repite "${shared[0]}"`});
+      else if((!a.birthDate||!b.birthDate||a.birthDate===b.birthDate)&&(normName(a.fullName)===normName(b.fullName)||(shared.length>=2&&shared.length>=Math.min(wa.length,wb.length))))dups.push({a,b,reason:'Nombre muy parecido / repetido'});
     }
   }
   return dups;
@@ -105,8 +100,10 @@ function findPossibleDuplicates(){
 function loadSyncMeta(){try{const r=localStorage.getItem(SYNC_CFG_KEY);if(r)syncMeta={...syncMeta,...JSON.parse(r)}}catch(e){}}
 function saveSyncMeta(){localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncMeta));updateSyncUI()}
 function updateSyncUI(){
-  const b=document.getElementById('syncBtn'),s=document.getElementById('syncStatusSub'),bg=document.getElementById('cfgCloudBadge'),nf=document.getElementById('cfgSyncInfo'),pl=document.getElementById('cfgParentLinkPreview');
-  document.getElementById('cfgSyncUrl').value=syncMeta.url||'';document.getElementById('cfgSyncPin').value=syncMeta.pin||'';if(pl)pl.value=getParentLink()||'Conectá la nube abajo primero';
+  const b=document.getElementById('syncBtn'),s=document.getElementById('syncStatusSub'),bg=document.getElementById('cfgCloudBadge'),nf=document.getElementById('cfgSyncInfo'),pa=document.getElementById('cfgParentLinkA');
+  document.getElementById('cfgSyncUrl').value=syncMeta.url||'';document.getElementById('cfgSyncPin').value=syncMeta.pin||'';
+  const pl=getParentLink();
+  if(pa){if(pl){pa.href=pl;pa.textContent='📝 Inscripción Quiero Fútbol';pa.style.opacity='1'}else{pa.href='#';pa.textContent='Conectá la nube abajo primero';pa.style.opacity='.6'}}
   if(!syncMeta.url){b.className='sync-btn';b.textContent='🔄 Actualizar';s.textContent='Control de Escuelita';if(bg){bg.className='badge bg-gr';bg.textContent='Sin configurar'}if(nf)nf.textContent='Configurá el link arriba.';return}
   const lt=syncMeta.lastSyncedAt?new Date(syncMeta.lastSyncedAt).toLocaleString('es-UY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Nunca';
   if(syncMeta.dirty){b.className='sync-btn pending';b.textContent='🔄 Actualizar •';s.textContent='Cambios sin subir';if(bg){bg.className='badge bg-a';bg.textContent='Pendiente'}}
@@ -134,16 +131,9 @@ async function syncNow(silent=false){
         const ids=[];
         pr.pending.forEach(ch=>{
           if(ch&&ch.fullName){
-            const cn=normName(ch.fullName);
-            const ex=state.students.find(s=>{if(s.id===ch.id)return true;if(normName(s.fullName)!==cn)return false;if(s.birthDate&&ch.birthDate&&s.birthDate!==ch.birthDate)return false;return true});
-            if(ex){
-              if(ex.id!==ch.id){
-                ['birthDate','medicalExpiry','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(k=>{if(ch[k])ex[k]=ch[k]});
-                if(ch.notes){if(!ex.notes)ex.notes=ch.notes;else if(!ex.notes.includes(ch.notes))ex.notes+=' | '+ch.notes}
-                if(!ex.joinDate&&ch.joinDate)ex.joinDate=ch.joinDate;
-                ex.imageConsent=!!ch.imageConsent;updated++;
-              }
-            }else{state.students.push(ch);added++}
+            const cn=normName(ch.fullName),ex=state.students.find(s=>{if(s.id===ch.id)return true;if(normName(s.fullName)!==cn)return false;if(s.birthDate&&ch.birthDate&&s.birthDate!==ch.birthDate)return false;return true});
+            if(ex){if(ex.id!==ch.id){['birthDate','medicalExpiry','mutualista','emergencia','guardian','phone','guardian2','phone2'].forEach(k=>{if(ch[k])ex[k]=ch[k]});if(ch.notes){if(!ex.notes)ex.notes=ch.notes;else if(!ex.notes.includes(ch.notes))ex.notes+=' | '+ch.notes}if(!ex.joinDate&&ch.joinDate)ex.joinDate=ch.joinDate;ex.imageConsent=!!ch.imageConsent;updated++}}
+            else{state.students.push(ch);added++}
             ids.push(ch.id);
           }
         });
@@ -154,13 +144,13 @@ async function syncNow(silent=false){
     if(added>0&&updated>0)showToast(`🎉 ¡${added} nuevo(s) y ${updated} actualizado(s) por padres!`);
     else if(added>0)showToast(`🎉 ¡${added} niño(s) nuevo(s) inscripto(s)! Asignales grupo.`);
     else if(updated>0)showToast(`✅ ¡${updated} niño(s) actualizado(s) por padres!`);
-    else if(!hasC&&(state.students.length||state.fieldLogs.length||state.coachLogs.length)&&!syncMeta.lastSyncedAt){await pushLocalToCloud();showToast('✅ Subido.')}
+    else if(!hasC&&(state.students.length||state.fieldLogs.length||state.coachLogs.length||state.gearOrders.length)&&!syncMeta.lastSyncedAt){await pushLocalToCloud();showToast('✅ Subido.')}
     else{syncMeta.lastSyncedAt=Date.now();saveSyncMeta();if(!silent)showToast('✅ ¡Actualizado!')}
     if(await checkSwUpdate()){showToast('🚀 Nueva versión, recargando...');setTimeout(()=>location.reload(),1000)}
   }catch(err){if(!silent)alert('❌ Error: '+err.message)}finally{b.disabled=false;updateSyncUI()}
 }
-function normalizeState(p){const c={schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)'],...(p.config||{})};if(!Array.isArray(c.groups)||c.groups.length<2)c.groups=['Grupo 1 (Menores)','Grupo 2 (Mayores)'];if(c.fieldHourCost==null)c.fieldHourCost=1600;return{updatedAt:p.updatedAt||0,config:c,students:Array.isArray(p.students)?p.students:[],payments:p.payments||{},fieldLogs:Array.isArray(p.fieldLogs)?p.fieldLogs:[],fieldPaid:p.fieldPaid||{},coachLogs:Array.isArray(p.coachLogs)?p.coachLogs:[]}}
-function applyCloudState(d,t){state=normalizeState({...d,updatedAt:t||Date.now()});localStorage.setItem(STORAGE_KEY,JSON.stringify(state));syncMeta.lastSyncedAt=t||Date.now();syncMeta.dirty=false;saveSyncMeta();applyBranding();resetFieldForm();resetCoachForm();renderAll()}
+function normalizeState(p){const c={schoolName:'Quiero Fútbol',defaultFee:1500,fieldHourCost:1600,logoDataUrl:null,groups:['Grupo 1 (Menores)','Grupo 2 (Mayores)'],...(p.config||{})};if(!Array.isArray(c.groups)||c.groups.length<2)c.groups=['Grupo 1 (Menores)','Grupo 2 (Mayores)'];if(c.fieldHourCost==null)c.fieldHourCost=1600;return{updatedAt:p.updatedAt||0,config:c,students:Array.isArray(p.students)?p.students:[],payments:p.payments||{},fieldLogs:Array.isArray(p.fieldLogs)?p.fieldLogs:[],fieldPaid:p.fieldPaid||{},coachLogs:Array.isArray(p.coachLogs)?p.coachLogs:[],gearOrders:Array.isArray(p.gearOrders)?p.gearOrders:[]}}
+function applyCloudState(d,t){state=normalizeState({...d,updatedAt:t||Date.now()});localStorage.setItem(STORAGE_KEY,JSON.stringify(state));syncMeta.lastSyncedAt=t||Date.now();syncMeta.dirty=false;saveSyncMeta();applyBranding();resetFieldForm();resetCoachForm();resetGearForm();renderAll()}
 async function pushLocalToCloud(){if(!state.updatedAt)state.updatedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));await cloudFetchPost({pin:syncMeta.pin,updatedAt:state.updatedAt,data:state});syncMeta.lastSyncedAt=state.updatedAt;syncMeta.dirty=false;saveSyncMeta()}
 async function autoPushIfConfigured(){if(!syncMeta.url||!navigator.onLine)return;try{await pushLocalToCloud();showToast('☁️ Guardado en la nube')}catch(e){updateSyncUI()}}
 async function saveSyncConfig(){syncMeta.url=document.getElementById('cfgSyncUrl').value.trim();syncMeta.pin=document.getElementById('cfgSyncPin').value.trim();saveSyncMeta();if(!syncMeta.url)return showToast('Nube desactivada.');await syncNow(false)}
@@ -168,7 +158,13 @@ async function forcePushCloud(){syncMeta.url=document.getElementById('cfgSyncUrl
 
 function loadState(){try{const r=localStorage.getItem(STORAGE_KEY);if(r)state=normalizeState(JSON.parse(r))}catch(e){}}
 function saveState(){state.updatedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));if(syncMeta.url){syncMeta.dirty=true;saveSyncMeta();autoPushIfConfigured()}}
-function initApp(){const ru=new URLSearchParams(location.search).get('registro');if(ru){initParentMode(ru);return}loadSyncMeta();loadState();populatePeriodSelectors();applyBranding();resetFieldForm();resetCoachForm();updateSyncUI();renderAll();checkIosInstallBanner();if(syncMeta.url&&navigator.onLine)setTimeout(()=>syncNow(true),400)}
+function initApp(){
+  const qs=new URLSearchParams(location.search),rid=qs.get('r'),ru=qs.get('registro');
+  if(rid){initParentMode(`https://script.google.com/macros/s/${rid}/exec`);return}
+  if(ru){initParentMode(ru);return}
+  loadSyncMeta();loadState();populatePeriodSelectors();applyBranding();resetFieldForm();resetCoachForm();resetGearForm();updateSyncUI();renderAll();checkIosInstallBanner();
+  if(syncMeta.url&&navigator.onLine)setTimeout(()=>syncNow(true),400);
+}
 
 function populatePeriodSelectors(){
   const n=new Date(),cm=n.getMonth()+1,cy=n.getFullYear(),om=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');let yh='';for(let y=cy-2;y<=cy+2;y++)yh+=`<option value="${y}">${y}</option>`;
@@ -190,7 +186,7 @@ function applyBranding(){
   document.getElementById('cfgSchoolName').value=n;document.getElementById('cfgDefaultFee').value=state.config.defaultFee??1500;document.getElementById('cfgFieldCost').value=state.config.fieldHourCost??1600;
   document.getElementById('cfgGroup1').value=state.config.groups[0]||'Grupo 1 (Menores)';document.getElementById('cfgGroup2').value=state.config.groups[1]||'Grupo 2 (Mayores)';populateGroupSelects();
 }
-function renderAll(){renderDashboard();renderStudents();renderPayments();renderField();renderCoaches();renderReport()}
+function renderAll(){renderDashboard();renderStudents();renderPayments();renderGear();renderField();renderCoaches();renderReport()}
 
 function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function getGroupLabel(v){return v==='1'?(state.config.groups[0]||'Grupo 1'):(v==='2'?(state.config.groups[1]||'Grupo 2'):'Sin asignar')}
@@ -213,7 +209,7 @@ function getMonthCollectedTotal(y,m){let t=0;state.students.filter(s=>s.active!=
 function getMonthFieldStats(y,m){const p=`${y}-${String(m).padStart(2,'0')}`,logs=state.fieldLogs.filter(l=>(l.date||'').startsWith(p)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));let h=0,c=0;logs.forEach(l=>{const hr=Number(l.hours||0);h+=hr;c+=Math.round(hr*Number(l.rate||0))});return{logs,hours:Math.round(h*100)/100,cost:c,paidInfo:state.fieldPaid[`${y}_${m}`]||null}}
 function getMonthCoachStats(y,m){const p=`${y}-${String(m).padStart(2,'0')}`,logs=state.coachLogs.filter(l=>(l.date||'').startsWith(p)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));let tot=0,pt=0,pe=0;logs.forEach(l=>{const a=Number(l.amount||0);tot+=a;if(l.paid)pt+=a;else pe+=a});return{logs,total:tot,paidTotal:pt,pendingTotal:pe}}
 
-function switchTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(`tab-${id}`).classList.add('active');const btn=document.querySelector(`.nav-btn[data-tab="${id}"]`);if(btn)btn.classList.add('active');if(id==='dashboard')renderDashboard();if(id==='expenses'){renderField();renderCoaches()}if(id==='reports')renderReport()}
+function switchTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(`tab-${id}`).classList.add('active');const btn=document.querySelector(`.nav-btn[data-tab="${id}"]`);if(btn)btn.classList.add('active');if(id==='dashboard')renderDashboard();if(id==='gear')renderGear();if(id==='expenses'){renderField();renderCoaches()}if(id==='reports')renderReport()}
 function setExpenseView(v){document.getElementById('expBtnField').classList.toggle('active',v==='field');document.getElementById('expBtnCoaches').classList.toggle('active',v==='coaches');document.getElementById('expFieldView').style.display=v==='field'?'block':'none';document.getElementById('expCoachesView').style.display=v==='coaches'?'block':'none';if(v==='field')renderField();else renderCoaches()}
 function openExpensesTab(v){switchTab('expenses');setExpenseView(v)}
 function goToPendingPayments(){const n=new Date();document.getElementById('payMonthSelect').value=String(n.getMonth()+1);document.getElementById('payYearSelect').value=String(n.getFullYear());document.getElementById('payStatusFilter').value='pending';document.getElementById('payMethodFilter').value='all';document.getElementById('payGroupFilter').value=document.getElementById('dashPendingGroupFilter').value||'all';setPaymentView('monthly');switchTab('payments')}
@@ -232,10 +228,7 @@ function renderDashboard(){
     <div class="kpi red"><div class="kl">Cuotas Pendientes</div><div class="kv">${pend.length}</div><div class="ks">${pend.length===0?'¡Al día!':'Sin pago'} • Apt:${med.filter(a=>a.status.code!=='none').length}</div></div>`;
 
   const dups=findPossibleDuplicates(),dc=document.getElementById('dashDuplicatesCard'),dcc=document.getElementById('dashDuplicatesContainer');
-  if(dups.length){
-    dc.style.display='block';
-    dcc.innerHTML=`<div class="tw"><table><thead><tr><th>Niños con coincidencia</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>${dups.map(d=>`<tr><td><strong>${escapeHtml(d.a.fullName)}</strong><br><span style="color:var(--m);font-size:.82rem;">↔ ${escapeHtml(d.b.fullName)}</span></td><td><span class="badge bg-a">${escapeHtml(d.reason)}</span></td><td><button class="btn btn-primary btn-sm" onclick="openMergeModal('${d.a.id}','${d.b.id}')">🔀 Revisar y Unir</button></td></tr>`).join('')}</tbody></table></div>`;
-  }else dc.style.display='none';
+  if(dups.length){dc.style.display='block';dcc.innerHTML=`<div class="tw"><table><thead><tr><th>Niños con coincidencia</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>${dups.map(d=>`<tr><td><strong>${escapeHtml(d.a.fullName)}</strong><br><span style="color:var(--m);font-size:.82rem;">↔ ${escapeHtml(d.b.fullName)}</span></td><td><span class="badge bg-a">${escapeHtml(d.reason)}</span></td><td><button class="btn btn-primary btn-sm" onclick="openMergeModal('${d.a.id}','${d.b.id}')">🔀 Revisar y Unir</button></td></tr>`).join('')}</tbody></table></div>`}else dc.style.display='none';
 
   const dq=document.getElementById('dashStudentSearch').value.trim().toLowerCase(),qc=document.getElementById('dashQuickStudentsContainer'),noG=state.students.filter(s=>s.active!==false&&s.group!=='1'&&s.group!=='2'),ql=dq?state.students.filter(s=>(s.fullName||'').toLowerCase().includes(dq)||(s.guardian||'').toLowerCase().includes(dq)):noG;
   if(ql.length){const sr=[...ql].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es')).slice(0,15);qc.innerHTML=`<div class="tw"><table><thead><tr><th>${dq?'Resultado':'🆕 Sin grupo asignado'}</th><th>Grupo</th><th>Padre, madre o tutor</th><th>Editar</th></tr></thead><tbody>${sr.map(s=>`<tr><td><strong>${escapeHtml(s.fullName)}</strong></td><td>${getGroupBadgeHtml(s.group)}</td><td><small style="color:var(--m);">${escapeHtml(s.guardian||'-')} ${s.phone?'• '+escapeHtml(s.phone):''}</small></td><td><button class="btn btn-outline btn-sm" onclick="openStudentModal('${s.id}')">✏️ Editar</button></td></tr>`).join('')}</tbody></table></div>`}
@@ -257,8 +250,7 @@ function renderDashboard(){
 function renderStudents(){
   const dups=findPossibleDuplicates(),dupIds=new Set();dups.forEach(d=>{dupIds.add(d.a.id);dupIds.add(d.b.id)});
   const db=document.getElementById('studentsDupBanner');
-  if(dups.length){db.style.display='flex';db.innerHTML=`<span>⚠️ Hay ${dups.length} posible(s) niño(s) duplicado(s) (misma fecha de nacimiento o nombre repetido).</span><button class="btn btn-primary btn-sm" onclick="openMergeModal('${dups[0].a.id}','${dups[0].b.id}')">🔀 Revisar y Unir</button>`}
-  else db.style.display='none';
+  if(dups.length){db.style.display='flex';db.innerHTML=`<span>⚠️ Hay ${dups.length} posible(s) niño(s) duplicado(s).</span><button class="btn btn-primary btn-sm" onclick="openMergeModal('${dups[0].a.id}','${dups[0].b.id}')">🔀 Revisar y Unir</button>`}else db.style.display='none';
 
   const q=document.getElementById('studentSearch').value.trim().toLowerCase(),gf=document.getElementById('studentGroupFilter').value||'all',sf=document.getElementById('studentStatusFilter').value;
   const list=state.students.filter(s=>{const a=s.active!==false;if(sf==='active'&&!a)return false;if(sf==='inactive'&&a)return false;if(sf==='scholarship'&&(!a||!s.scholarship))return false;if(!matchesGroupFilter(s,gf))return false;return!q||(s.fullName||'').toLowerCase().includes(q)||(s.guardian||'').toLowerCase().includes(q)||(s.guardian2||'').toLowerCase().includes(q)}).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
@@ -281,74 +273,144 @@ function openStudentModal(id=null){
 }
 function updateModalAgePreview(){const a=calcAge(document.getElementById('stDob').value);document.getElementById('stAgePreview').textContent=a!==null?`Edad: ${a} años`:''}
 function saveStudent(e){e.preventDefault();const id=document.getElementById('stId').value,jm=document.getElementById('stJoinMonth').value,jy=document.getElementById('stJoinYear').value,d={id:id||'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fullName:document.getElementById('stName').value.trim(),group:document.getElementById('stGroup').value,joinDate:(jm&&jy)?`${jy}-${jm}`:'',birthDate:document.getElementById('stDob').value||'',medicalExpiry:document.getElementById('stMed').value||'',mutualista:document.getElementById('stMutualista').value.trim(),emergencia:document.getElementById('stEmergencia').value.trim(),active:document.getElementById('stActive').value==='true',scholarship:document.getElementById('stScholarship').checked,guardian:document.getElementById('stGuardian').value.trim(),phone:document.getElementById('stPhone').value.trim(),guardian2:document.getElementById('stGuardian2').value.trim(),phone2:document.getElementById('stPhone2').value.trim(),imageConsent:document.getElementById('stImageConsent').checked,notes:document.getElementById('stNotes').value.trim()};if(id){const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=d}else state.students.push(d);saveState();closeModal('studentModal');renderAll()}
-function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}" y sus pagos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});saveState();renderAll()}
+function deleteStudent(id){const s=state.students.find(x=>x.id===id);if(!s||!confirm(`¿Eliminar a "${s.fullName}", sus pagos y pedidos?`))return;state.students=state.students.filter(x=>x.id!==id);Object.keys(state.payments).forEach(k=>{if(k.startsWith(id+'_'))delete state.payments[k]});state.gearOrders=state.gearOrders.filter(o=>o.studentId!==id);saveState();renderAll()}
 
 const MERGE_FIELDS=[
-  {key:'fullName',label:'Nombre Completo'},
-  {key:'group',label:'Grupo',fmt:v=>getGroupLabel(v)},
-  {key:'active',label:'Estado',boolDef:true,fmt:v=>v===false?'Inactivo':'Activo'},
-  {key:'scholarship',label:'Becado',boolDef:false,fmt:v=>v?'🎓 Sí (Becado)':'No'},
-  {key:'joinDate',label:'Fecha de Ingreso',fmt:v=>formatJoinDate(v)},
-  {key:'birthDate',label:'Fecha de Nacimiento',fmt:v=>formatDateAR(v)},
-  {key:'medicalExpiry',label:'Venc. Aptitud Física',fmt:v=>formatDateAR(v)},
-  {key:'mutualista',label:'Mutualista'},
-  {key:'emergencia',label:'Emergencia médica'},
-  {key:'guardian',label:'Padre, madre o tutor'},
-  {key:'phone',label:'Teléfono'},
-  {key:'guardian2',label:'Otro adulto'},
-  {key:'phone2',label:'Tel. otro adulto'},
-  {key:'imageConsent',label:'Derecho de Imagen',boolDef:false,fmt:v=>v?'📸 Sí (Redes)':'🚫 No'},
-  {key:'notes',label:'Observaciones',allowBoth:true}
+  {key:'fullName',label:'Nombre Completo'},{key:'group',label:'Grupo',fmt:v=>getGroupLabel(v)},{key:'active',label:'Estado',boolDef:true,fmt:v=>v===false?'Inactivo':'Activo'},
+  {key:'scholarship',label:'Becado',boolDef:false,fmt:v=>v?'🎓 Sí (Becado)':'No'},{key:'joinDate',label:'Fecha de Ingreso',fmt:v=>formatJoinDate(v)},{key:'birthDate',label:'Fecha de Nacimiento',fmt:v=>formatDateAR(v)},
+  {key:'medicalExpiry',label:'Venc. Aptitud Física',fmt:v=>formatDateAR(v)},{key:'mutualista',label:'Mutualista'},{key:'emergencia',label:'Emergencia médica'},
+  {key:'guardian',label:'Padre, madre o tutor'},{key:'phone',label:'Teléfono'},{key:'guardian2',label:'Otro adulto'},{key:'phone2',label:'Tel. otro adulto'},
+  {key:'imageConsent',label:'Derecho de Imagen',boolDef:false,fmt:v=>v?'📸 Sí (Redes)':'🚫 No'},{key:'notes',label:'Observaciones',allowBoth:true}
 ];
-
 function openMergeModal(preKeep=null,preRem=null){
-  if(state.students.length<2)return alert('Necesitás al menos 2 niños cargados para poder unir.');
-  const sorted=[...state.students].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
-  const opts=sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)} • ${countStudentPayments(s.id)} pagos)</option>`).join('');
+  if(state.students.length<2)return alert('Necesitás al menos 2 niños cargados para unir.');
+  const sorted=[...state.students].sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es')),opts=sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)} • ${countStudentPayments(s.id)} pagos)</option>`).join('');
   document.getElementById('mgKeep').innerHTML=opts;document.getElementById('mgRemove').innerHTML=opts;
-  if(preKeep&&preRem){
-    const pa=countStudentPayments(preKeep),pb=countStudentPayments(preRem);
-    if(pb>pa){document.getElementById('mgKeep').value=preRem;document.getElementById('mgRemove').value=preKeep}
-    else{document.getElementById('mgKeep').value=preKeep;document.getElementById('mgRemove').value=preRem}
-  }else if(sorted.length>1)document.getElementById('mgRemove').selectedIndex=1;
+  if(preKeep&&preRem){const pa=countStudentPayments(preKeep),pb=countStudentPayments(preRem);if(pb>pa){document.getElementById('mgKeep').value=preRem;document.getElementById('mgRemove').value=preKeep}else{document.getElementById('mgKeep').value=preKeep;document.getElementById('mgRemove').value=preRem}}
+  else if(sorted.length>1)document.getElementById('mgRemove').selectedIndex=1;
   renderMergePreview();openModal('mergeModal');
 }
-
 function renderMergePreview(){
   const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value,cont=document.getElementById('mgDiffContainer');
-  if(!keepId||!remId||keepId===remId){cont.innerHTML=`<div class="es" style="padding:12px;">Elegí dos niños distintos para comparar sus datos.</div>`;return}
+  if(!keepId||!remId||keepId===remId){cont.innerHTML=`<div class="es" style="padding:12px;">Elegí dos niños distintos.</div>`;return}
   const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);if(!k||!r)return;
   const diffs=[];
   MERGE_FIELDS.forEach(f=>{
-    const isBool=f.boolDef!==undefined;
-    const v1=isBool?(f.boolDef?k[f.key]!==false:!!k[f.key]):(k[f.key]||'');
-    const v2=isBool?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'');
+    const isBool=f.boolDef!==undefined,v1=isBool?(f.boolDef?k[f.key]!==false:!!k[f.key]):(k[f.key]||''),v2=isBool?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'');
     if(v1===v2)return;
-    const t1=f.fmt?f.fmt(v1):(v1||'(vacío)'),t2=f.fmt?f.fmt(v2):(v2||'(vacío)');
-    const def=(!isBool&&!v1&&v2)?'2':(f.allowBoth&&v1&&v2?'both':'1');
-    let html=`<div class="diff-box"><strong style="font-size:.82rem;color:var(--bd);">${f.label}</strong>`;
-    html+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="1" ${def==='1'?'checked':''}/><span><b>1°:</b> ${escapeHtml(t1)}</span></label>`;
-    html+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="2" ${def==='2'?'checked':''}/><span><b>2°:</b> ${escapeHtml(t2)}</span></label>`;
-    if(f.allowBoth&&v1&&v2)html+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="both" ${def==='both'?'checked':''}/><span><b>Unir ambos:</b> ${escapeHtml(v1+' | '+v2)}</span></label>`;
-    html+=`</div>`;diffs.push(html);
+    const t1=f.fmt?f.fmt(v1):(v1||'(vacío)'),t2=f.fmt?f.fmt(v2):(v2||'(vacío)'),def=(!isBool&&!v1&&v2)?'2':(f.allowBoth&&v1&&v2?'both':'1');
+    let h=`<div class="diff-box"><strong style="font-size:.82rem;color:var(--bd);">${f.label}</strong><label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="1" ${def==='1'?'checked':''}/><span><b>1°:</b> ${escapeHtml(t1)}</span></label><label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="2" ${def==='2'?'checked':''}/><span><b>2°:</b> ${escapeHtml(t2)}</span></label>`;
+    if(f.allowBoth&&v1&&v2)h+=`<label class="diff-opt"><input type="radio" name="mg_f_${f.key}" value="both" ${def==='both'?'checked':''}/><span><b>Unir ambos:</b> ${escapeHtml(v1+' | '+v2)}</span></label>`;
+    diffs.push(h+'</div>');
   });
-  const info=`<div style="font-size:.82rem;color:var(--g);font-weight:700;">💳 Se mantienen todos los pagos de ambos (${countStudentPayments(keepId)} + ${countStudentPayments(remId)}).</div>`;
-  cont.innerHTML=diffs.length?(info+`<p style="font-size:.82rem;color:var(--m);">Elegí qué dato dejar en cada apartado distinto:</p>`+diffs.join('')):(info+`<div style="font-size:.85rem;color:var(--m);">Tienen exactamente los mismos datos. Tocá confirmar para unirlos.</div>`);
+  const info=`<div style="font-size:.82rem;color:var(--g);font-weight:700;">💳 Se mantienen todos los pagos y pedidos de ambos (${countStudentPayments(keepId)} + ${countStudentPayments(remId)} cuotas).</div>`;
+  cont.innerHTML=diffs.length?(info+`<p style="font-size:.82rem;color:var(--m);">Elegí qué dato dejar en cada apartado distinto:</p>`+diffs.join('')):(info+`<div style="font-size:.85rem;color:var(--m);">Tienen los mismos datos. Tocá confirmar para unirlos.</div>`);
 }
-
 function mergeStudents(e){
   e.preventDefault();const keepId=document.getElementById('mgKeep').value,remId=document.getElementById('mgRemove').value;
   if(!keepId||!remId||keepId===remId)return alert('Elegí dos niños distintos.');
   const k=state.students.find(s=>s.id===keepId),r=state.students.find(s=>s.id===remId);if(!k||!r)return;
   if(!confirm(`¿Unir "${r.fullName}" dentro de "${k.fullName}"?`))return;
-  MERGE_FIELDS.forEach(f=>{
-    const sel=document.querySelector(`input[name="mg_f_${f.key}"]:checked`);if(!sel)return;
-    if(sel.value==='2'){k[f.key]=f.boolDef!==undefined?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'')}
-    else if(sel.value==='both'){k[f.key]=[k[f.key],r[f.key]].filter(Boolean).join(' | ')}
-    else if(f.boolDef!==undefined){k[f.key]=f.boolDef?k[f.key]!==false:!!k[f.key]}
-  });
+  MERGE_FIELDS.forEach(f=>{const sel=document.querySelector(`input[name="mg_f_${f.key}"]:checked`);if(!sel)return;if(sel.value==='2')k[f.key]=f.boolDef!==undefined?(f.boolDef?r[f.key]!==false:!!r[f.key]):(r[f.key]||'');else if(sel.value==='both')k[f.key]=[k[f.key],r[f.key]].filter(Boolean).join(' | ');else if(f.boolDef!==undefined)k[f.key]=f.boolDef?k[f.key]!==false:!!k[f.key]});
   Object.keys(state.payments).forEach(pk=>{if(pk.startsWith(remId+'_')){const nk=keepId+'_'+pk.slice(remId.length+1);if(!state.payments[nk])state.payments[nk]=state.payments[pk];delete state.payments[pk]}});
-  state.students=state.students.filter(s=>s.id!==remId);saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos con tus datos elegidos.');
+  state.gearOrders.forEach(o=>{if(o.studentId===remId)o.studentId=keepId});
+  state.students=state.students.filter(s=>s.id!==remId);saveState();closeModal('mergeModal');renderAll();showToast('✅ Niños unidos.');
+}
+
+// --- MÓDULO INDUMENTARIA ---
+const GEAR_CATS={juego_jugador:'Juego (Jugador)',juego_arquero:'Juego (Arquero)',equipo_largo:'Equipo Largo',camperon:'Camperón'};
+const GEAR_PARTS={
+  juego_jugador:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],
+  juego_arquero:[['completo','Completo (Camiseta + Short)'],['camiseta','Solo Camiseta'],['short','Solo Short']],
+  equipo_largo:[['completo','Completo (Camperita + Pantalón)'],['camperita','Solo Camperita'],['pantalon','Solo Pantalón']],
+  camperon:[['unico','Camperón']]
+};
+const GEAR_PART_LBL={completo:'Completo',camiseta:'Solo Camiseta',short:'Solo Short',camperita:'Solo Camperita',pantalon:'Solo Pantalón',unico:'Camperón'};
+function updateGearParts(){
+  const cat=document.getElementById('grCategory').value,parts=GEAR_PARTS[cat]||[],pw=document.getElementById('grPartWrap'),ps=document.getElementById('grPart');
+  ps.innerHTML=parts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  pw.style.display=cat==='camperon'?'none':'flex';
+}
+function toggleGearPaidFields(){document.getElementById('grMethodWrap').style.display=document.getElementById('grPaid').value==='true'?'flex':'none'}
+function updateGearMethodUI(){document.querySelectorAll('#grMethodWrap .mo').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked))}
+function setGearMethod(v){const m=normalizeMethod(v),t=['brou','itau','efectivo'].includes(m)?m:'efectivo';document.querySelectorAll('input[name="grMethod"]').forEach(r=>r.checked=r.value===t);updateGearMethodUI()}
+function getGearMethod(){const c=document.querySelector('input[name="grMethod"]:checked');return c?c.value:'efectivo'}
+function populateGearStudents(selectedId=''){
+  const el=document.getElementById('grStudent');if(!el)return;
+  const list=state.students.filter(s=>s.active!==false||s.id===selectedId).sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','es'));
+  el.innerHTML=list.length?list.map(s=>`<option value="${s.id}">${escapeHtml(s.fullName)} (${getGroupLabel(s.group)})</option>`).join(''):'<option value="">Primero cargá niños...</option>';
+  if(selectedId)el.value=selectedId;
+}
+function resetGearForm(){
+  document.getElementById('grEditId').value='';document.getElementById('grFormTitle').textContent='➕ Nuevo Pedido de Indumentaria';
+  populateGearStudents();document.getElementById('grCategory').value='juego_jugador';updateGearParts();
+  document.getElementById('grSize').value='10';document.getElementById('grShirtName').value='';document.getElementById('grShirtNum').value='';
+  document.getElementById('grAmount').value='';document.getElementById('grDate').value=getTodayISO();document.getElementById('grPaid').value='false';
+  setGearMethod('efectivo');toggleGearPaidFields();document.getElementById('grDelivered').checked=false;document.getElementById('grNote').value='';
+  document.getElementById('grCancelBtn').style.display='none';document.getElementById('grSubmitBtn').textContent='+ Guardar Pedido';
+}
+function saveGearOrder(e){
+  e.preventDefault();const sid=document.getElementById('grStudent').value;if(!sid)return alert('Primero cargá al menos un niño.');
+  const eid=document.getElementById('grEditId').value,cat=document.getElementById('grCategory').value,isP=document.getElementById('grPaid').value==='true';
+  const ord={id:eid||'gr_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),studentId:sid,category:cat,part:cat==='camperon'?'unico':document.getElementById('grPart').value,size:document.getElementById('grSize').value,shirtName:document.getElementById('grShirtName').value.trim().toUpperCase(),shirtNumber:document.getElementById('grShirtNum').value.trim(),amount:Number(document.getElementById('grAmount').value),date:document.getElementById('grDate').value,paid:isP,method:isP?getGearMethod():'',delivered:document.getElementById('grDelivered').checked,note:document.getElementById('grNote').value.trim()};
+  if(eid){const i=state.gearOrders.findIndex(x=>x.id===eid);if(i>=0)state.gearOrders[i]=ord}else state.gearOrders.push(ord);
+  saveState();resetGearForm();renderAll();showToast('✅ Pedido de indumentaria guardado.');
+}
+function editGearOrder(id,fp=false){
+  const o=state.gearOrders.find(x=>x.id===id);if(!o)return;
+  document.getElementById('grEditId').value=o.id;document.getElementById('grFormTitle').textContent='✏️ Modificar / Cobrar Pedido';
+  populateGearStudents(o.studentId);document.getElementById('grCategory').value=o.category||'juego_jugador';updateGearParts();
+  document.getElementById('grPart').value=o.part||'completo';document.getElementById('grSize').value=o.size||'10';
+  document.getElementById('grShirtName').value=o.shirtName||'';document.getElementById('grShirtNum').value=o.shirtNumber||'';
+  document.getElementById('grAmount').value=o.amount??0;document.getElementById('grDate').value=o.date||getTodayISO();
+  const p=fp?true:!!o.paid;document.getElementById('grPaid').value=p?'true':'false';setGearMethod(o.method||'efectivo');toggleGearPaidFields();
+  document.getElementById('grDelivered').checked=!!o.delivered;document.getElementById('grNote').value=o.note||'';
+  document.getElementById('grCancelBtn').style.display='inline-flex';document.getElementById('grSubmitBtn').textContent='Guardar Cambios';
+  document.getElementById('gearForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function toggleGearDelivered(id){const o=state.gearOrders.find(x=>x.id===id);if(!o)return;o.delivered=!o.delivered;saveState();renderGear()}
+function deleteGearOrder(id){if(!confirm('¿Eliminar este pedido?'))return;state.gearOrders=state.gearOrders.filter(x=>x.id!==id);saveState();renderAll()}
+function getFilteredGearOrders(){
+  const q=document.getElementById('grSearch').value.trim().toLowerCase(),cf=document.getElementById('grCatFilter').value,pf=document.getElementById('grPayFilter').value,df=document.getElementById('grDelivFilter').value;
+  return state.gearOrders.filter(o=>{
+    const st=state.students.find(s=>s.id===o.studentId),sn=(st?st.fullName:'').toLowerCase();
+    if(cf!=='all'&&o.category!==cf)return false;
+    if(pf==='paid'&&!o.paid)return false;if(pf==='pending'&&o.paid)return false;
+    if(df==='yes'&&!o.delivered)return false;if(df==='no'&&o.delivered)return false;
+    if(!q)return true;
+    return sn.includes(q)||(o.shirtName||'').toLowerCase().includes(q)||(o.shirtNumber||'').toLowerCase().includes(q);
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+}
+function renderGear(){
+  const prevSel=document.getElementById('grStudent').value;populateGearStudents(prevSel);
+  let totPaid=0,totPend=0,pendCnt=0,noDeliv=0,sB=0,sI=0,sE=0;
+  state.gearOrders.forEach(o=>{const a=Number(o.amount||0);if(o.paid){totPaid+=a;const m=normalizeMethod(o.method);if(m==='brou')sB+=a;else if(m==='itau')sI+=a;else if(m==='efectivo')sE+=a}else{totPend+=a;pendCnt++}if(!o.delivered)noDeliv++});
+  document.getElementById('gearKpiGrid').innerHTML=`
+    <div class="kpi"><div class="kl">Pedidos Totales</div><div class="kv">${state.gearOrders.length}</div><div class="ks">Sin entregar: ${noDeliv}</div></div>
+    <div class="kpi green"><div class="kl">Cobrado Ropa</div><div class="kv">${formatMoney(totPaid)}</div><div class="ks">Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div>
+    <div class="kpi red"><div class="kl">Por Cobrar</div><div class="kv">${formatMoney(totPend)}</div><div class="ks">${pendCnt} pedido(s) pendiente(s)</div></div>`;
+  const list=getFilteredGearOrders(),cont=document.getElementById('gearTableContainer');
+  if(!list.length){cont.innerHTML=`<div class="es">No hay pedidos de indumentaria con ese filtro.</div>`;return}
+  cont.innerHTML=`<table><thead><tr><th>Niño</th><th>Equipo / Talle</th><th>Camiseta</th><th>Pago / Cuenta</th><th>Monto</th><th>Entrega</th><th>Acciones</th></tr></thead><tbody>${list.map(o=>{
+    const st=state.students.find(s=>s.id===o.studentId),sname=st?st.fullName:'(Niño eliminado)';
+    const partLbl=o.category==='camperon'?'':` • ${GEAR_PART_LBL[o.part]||o.part}`;
+    const printTxt=[o.shirtName?`<b>${escapeHtml(o.shirtName)}</b>`:'',o.shirtNumber?`N° ${escapeHtml(o.shirtNumber)}`:''].filter(Boolean).join(' • ')||'-';
+    return`<tr>
+      <td><strong>${escapeHtml(sname)}</strong><div style="font-size:.75rem;color:var(--m);">${formatDateAR(o.date)}</div></td>
+      <td><strong>${GEAR_CATS[o.category]||o.category}</strong><div style="font-size:.8rem;color:var(--b);">Talle <b>${escapeHtml(o.size)}</b>${escapeHtml(partLbl)}</div>${o.note?`<small style="color:var(--m);">${escapeHtml(o.note)}</small>`:''}</td>
+      <td>${printTxt}</td>
+      <td>${o.paid?`<span class="badge bg-g">Pagado</span> ${getMethodBadgeHtml(o.method)}`:'<span class="badge bg-r">Pendiente</span>'}</td>
+      <td><strong>${formatMoney(o.amount)}</strong></td>
+      <td><button class="btn btn-sm ${o.delivered?'btn-green':'btn-outline'}" onclick="toggleGearDelivered('${o.id}')">${o.delivered?'📦 Sí':'⏳ No'}</button></td>
+      <td><div style="display:flex;gap:5px;">${!o.paid?`<button class="btn btn-primary btn-sm" onclick="editGearOrder('${o.id}',true)">💵</button>`:''}<button class="btn btn-outline btn-sm" onclick="editGearOrder('${o.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteGearOrder('${o.id}')">🗑️</button></div></td>
+    </tr>`;
+  }).join('')}</tbody></table>`;
+}
+function exportGearCSV(){
+  const list=getFilteredGearOrders();if(!list.length)return alert('No hay pedidos para exportar.');
+  const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`,hdr=['Niño','Tipo','Incluye','Talle','Nombre Camiseta','Numero','Monto','Pago','Cuenta','Fecha','Entregado','Nota'].map(esc).join(',');
+  const rows=list.map(o=>{const st=state.students.find(s=>s.id===o.studentId);return[st?st.fullName:'',GEAR_CATS[o.category]||o.category,GEAR_PART_LBL[o.part]||o.part,o.size,o.shirtName||'',o.shirtNumber||'',o.amount,o.paid?'Pagado':'Pendiente',o.paid?getMethodLabel(o.method):'-',formatDateAR(o.date),o.delivered?'Si':'No',o.note||''].map(esc).join(',')});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[hdr,...rows].join('\n')],{type:'text/csv;charset=utf-8;'}));a.download=`indumentaria-quiero-futbol-${getTodayISO()}.csv`;a.click();
 }
 
 function setPaymentView(v){paymentView=v;document.getElementById('btnViewMonthly').className=v==='monthly'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';document.getElementById('btnViewAnnual').className=v==='annual'?'btn btn-sm btn-blue':'btn btn-sm btn-outline';['payMonthWrap','payStatusWrap','payMethodWrap'].forEach(i=>document.getElementById(i).style.display=v==='monthly'?'flex':'none');document.getElementById('payTotalBox').style.display=v==='monthly'?'block':'none';document.getElementById('paySummaryBar').style.display=v==='monthly'?'flex':'none';renderPayments()}
@@ -447,7 +509,7 @@ function handleLogoUpload(e){const f=e.target.files[0];if(!f)return;const r=new 
 function resetDefaultLogo(){state.config.logoDataUrl=null;saveState();applyBranding();showToast('Escudo restaurado.')}
 function saveConfig(){state.config.schoolName=document.getElementById('cfgSchoolName').value.trim()||'Quiero Fútbol';state.config.defaultFee=Number(document.getElementById('cfgDefaultFee').value)||0;state.config.fieldHourCost=Number(document.getElementById('cfgFieldCost').value)||0;state.config.groups=[document.getElementById('cfgGroup1').value.trim()||'Grupo 1 (Menores)',document.getElementById('cfgGroup2').value.trim()||'Grupo 2 (Mayores)'];saveState();applyBranding();if(!document.getElementById('flEditId').value)resetFieldForm();renderAll();showToast('✅ Configuración guardada.')}
 function exportBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`respaldo-quiero-futbol-${getTodayISO()}.json`;a.click()}
-function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const imp=JSON.parse(ev.target.result);if(!imp.students||!imp.payments)throw new Error();if(!confirm('¿Reemplazar datos actuales?'))return;state=normalizeState(imp);saveState();applyBranding();resetFieldForm();resetCoachForm();renderAll();showToast('✅ Respaldo restaurado.')}catch(err){alert('❌ Archivo inválido.')}};r.readAsText(f);e.target.value=''}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const imp=JSON.parse(ev.target.result);if(!imp.students||!imp.payments)throw new Error();if(!confirm('¿Reemplazar datos actuales?'))return;state=normalizeState(imp);saveState();applyBranding();resetFieldForm();resetCoachForm();resetGearForm();renderAll();showToast('✅ Respaldo restaurado.')}catch(err){alert('❌ Archivo inválido.')}};r.readAsText(f);e.target.value=''}
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 document.querySelectorAll('.mb').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open')}));
