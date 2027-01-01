@@ -133,6 +133,19 @@
     </div>
 
     <section id="tab-dashboard" class="section active">
+      <div class="card" style="padding:12px 16px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--bd);font-size:.95rem;">📅 Mes en vista:</strong>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="stepDashMonth(-1)" title="Mes anterior">◀</button>
+            <select id="dashMonthSelect" onchange="renderDashboard()" style="width:auto;min-width:115px;padding:6px 10px;"></select>
+            <select id="dashYearSelect" onchange="renderDashboard()" style="width:auto;min-width:82px;padding:6px 10px;"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="stepDashMonth(1)" title="Mes siguiente">▶</button>
+            <button type="button" class="btn btn-blue btn-sm" id="dashTodayBtn" style="display:none;" onclick="resetDashToday()">Hoy</button>
+          </div>
+        </div>
+      </div>
+
       <div class="kg" id="kpiGrid"></div>
       <div id="dashParentAlertsCard" class="card" style="display:none;border-left:5px solid var(--g);">
         <div class="ch"><div class="ct">🔔 Novedades de Padres (Link de Inscripción)</div><button class="btn btn-outline btn-sm" onclick="clearParentNotices()">✅ Marcar como visto</button></div>
@@ -490,6 +503,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
