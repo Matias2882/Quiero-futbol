@@ -106,10 +106,7 @@ function updateSyncUI(){
 async function cloudFetchGet(ex=''){const sep=syncMeta.url.includes('?')?'&':'?',r=await fetch(`${syncMeta.url}${sep}pin=${encodeURIComponent(syncMeta.pin)}${ex}&t=${Date.now()}`),j=await r.json();if(j.ok===false)throw new Error(j.error||'PIN inválido');return j}
 async function cloudFetchPost(o){const r=await fetch(syncMeta.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}),j=await r.json();if(j.ok===false)throw new Error(j.error||'Error');return j}
 async function checkSwUpdate(){try{if(!('serviceWorker'in navigator))return false;const r=await navigator.serviceWorker.getRegistration();if(!r)return false;await r.update();if(r.waiting){r.waiting.postMessage('SKIP_WAITING');return true}}catch(e){}return false}
-function addParentNotice(studentId,fullName,type){
-  state.parentNotices=state.parentNotices.filter(n=>n.studentId!==studentId);
-  state.parentNotices.unshift({id:'pn_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),studentId,fullName,type,at:Date.now()});
-}
+function addParentNotice(studentId,fullName,type){state.parentNotices=state.parentNotices.filter(n=>n.studentId!==studentId);state.parentNotices.unshift({id:'pn_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),studentId,fullName,type,at:Date.now()})}
 function clearParentNotices(){state.parentNotices=[];saveState();renderDashboard();showToast('✅ Novedades marcadas como vistas.')}
 async function syncNow(silent=false){
   lastAutoSync=Date.now();const b=document.getElementById('syncBtn');
@@ -167,12 +164,21 @@ function initApp(){
 }
 
 function populatePeriodSelectors(){
-  const n=new Date(),cm=n.getMonth()+1,cy=n.getFullYear(),om=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');let yh='';for(let y=cy-2;y<=cy+2;y++)yh+=`<option value="${y}">${y}</option>`;
-  ['payMonthSelect','fieldMonthSelect','coachMonthSelect'].forEach(i=>{const e=document.getElementById(i);e.innerHTML=om;e.value=String(cm)});
-  ['payYearSelect','fieldYearSelect','coachYearSelect'].forEach(i=>{const e=document.getElementById(i);e.innerHTML=yh;e.value=String(cy)});
+  const n=new Date(),cm=n.getMonth()+1,cy=n.getFullYear(),om=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');let yh='';for(let y=cy-3;y<=cy+2;y++)yh+=`<option value="${y}">${y}</option>`;
+  ['payMonthSelect','fieldMonthSelect','coachMonthSelect','dashMonthSelect'].forEach(i=>{const e=document.getElementById(i);e.innerHTML=om;e.value=String(cm)});
+  ['payYearSelect','fieldYearSelect','coachYearSelect','dashYearSelect'].forEach(i=>{const e=document.getElementById(i);e.innerHTML=yh;e.value=String(cy)});
   document.getElementById('stJoinMonth').innerHTML='<option value="">Mes...</option>'+SHORT_M.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
   let jy='<option value="">Año...</option>';for(let y=cy+1;y>=cy-8;y--)jy+=`<option value="${y}">${y}</option>`;document.getElementById('stJoinYear').innerHTML=jy;
 }
+function stepDashMonth(delta){
+  const ms=document.getElementById('dashMonthSelect'),ys=document.getElementById('dashYearSelect');
+  let m=Number(ms.value)+delta,y=Number(ys.value);
+  if(m<1){m=12;y--}else if(m>12){m=1;y++}
+  if(Array.from(ys.options).some(o=>Number(o.value)===y)){ys.value=String(y);ms.value=String(m)}
+  renderDashboard();
+}
+function resetDashToday(){const n=new Date();document.getElementById('dashYearSelect').value=String(n.getFullYear());document.getElementById('dashMonthSelect').value=String(n.getMonth()+1);renderDashboard()}
+
 function populateGroupSelects(){
   const g1=state.config.groups[0]||'Grupo 1',g2=state.config.groups[1]||'Grupo 2';
   ['dashPendingGroupFilter','studentGroupFilter','payGroupFilter','repGroupFilter'].forEach(i=>{const e=document.getElementById(i);if(!e)return;const p=e.value||'all';e.innerHTML=`<option value="all">Todos los grupos</option><option value="1">${escapeHtml(g1)}</option><option value="2">${escapeHtml(g2)}</option><option value="none">Sin asignar</option>`;e.value=['all','1','2','none'].includes(p)?p:'all'});
@@ -215,22 +221,31 @@ function getMonthCoachStats(y,m){const p=`${y}-${String(m).padStart(2,'0')}`,log
 
 function switchTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(`tab-${id}`).classList.add('active');const btn=document.querySelector(`.nav-btn[data-tab="${id}"]`);if(btn)btn.classList.add('active');if(id==='dashboard')renderDashboard();if(id==='gear')renderGear();if(id==='expenses'){renderField();renderCoaches()}if(id==='reports')renderReport()}
 function setExpenseView(v){document.getElementById('expBtnField').classList.toggle('active',v==='field');document.getElementById('expBtnCoaches').classList.toggle('active',v==='coaches');document.getElementById('expFieldView').style.display=v==='field'?'block':'none';document.getElementById('expCoachesView').style.display=v==='coaches'?'block':'none';if(v==='field')renderField();else renderCoaches()}
-function openExpensesTab(v){switchTab('expenses');setExpenseView(v)}
-function goToPendingPayments(){const n=new Date();document.getElementById('payMonthSelect').value=String(n.getMonth()+1);document.getElementById('payYearSelect').value=String(n.getFullYear());document.getElementById('payStatusFilter').value='pending';document.getElementById('payMethodFilter').value='all';document.getElementById('payGroupFilter').value=document.getElementById('dashPendingGroupFilter').value||'all';setPaymentView('monthly');switchTab('payments')}
+function openExpensesTab(v){
+  const cy=document.getElementById('dashYearSelect').value,cm=document.getElementById('dashMonthSelect').value;
+  if(cy&&cm){document.getElementById('fieldYearSelect').value=cy;document.getElementById('fieldMonthSelect').value=cm;document.getElementById('coachYearSelect').value=cy;document.getElementById('coachMonthSelect').value=cm}
+  switchTab('expenses');setExpenseView(v);
+}
+function goToPendingPayments(){
+  const cy=document.getElementById('dashYearSelect').value,cm=document.getElementById('dashMonthSelect').value;
+  document.getElementById('payMonthSelect').value=cm;document.getElementById('payYearSelect').value=cy;
+  document.getElementById('payStatusFilter').value='pending';document.getElementById('payMethodFilter').value='all';document.getElementById('payGroupFilter').value=document.getElementById('dashPendingGroupFilter').value||'all';setPaymentView('monthly');switchTab('payments');
+}
 function payGearFromDash(id){switchTab('gear');editGearOrder(id,true)}
 
 function renderDashboard(){
-  const active=state.students.filter(s=>s.active!==false),now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
+  const active=state.students.filter(s=>s.active!==false),now=new Date(),cy=Number(document.getElementById('dashYearSelect').value)||now.getFullYear(),cm=Number(document.getElementById('dashMonthSelect').value)||(now.getMonth()+1);
+  const tb=document.getElementById('dashTodayBtn');if(tb)tb.style.display=(cy!==now.getFullYear()||cm!==now.getMonth()+1)?'inline-flex':'none';
   let paid=0,schol=0,coll=0,sB=0,sI=0,sE=0,g1=0,g2=0;const med=[],pend=[];
   active.forEach(s=>{if(s.group==='1')g1++;if(s.group==='2')g2++;const f=getMonthFeeStatus(s,cy,cm);if(f.status==='paid'){paid++;const a=Number(f.pay.amount||0);coll+=a;const m=normalizeMethod(f.pay.method);if(m==='brou')sB+=a;else if(m==='itau')sI+=a;else if(m==='efectivo')sE+=a}else if(f.status==='scholarship')schol++;else pend.push(s);const ms=getMedicalStatus(s.medicalExpiry);if(ms.code!=='valid')med.push({student:s,status:ms})});
   const fs=getMonthFieldStats(cy,cm),cs=getMonthCoachStats(cy,cm),net=coll-fs.cost-cs.total;
   document.getElementById('kpiGrid').innerHTML=`
     <div class="kpi"><div class="kl">Niños Activos</div><div class="kv">${active.length}</div><div class="ks">G1:${g1} • G2:${g2} • Bec:${schol}</div></div>
-    <div class="kpi green"><div class="kl">Recaudado (${MONTHS[cm-1]})</div><div class="kv">${formatMoney(coll)}</div><div class="ks">${paid}/${active.length-schol} • Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div>
-    <div class="kpi orange" style="cursor:pointer" onclick="openExpensesTab('field')"><div class="kl">Cancha (${MONTHS[cm-1]})</div><div class="kv">${formatMoney(fs.cost)}</div><div class="ks">${fs.hours} hs usadas</div></div>
-    <div class="kpi purple" style="cursor:pointer" onclick="openExpensesTab('coaches')"><div class="kl">Entrenadores (${MONTHS[cm-1]})</div><div class="kv">${formatMoney(cs.total)}</div><div class="ks">Pago:${formatMoney(cs.paidTotal)} • Pend:${formatMoney(cs.pendingTotal)}</div></div>
-    <div class="kpi ${net>=0?'green':'red'}"><div class="kl">Saldo Neto</div><div class="kv">${formatMoney(net)}</div><div class="ks">Cuotas − Cancha − Profes</div></div>
-    <div class="kpi red"><div class="kl">Cuotas Pendientes</div><div class="kv">${pend.length}</div><div class="ks">${pend.length===0?'¡Al día!':'Sin pago'} • Apt:${med.filter(a=>a.status.code!=='none').length}</div></div>`;
+    <div class="kpi green"><div class="kl">Recaudado (${MONTHS[cm-1]} ${cy})</div><div class="kv">${formatMoney(coll)}</div><div class="ks">${paid}/${active.length-schol} • Brou ${formatMoney(sB)} | Itaú ${formatMoney(sI)} | Efec ${formatMoney(sE)}</div></div>
+    <div class="kpi orange" style="cursor:pointer" onclick="openExpensesTab('field')"><div class="kl">Cancha (${MONTHS[cm-1]} ${cy})</div><div class="kv">${formatMoney(fs.cost)}</div><div class="ks">${fs.hours} hs usadas</div></div>
+    <div class="kpi purple" style="cursor:pointer" onclick="openExpensesTab('coaches')"><div class="kl">Entrenadores (${MONTHS[cm-1]} ${cy})</div><div class="kv">${formatMoney(cs.total)}</div><div class="ks">Pago:${formatMoney(cs.paidTotal)} • Pend:${formatMoney(cs.pendingTotal)}</div></div>
+    <div class="kpi ${net>=0?'green':'red'}"><div class="kl">Saldo Neto (${MONTHS[cm-1]})</div><div class="kv">${formatMoney(net)}</div><div class="ks">Cuotas − Cancha − Profes</div></div>
+    <div class="kpi red"><div class="kl">Cuotas Pend. (${MONTHS[cm-1]})</div><div class="kv">${pend.length}</div><div class="ks">${pend.length===0?'¡Al día!':'Sin pago'} • Apt:${med.filter(a=>a.status.code!=='none').length}</div></div>`;
 
   const notices=state.parentNotices||[],nb=document.getElementById('navDashBtn'),pac=document.getElementById('dashParentAlertsCard'),paco=document.getElementById('dashParentAlertsContainer');
   if(nb)nb.innerHTML=notices.length?`Inicio <span class="badge bg-r" style="padding:1px 6px;margin-left:3px;">${notices.length}</span>`:'Inicio';
